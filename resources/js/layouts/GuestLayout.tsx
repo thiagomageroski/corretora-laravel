@@ -23,7 +23,7 @@ export default function GuestLayout({ title, subtitle, children }: { title: stri
                 </Link>
                 <div className="relative my-auto max-w-md">
                     <h2 className="text-4xl leading-[1.1] font-bold tracking-tight">
-                        Uma corretora, incontáveis <span className="text-gradient">oportunidades.</span>
+                        Cada segundo, uma nova <span className="text-gradient">oportunidade.</span>
                     </h2>
                     <ul className="stagger mt-10 flex flex-col gap-6">
                         {POINTS.map((point) => (

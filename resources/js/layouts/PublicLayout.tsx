@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { LogIn } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CookieNotice } from '@/components/legal/CookieNotice';
 import { Logo } from '@/components/ui';
@@ -49,32 +50,27 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             <header
                 className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? 'border-ink-800 bg-ink-950/95 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-                    <div className="flex items-center gap-10">
-                        <Link href="/" aria-label={`${appName}, página inicial`}>
-                            <Logo />
-                        </Link>
-                        <nav className="hidden items-center gap-7 text-[14px] text-text-2 md:flex" aria-label="Seções">
-                            {SECTIONS.map((section) => (
-                                <a
-                                    key={section.href}
-                                    href={section.href}
-                                    className="relative transition-colors after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-accent after:transition-all after:duration-300 hover:text-text-1 hover:after:w-full"
-                                >
-                                    {section.label}
-                                </a>
-                            ))}
-                        </nav>
-                    </div>
-                    <nav className="flex items-center gap-2 sm:gap-4" aria-label="Conta">
+                <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6">
+                    <Link href="/" aria-label={`${appName}, página inicial`}>
+                        <Logo />
+                    </Link>
+                    <nav className="hidden items-center justify-center gap-1 text-[14px] font-medium text-text-2 md:flex" aria-label="Seções">
+                        {SECTIONS.map((section) => (
+                            <a key={section.href} href={section.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-white/[0.05] hover:text-text-1">
+                                {section.label}
+                            </a>
+                        ))}
+                    </nav>
+                    <nav className="col-start-3 flex items-center gap-2" aria-label="Conta">
                         {auth.user ? (
                             <Link href="/negociar" className="btn btn-primary btn-sm">
                                 Negociar
                             </Link>
                         ) : (
                             <>
-                                <Link href="/login" className="px-2 text-[14px] font-semibold text-accent transition-colors hover:text-accent-strong">
-                                    Acessar
+                                <Link href="/login" className="btn btn-ghost btn-sm">
+                                    <LogIn size={15} aria-hidden="true" />
+                                    Entrar
                                 </Link>
                                 <Link href="/register" className="btn btn-primary btn-sm">
                                     Criar conta
@@ -93,7 +89,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         <div>
                             <Logo />
                             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-text-2">
-                                Uma corretora, <span className="text-accent">incontáveis oportunidades de negociação.</span>
+                                Cada segundo, <span className="text-accent">uma nova oportunidade.</span>
                             </p>
                         </div>
                         <nav aria-label="Plataforma" className="flex flex-col gap-3 text-[13px] text-text-2">

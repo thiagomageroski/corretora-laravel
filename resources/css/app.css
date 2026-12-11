@@ -95,6 +95,27 @@
         }
     }
 
+    @keyframes line-rise {
+        from {
+            opacity: 0;
+            transform: translateY(105%);
+            letter-spacing: 0.01em;
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes tilt-flat {
+        from {
+            transform: perspective(1800px) rotateX(22deg) scale(0.9) translateY(24px);
+        }
+        to {
+            transform: perspective(1800px) rotateX(0deg) scale(1) translateY(0);
+        }
+    }
+
     @keyframes sheen {
         from {
             transform: translateX(-120%) skewX(-18deg);
@@ -338,6 +359,99 @@ button:disabled {
     .reveal[data-visible='true'] {
         opacity: 1;
         transform: none;
+    }
+
+    /* Cards and panels land with a little weight: a short drop that settles just past its place. */
+    .reveal[data-variant='drop'] {
+        transform: translateY(44px) scale(0.97);
+        transition:
+            opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
+            transform 900ms cubic-bezier(0.22, 1.18, 0.36, 1) var(--reveal-delay, 0ms);
+    }
+
+    .reveal[data-variant='drop'][data-visible='true'] {
+        transform: none;
+    }
+
+    /* Large display titles: white fading into grey, lit from the top. */
+    .display-gradient {
+        color: transparent;
+        background: linear-gradient(180deg, #ffffff 0%, #e9edf2 45%, #8f99a8 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+    }
+
+    /* Each line of a headline rises out of a mask on first view. */
+    /* Extra room below keeps descenders (g, p, ç) inside the mask; the negative margin gives it back. */
+    .line-mask {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.18em;
+        margin-bottom: -0.18em;
+    }
+
+    /* The padding lets a gradient title paint its descenders too: background-clip only fills the box. */
+    .line-mask > span {
+        display: inline-block;
+        padding-bottom: 0.16em;
+        margin-bottom: -0.16em;
+        animation: line-rise 950ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: var(--line-delay, 0ms);
+    }
+
+    /* A soft lime light leaking in from above, like a screen glowing in a dark room. */
+    .light-leak {
+        position: absolute;
+        pointer-events: none;
+        background:
+            radial-gradient(40% 55% at 50% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%), radial-gradient(30% 40% at 18% 8%, color-mix(in srgb, #7fbf1f 18%, transparent), transparent 70%),
+            radial-gradient(28% 36% at 84% 6%, color-mix(in srgb, var(--color-info) 12%, transparent), transparent 70%);
+        filter: blur(8px);
+    }
+
+    /* Mechanical counter: digit columns spin and land, the leading ones first. */
+    .odometer {
+        display: inline-flex;
+        align-items: flex-end;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .odometer-digit {
+        display: inline-block;
+        height: 1em;
+        overflow: hidden;
+        mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+
+    .odometer-strip {
+        display: flex;
+        flex-direction: column;
+        transform: translateY(0);
+        transition: transform var(--odometer-duration, 1600ms) cubic-bezier(0.16, 0.84, 0.24, 1) var(--odometer-delay, 0ms);
+    }
+
+    .odometer-strip > span {
+        display: block;
+        height: 1em;
+        line-height: 1;
+    }
+
+    .odometer[data-visible='true'] .odometer-strip {
+        transform: translateY(calc(var(--odometer-target) * -1em));
+    }
+
+    /* The product shot starts tilted back and lies flat as it scrolls into view. */
+    .scroll-tilt {
+        transform-origin: 50% 0%;
+    }
+
+    @supports (animation-timeline: view()) {
+        .scroll-tilt {
+            animation: tilt-flat linear both;
+            animation-timeline: view();
+            animation-range: entry 10% cover 42%;
+        }
     }
 
     /* Soft moving light behind hero and call-to-action areas. */
@@ -865,5 +979,11 @@ button:disabled {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    /* Scroll-driven effects ignore duration, so they are switched off outright. */
+    .scroll-tilt {
+        animation: none !important;
+        transform: none !important;
     }
 }

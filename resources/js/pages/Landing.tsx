@@ -10,11 +10,11 @@ import {
     ChartCandlestick,
     ChartLine,
     Check,
+    ChevronRight,
     CircleCheckBig,
     Clock,
     Copy,
     FileCheck2,
-    FlaskConical,
     Gem,
     KeyRound,
     Layers,
@@ -23,13 +23,14 @@ import {
     Radio,
     ShieldCheck,
     Sigma,
+    SlidersHorizontal,
     Smartphone,
     Wallet,
     Zap,
     type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { CountUp, Reveal } from '@/components/landing/motion';
+import { CountUp, Odometer, Reveal } from '@/components/landing/motion';
 import { AssetIcon, Change, LiveDot, LivePrice } from '@/components/ui';
 import PublicLayout from '@/layouts/PublicLayout';
 import { changePercent, formatCents, formatDuration, formatPrice, potentialProfitCents, providerName } from '@/lib/format';
@@ -156,62 +157,93 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
     const duration = figures.durations_seconds[1] ?? figures.durations_seconds[0] ?? 60;
 
     return (
-        <div className="relative">
-            <div className="absolute -inset-8 -z-10 rounded-[48px] bg-[radial-gradient(55%_55%_at_60%_45%,color-mix(in_srgb,var(--color-accent)_16%,transparent),transparent)]" aria-hidden="true" />
+        <div className="relative mx-auto max-w-5xl">
+            <div className="absolute -inset-x-16 -top-10 -bottom-6 -z-10 rounded-[64px] bg-[radial-gradient(55%_60%_at_50%_30%,color-mix(in_srgb,var(--color-accent)_18%,transparent),transparent)]" aria-hidden="true" />
 
-            <div className="panel gradient-border relative overflow-hidden !rounded-[22px] shadow-[var(--shadow-float)]">
-                <div className="relative flex items-center justify-between gap-3 border-b border-ink-800/80 px-4 py-3.5 sm:px-5">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <AssetIcon symbol={first?.symbol ?? 'BTC/USD'} category="crypto" size={32} />
-                        <div className="min-w-0">
-                            <div className="text-[15px] font-bold">{first?.symbol ?? 'BTC/USD'}</div>
-                            <div className="truncate text-[11px] text-text-3">
-                                {first?.name ?? 'Bitcoin'} · Retorno <span className="text-up">{figures.payout_percent}%</span>
+            <div className="scroll-tilt">
+                <div className="panel gradient-border relative overflow-hidden !rounded-[26px] shadow-[0_60px_120px_-40px_rgb(0_0_0/0.95),var(--shadow-float)]">
+                    {/* Window bar: the asset tabs of the trading screen. */}
+                    <div className="relative flex items-center justify-between gap-3 border-b border-ink-800/80 bg-ink-950/40 px-3 py-2.5 sm:px-4" aria-hidden="true">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-[13px] font-black text-on-accent">N</span>
+                            <span className="flex min-w-0 items-center gap-2 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5">
+                                <AssetIcon symbol={first?.symbol ?? 'BTC/USD'} category="crypto" size={16} />
+                                <span className="truncate text-[12px] font-semibold">{first?.symbol ?? 'BTC/USD'}</span>
+                                <span className="numeric text-[11px] text-up">{figures.payout_percent}%</span>
+                            </span>
+                            {snapshot[2] && (
+                                <span className="hidden items-center gap-2 rounded-lg px-2.5 py-1.5 text-text-3 sm:flex">
+                                    <AssetIcon symbol={snapshot[2].symbol} category="crypto" size={16} />
+                                    <span className="text-[12px] font-semibold">{snapshot[2].symbol}</span>
+                                </span>
+                            )}
+                        </div>
+                        <span className="flex items-center gap-2 rounded-lg border border-demo/25 bg-demo/10 px-2.5 py-1 text-[11px] font-semibold text-demo">
+                            <span className="hidden sm:inline">Conta demo</span>
+                            <span className="numeric">{formatCents(figures.demo_balance_cents)}</span>
+                        </span>
+                    </div>
+
+                    <div className="relative grid lg:grid-cols-[minmax(0,1fr)_236px]">
+                        <div className="relative h-[240px] sm:h-[340px] lg:h-[380px]">
+                            <div className="absolute top-3 left-4 z-10 flex items-center gap-3 sm:left-5">
+                                <div>
+                                    <div className="flex items-center gap-2 text-[13px] font-bold">
+                                        {first?.name ?? 'Bitcoin'}
+                                        <LiveDot />
+                                    </div>
+                                    <div className="flex items-baseline gap-2">
+                                        {price ? <LivePrice price={price} className="px-0.5 text-[20px] font-medium" /> : <span className="numeric text-text-3">—</span>}
+                                        <span className="text-xs">
+                                            <Change value={price ? changePercent(price, tick?.open_24h ?? first?.open_24h) : null} size={12} />
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
+                            <Deferred data="heroChart" fallback={<div className="skeleton absolute inset-5" />}>
+                                {heroChart && heroChart.candles.length > 0 ? (
+                                    <HeroChart candles={heroChart.candles} />
+                                ) : (
+                                    <div className="grid h-full place-items-center p-6 text-center text-xs text-text-3">Gráfico indisponível no momento.</div>
+                                )}
+                            </Deferred>
+                        </div>
+
+                        {/* Order ticket, as on the trading screen; figures from the platform's settings. */}
+                        <div className="grid grid-cols-2 gap-2 border-t border-ink-800/80 bg-ink-950/40 p-3 sm:p-4 lg:flex lg:flex-col lg:border-t-0 lg:border-l" aria-hidden="true">
+                            <TicketField label="Valor" value={formatCents(stake)} />
+                            <TicketField label="Prazo" value={formatDuration(duration)} icon={Clock} />
+                            <div className="col-span-2 hidden py-2 text-center lg:block">
+                                <div className="text-[10px] font-semibold tracking-wider text-text-3 uppercase">Lucro</div>
+                                <div className="numeric text-[30px] leading-tight font-light text-up">+{figures.payout_percent}%</div>
+                                <div className="numeric text-[13px] font-semibold text-up">+{formatCents(profit)}</div>
+                            </div>
+                            <span className="btn h-auto min-h-12 bg-up text-[15px] font-bold text-[#04130e] shadow-[0_10px_24px_-14px_var(--color-up)] lg:min-h-14">
+                                <ArrowUpRight size={17} />
+                                CALL
+                            </span>
+                            <span className="btn h-auto min-h-12 bg-down text-[15px] font-bold text-[#1d070b] shadow-[0_10px_24px_-14px_var(--color-down)] lg:min-h-14">
+                                <ArrowDownRight size={17} />
+                                PUT
+                            </span>
                         </div>
                     </div>
-                    <div className="text-right">
-                        {price ? <LivePrice price={price} className="px-0.5 text-lg font-medium" /> : <span className="numeric text-text-3">—</span>}
-                        <div className="text-xs">
-                            <Change value={price ? changePercent(price, tick?.open_24h ?? first?.open_24h) : null} size={12} />
-                        </div>
+
+                    <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink-800/80 px-4 py-2.5 text-[11px] text-text-3 sm:px-5">
+                        <span className="flex items-center gap-2">
+                            <LiveDot />
+                            {first ? `Cotação em tempo real · ${providerName(first.source)}` : 'Conectando às cotações…'}
+                        </span>
+                        <span>
+                            Se acertar, recebe <span className="numeric font-semibold text-up">{formatCents(stake + profit)}</span>
+                        </span>
                     </div>
-                </div>
-
-                <div className="relative h-[220px] sm:h-[280px]">
-                    <span className="numeric absolute top-3 left-4 z-10 rounded-md border border-ink-800 bg-ink-950/70 px-2 py-0.5 text-[10px] text-text-3 sm:left-5">Velas de 1 h · 4 dias</span>
-                    <Deferred data="heroChart" fallback={<div className="skeleton absolute inset-5" />}>
-                        {heroChart && heroChart.candles.length > 0 ? <HeroChart candles={heroChart.candles} /> : <div className="grid h-full place-items-center p-6 text-center text-xs text-text-3">Gráfico indisponível no momento.</div>}
-                    </Deferred>
-                </div>
-
-                <div className="relative grid grid-cols-2 gap-2 border-t border-ink-800/80 bg-ink-950/40 p-3 sm:grid-cols-[1fr_1fr_1.15fr_1.15fr] sm:p-4" aria-hidden="true">
-                    <TicketField label="Valor" value={formatCents(stake)} />
-                    <TicketField label="Prazo" value={formatDuration(duration)} icon={Clock} />
-                    <span className="btn h-auto min-h-12 bg-up text-[15px] font-bold text-[#04130e] shadow-[0_10px_24px_-14px_var(--color-up)]">
-                        <ArrowUpRight size={17} />
-                        CALL
-                    </span>
-                    <span className="btn h-auto min-h-12 bg-down text-[15px] font-bold text-[#1d070b] shadow-[0_10px_24px_-14px_var(--color-down)]">
-                        <ArrowDownRight size={17} />
-                        PUT
-                    </span>
-                </div>
-
-                <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink-800/80 px-4 py-2.5 text-[11px] text-text-3 sm:px-5">
-                    <span className="flex items-center gap-2">
-                        <LiveDot />
-                        {first ? `Cotação em tempo real · ${providerName(first.source)}` : 'Conectando às cotações…'}
-                    </span>
-                    <span>
-                        Se acertar, recebe <span className="numeric font-semibold text-up">{formatCents(stake + profit)}</span>
-                    </span>
                 </div>
             </div>
 
-            {snapshot[1] && <QuoteCard item={snapshot[1]} payout={figures.payout_percent} className="absolute top-[38%] -left-10 z-10 hidden animate-float-slow xl:block" />}
+            {snapshot[1] && <QuoteCard item={snapshot[1]} payout={figures.payout_percent} className="absolute bottom-24 -left-28 z-10 hidden animate-float-slow xl:block" />}
 
-            <div className="absolute -right-6 -bottom-16 z-10 hidden items-center gap-3 rounded-2xl border border-up/25 bg-ink-850 py-3 pr-5 pl-3 shadow-[var(--shadow-float)] xl:flex" aria-hidden="true">
+            <div className="absolute top-28 -right-28 z-10 hidden animate-float items-center gap-3 rounded-2xl border border-up/25 bg-ink-850 py-3 pr-5 pl-3 shadow-[var(--shadow-float)] xl:flex" aria-hidden="true">
                 <span className="grid size-9 place-items-center rounded-xl bg-up/15 text-up">
                     <CircleCheckBig size={18} />
                 </span>
@@ -224,13 +256,23 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
     );
 }
 
-function HeroStat({ value, label }: { value: string; label: string }) {
+/** The asset of the moment, live, as a small pill above the headline. */
+function HeroPill({ item }: { item: SnapshotItem }) {
+    const tick = useMarket((state) => state.ticks[item.id]);
+    const price = tick?.price ?? item.price;
+
     return (
-        // The label comes first for screen readers; the value is shown on top.
-        <div className="flex flex-col-reverse px-4 py-3.5 text-center sm:px-5 lg:text-left">
-            <dt className="mt-0.5 text-[11px] leading-snug text-text-3 sm:text-xs">{label}</dt>
-            <dd className="numeric text-[19px] font-semibold tracking-tight sm:text-[22px]">{value}</dd>
-        </div>
+        <a
+            href="#mercados"
+            className="group inline-flex animate-rise items-center gap-2.5 rounded-full border border-ink-700/80 bg-ink-900/70 py-1.5 pr-3 pl-1.5 text-[13px] font-semibold backdrop-blur transition-colors hover:border-ink-600"
+        >
+            <AssetIcon symbol={item.symbol} category="crypto" size={22} />
+            {item.name}
+            <span className="text-[12px]">
+                <Change value={changePercent(price, tick?.open_24h ?? item.open_24h)} size={12} />
+            </span>
+            <ChevronRight size={15} className="text-text-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </a>
     );
 }
 
@@ -737,53 +779,61 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
 
     return (
         <PublicLayout>
-            <Head title="Uma corretora, incontáveis oportunidades" />
+            <Head title="Cada segundo, uma nova oportunidade" />
 
             {/* Hero */}
-            <section id="inicio" className="relative -mt-16 scroll-mt-16 overflow-hidden pt-16">
-                <div className="aurora -top-48 right-[-10%] h-[560px] w-[760px] bg-accent/20" aria-hidden="true" />
-                <div className="aurora top-56 -left-48 h-[420px] w-[560px] bg-info/15 [animation-delay:-6s]" aria-hidden="true" />
-                <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink-950" aria-hidden="true" />
+            <section id="inicio" className="relative -mt-16 scroll-mt-16 overflow-clip pt-16">
+                <div className="light-leak inset-x-0 -top-24 h-[760px]" aria-hidden="true" />
+                <div className="aurora top-[38rem] -left-56 h-[420px] w-[620px] bg-info/12 [animation-delay:-6s]" aria-hidden="true" />
+                <div className="grid-backdrop absolute inset-0 opacity-70" aria-hidden="true" />
+                <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-ink-950" aria-hidden="true" />
 
-                <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-4 pt-12 pb-24 sm:px-6 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pt-24 lg:pb-32">
-                    <div className="text-center lg:text-left">
-                        <span className="inline-flex animate-rise items-center gap-2.5 rounded-full border border-ink-700/80 bg-ink-900/70 py-1 pr-3.5 pl-1 text-xs font-medium text-text-2 backdrop-blur">
-                            <span className="flex items-center gap-1.5 rounded-full bg-up/12 px-2 py-0.5 text-[11px] font-bold text-up">
-                                <LiveDot />
-                                Ao vivo
+                <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-24 text-center sm:px-6 sm:pt-20 lg:pt-24 lg:pb-32">
+                    {snapshot[0] && <HeroPill item={snapshot[0]} />}
+
+                    <h1 className="mx-auto mt-8 max-w-5xl text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[68px] lg:text-[84px]">
+                        <span className="line-mask">
+                            <span className="display-gradient" style={{ '--line-delay': '60ms' } as CSSProperties}>
+                                Cada segundo,
                             </span>
-                            Mercado cripto aberto 24 horas, todos os dias
                         </span>
+                        <span className="line-mask">
+                            <span style={{ '--line-delay': '180ms' } as CSSProperties}>
+                                <span className="display-gradient">uma nova</span> <span className="text-gradient">oportunidade.</span>
+                            </span>
+                        </span>
+                    </h1>
 
-                        <h1 className="mt-7 animate-rise text-[44px] leading-[1.02] font-bold tracking-[-0.04em] [animation-delay:60ms] sm:text-[60px] lg:text-[66px]">
-                            Uma corretora,
-                            <br />
-                            incontáveis <span className="text-gradient">oportunidades.</span>
-                        </h1>
+                    <p className="mx-auto mt-7 max-w-2xl animate-rise text-[17px] leading-relaxed text-text-2 [animation-delay:320ms] sm:text-lg">
+                        Opere criptomoedas em tempo real, 24 horas por dia. Treine com {wholeMoney(figures.demo_balance_cents)} na conta demo e movimente seu saldo por PIX.
+                    </p>
 
-                        <p className="mx-auto mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-text-2 [animation-delay:120ms] lg:mx-0">
-                            Opere criptomoedas com cotação em tempo real, treine com {wholeMoney(figures.demo_balance_cents)} na conta demo e movimente seu saldo por PIX. Tudo em uma plataforma rápida e transparente.
-                        </p>
-
-                        <div className="mt-9 flex animate-rise flex-wrap items-center justify-center gap-3 [animation-delay:180ms] lg:justify-start">
-                            <Link href={primaryHref} className="btn btn-primary !h-[54px] !px-8 text-[15px]">
-                                {primaryLabel}
-                                <ArrowRight size={17} aria-hidden="true" />
+                    <div className="mt-10 flex animate-rise flex-wrap items-center justify-center gap-3 [animation-delay:400ms]">
+                        <Link href={primaryHref} className="btn btn-primary !h-[56px] !px-9 text-[15px]">
+                            {primaryLabel}
+                            <ArrowRight size={17} aria-hidden="true" />
+                        </Link>
+                        {canRegister ? (
+                            <Link href={primaryHref} className="btn btn-ghost !h-[56px] !px-8 text-[15px]">
+                                Testar a conta demo
                             </Link>
-                            <a href="#como-funciona" className="btn btn-ghost !h-[54px] !px-7 text-[15px]">
-                                Como funciona
+                        ) : (
+                            <a href="#mercados" className="btn btn-ghost !h-[56px] !px-8 text-[15px]">
+                                Ver mercados
                             </a>
-                        </div>
-
-                        <dl className="mx-auto mt-11 grid max-w-lg animate-rise grid-cols-3 divide-x divide-ink-800 rounded-2xl border border-ink-800 bg-ink-900/55 backdrop-blur [animation-delay:240ms] lg:mx-0">
-                            <HeroStat value={`${figures.payout_percent}%`} label="de retorno no acerto" />
-                            <HeroStat value={wholeMoney(figures.min_deposit_cents)} label="depósito mínimo" />
-                            <HeroStat value={shortestDuration} label="prazo a partir de" />
-                        </dl>
+                        )}
                     </div>
 
-                    <div className="animate-rise [animation-delay:200ms]">
+                    <ul className="mt-8 flex animate-rise flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-text-3 [animation-delay:460ms]">
+                        {[`Retorno de até ${figures.payout_percent}%`, `Depósito por PIX a partir de ${wholeMoney(figures.min_deposit_cents)}`, `Prazos a partir de ${shortestDuration}`].map((item) => (
+                            <li key={item} className="flex items-center gap-1.5">
+                                <Check size={14} strokeWidth={3} className="text-up" aria-hidden="true" />
+                                {item}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className="mt-16 animate-rise text-left [animation-delay:520ms] sm:mt-20">
                         <HeroTerminal snapshot={snapshot} heroChart={heroChart} figures={figures} />
                     </div>
                 </div>
@@ -803,25 +853,29 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             {/* Markets */}
             <section id="mercados" className="scroll-mt-20 py-24 sm:py-28">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <SectionTitle
-                            eyebrow="Mercados"
-                            title={
-                                <>
-                                    Criptomoedas ao vivo, <span className="text-text-3">a qualquer hora do dia.</span>
-                                </>
-                            }
-                        />
+                    <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                        <Reveal className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-9">
+                            <div className="numeric flex items-center text-[84px] leading-none font-semibold tracking-[-0.05em] sm:text-[124px]">
+                                <span className="text-gradient">+</span>
+                                <CountUp value={tradable} />
+                            </div>
+                            <div className="max-w-md">
+                                <p className="eyebrow">Mercados</p>
+                                <h2 className="mt-3 text-[30px] leading-[1.08] font-bold tracking-[-0.028em] sm:text-[38px]">
+                                    Criptomoedas para negociar <span className="text-text-3">24 horas por dia.</span>
+                                </h2>
+                            </div>
+                        </Reveal>
                         <Reveal delay={100} className="max-w-sm leading-relaxed text-text-2 lg:pb-2">
                             Preços atualizados a cada negócio e operações abertas em poucos cliques, inclusive à noite e no fim de semana.
                         </Reveal>
                     </div>
 
                     <div className="mt-12 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-                        <Reveal>
+                        <Reveal variant="drop">
                             <MarketTable snapshot={snapshot} payout={figures.payout_percent} href={primaryHref} tradable={tradable} />
                         </Reveal>
-                        <Reveal delay={120}>
+                        <Reveal variant="drop" delay={120}>
                             <CatalogPanel categories={categories} total={total} tradable={tradable} />
                         </Reveal>
                     </div>
@@ -847,14 +901,48 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             ))}
                         </ol>
                     </div>
-                    <Reveal delay={150}>
+                    <Reveal variant="drop" delay={150}>
                         <ReturnCalculator figures={figures} />
                     </Reveal>
                 </div>
             </section>
 
+            {/* Demo balance */}
+            <section aria-labelledby="demo-titulo" className="relative overflow-hidden py-24 text-center sm:py-32">
+                <div className="light-leak inset-x-0 top-0 h-[520px] opacity-70" aria-hidden="true" />
+                <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
+                    <Reveal>
+                        <p className="eyebrow justify-center">Conta demo</p>
+                        <h2 id="demo-titulo" className="mx-auto mt-4 max-w-3xl text-[34px] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-[52px]">
+                            <span className="display-gradient">Treine com dinheiro virtual.</span> <span className="text-text-3">Opere de verdade quando quiser.</span>
+                        </h2>
+                    </Reveal>
+
+                    <div className="numeric mt-12 text-[52px] font-semibold tracking-[-0.04em] text-text-1 sm:mt-14 sm:text-[112px] lg:text-[132px]">
+                        <Odometer value={formatCents(figures.demo_balance_cents)} />
+                    </div>
+
+                    <Reveal delay={150}>
+                        <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 text-[14px] text-text-2">
+                            {[`${formatCents(figures.demo_balance_cents)} na sua conta demo`, 'Reinicie o saldo quando quiser', 'Os mesmos gráficos e ativos da conta real'].map((item) => (
+                                <li key={item} className="flex items-center gap-2">
+                                    <span className="grid size-5 place-items-center rounded-full bg-up/15 text-up">
+                                        <Check size={12} strokeWidth={3} aria-hidden="true" />
+                                    </span>
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
+                        <Link href={primaryHref} className="btn btn-primary mt-10 !h-[54px] !px-9 text-[15px]">
+                            {canRegister ? 'Experimentar a conta demo' : 'Ir para a plataforma'}
+                            <ArrowRight size={17} aria-hidden="true" />
+                        </Link>
+                    </Reveal>
+                </div>
+            </section>
+
             {/* Platform */}
-            <section id="plataforma" className="scroll-mt-20 py-24 sm:py-28">
+            <section id="plataforma" className="scroll-mt-20 border-t border-ink-800/70 py-24 sm:py-28">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
                     <SectionTitle
                         align="center"
@@ -864,14 +952,14 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                     />
 
                     <div className="mt-14 grid gap-4 lg:grid-cols-3">
-                        <Reveal className="lg:col-span-2">
+                        <Reveal variant="drop" className="lg:col-span-2">
                             <BentoCard icon={ChartCandlestick} title="Gráfico profissional" text="Velas, barras, linha e área, com períodos de 1 segundo a 1 dia, zoom e arraste fluidos e histórico que carrega conforme você volta no tempo.">
                                 <div className="relative h-[170px] border-t border-ink-800/70 bg-gradient-to-b from-ink-950/0 to-ink-950/60 px-4 pt-4">
                                     <CandleArt />
                                 </div>
                             </BentoCard>
                         </Reveal>
-                        <Reveal delay={100}>
+                        <Reveal variant="drop" delay={100}>
                             <BentoCard icon={Radio} title="Cotações em tempo real" text="Preços atualizados a cada negócio, com a fonte e o horário de cada cotação à vista.">
                                 {snapshot.length > 0 && (
                                     <ul className="flex flex-col gap-2 px-6 pb-6 sm:px-7 sm:pb-7">
@@ -882,7 +970,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                                 )}
                             </BentoCard>
                         </Reveal>
-                        <Reveal>
+                        <Reveal variant="drop">
                             <BentoCard icon={Sigma} title="Indicadores técnicos" text="Os indicadores que os especialistas usam, direto no gráfico, com um clique.">
                                 <div className="flex flex-wrap gap-1.5 px-6 pb-6 sm:px-7 sm:pb-7">
                                     {['Médias móveis', 'Bollinger', 'RSI', 'MACD', 'Estocástico', 'Volume', 'Linhas de tendência'].map((name) => (
@@ -893,17 +981,21 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                                 </div>
                             </BentoCard>
                         </Reveal>
-                        <Reveal delay={100}>
-                            <BentoCard icon={FlaskConical} title="Conta demo grátis" text="Treine estratégias com saldo virtual antes de usar o seu dinheiro. Reinicie quando quiser.">
-                                <div className="px-6 pb-6 sm:px-7 sm:pb-7">
-                                    <div className="rounded-2xl border border-demo/25 bg-demo/[0.07] p-4">
-                                        <div className="text-[11px] font-semibold tracking-wider text-demo uppercase">Saldo demo</div>
-                                        <div className="numeric mt-1 text-[26px] font-semibold tracking-tight">{formatCents(figures.demo_balance_cents)}</div>
-                                    </div>
-                                </div>
+                        <Reveal variant="drop" delay={100}>
+                            <BentoCard icon={SlidersHorizontal} title="Do seu jeito" text="Ajuste a plataforma ao seu ritmo de operação, e as escolhas ficam salvas na sua conta.">
+                                <ul className="flex flex-col gap-2 px-6 pb-6 text-[13px] text-text-2 sm:px-7 sm:pb-7">
+                                    {['Atalhos de teclado', 'Confirmação antes de operar', 'Valor e prazo padrão', 'Escala da interface'].map((item) => (
+                                        <li key={item} className="flex items-center gap-2.5">
+                                            <span className="grid size-5 place-items-center rounded-full bg-accent/15 text-accent">
+                                                <Check size={12} strokeWidth={3} aria-hidden="true" />
+                                            </span>
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
                             </BentoCard>
                         </Reveal>
-                        <Reveal delay={200}>
+                        <Reveal variant="drop" delay={200}>
                             <BentoCard icon={FileCheck2} title="Histórico transparente" text="Cada operação guarda tudo o que definiu o resultado, sem possibilidade de alteração.">
                                 <ul className="flex flex-col gap-2 px-6 pb-6 text-[13px] text-text-2 sm:px-7 sm:pb-7">
                                     {['Preço de entrada', 'Preço de encerramento', 'Fonte da cotação', 'Horário ao segundo'].map((item) => (
@@ -949,25 +1041,20 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             </section>
 
             {/* Security */}
-            <section aria-labelledby="seguranca-titulo" className="border-y border-ink-800/70 bg-ink-900/40">
-                <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-                    <Reveal className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
-                        <div>
-                            <p className="eyebrow">Segurança</p>
-                            <h2 id="seguranca-titulo" className="mt-3 text-2xl font-bold tracking-tight sm:text-[28px]">
-                                Proteção em cada etapa.
-                            </h2>
-                        </div>
-                    </Reveal>
-                    <div className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-                        {security.map((item, index) => (
-                            <Reveal key={item.title} delay={index * 80}>
-                                <item.icon size={22} className="text-accent" aria-hidden="true" />
-                                <h3 className="mt-4 font-bold">{item.title}</h3>
-                                <p className="mt-1.5 text-[14px] leading-relaxed text-text-2">{item.text}</p>
-                            </Reveal>
+            <section aria-labelledby="seguranca-titulo" className="py-24 sm:py-28">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <SectionTitle align="center" eyebrow="Segurança" title="Proteção em cada etapa." text="Da sua senha ao encerramento de cada operação, tudo pensado para um ambiente de negociação confiável." />
+                    <Reveal variant="drop" className="mt-12 grid overflow-hidden rounded-[22px] border border-ink-800 bg-ink-900/50 sm:grid-cols-2 lg:grid-cols-4">
+                        {security.map((item) => (
+                            <div key={item.title} className="group border-ink-800 p-7 transition-colors not-last:border-b hover:bg-ink-850/60 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:not-last:border-r">
+                                <span className="icon-tile size-12 !rounded-2xl transition-transform duration-300 group-hover:-translate-y-0.5">
+                                    <item.icon size={21} aria-hidden="true" />
+                                </span>
+                                <h3 className="mt-6 text-[16px] font-bold">{item.title}</h3>
+                                <p className="mt-2 text-[14px] leading-relaxed text-text-2">{item.text}</p>
+                            </div>
                         ))}
-                    </div>
+                    </Reveal>
                 </div>
             </section>
 
@@ -1014,7 +1101,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                     <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.35fr_1fr] lg:p-16">
                         <div>
                             <h2 className="text-[32px] leading-[1.06] font-bold tracking-[-0.03em] sm:text-5xl">
-                                Treine grátis. <span className="text-gradient">Opere quando estiver pronto.</span>
+                                Sua próxima oportunidade <span className="text-gradient">começa agora.</span>
                             </h2>
                             <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-text-2">Crie sua conta em minutos e receba {formatCents(figures.demo_balance_cents)} virtuais na conta demo para conhecer a plataforma.</p>
                         </div>

@@ -28,3 +28,9 @@ Thumbs.db
 
 # Configuração local do Claude Code (permissões e comandos desta máquina)
 /.claude/settings.local.json
+
+# Rascunhos e capturas da skill oil-ui
+/.oil-ui/
+
+# Skill de design instalada localmente (reinstalável pelo skills-lock.json)
+/.claude/skills/oil-ui/
