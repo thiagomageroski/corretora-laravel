@@ -204,7 +204,9 @@ export default function Wallet({ environment, wallet: initialWallet, entries, de
 
                 <div className="grid gap-4 lg:grid-cols-2">
                     <DepositPanel key={pendingDeposit?.id ?? 'new'} limits={{ min: limits.min_deposit_cents, max: limits.max_deposit_cents }} initial={pendingDeposit} disabledReason={depositBlocked} />
-                    <WithdrawPanel availableCents={frozen ? 0 : wallet.available_cents} limits={{ min: limits.min_withdrawal_cents, max: limits.max_withdrawal_cents, daily: limits.daily_withdrawal_limit_cents, feePaidByUser: limits.withdrawal_fee_paid_by_user }} />
+                    <div id="saque" className="grid scroll-mt-4">
+                        <WithdrawPanel availableCents={frozen ? 0 : wallet.available_cents} limits={{ min: limits.min_withdrawal_cents, max: limits.max_withdrawal_cents, daily: limits.daily_withdrawal_limit_cents, feePaidByUser: limits.withdrawal_fee_paid_by_user }} />
+                    </div>
                 </div>
 
                 <PaymentHistory deposits={depositList} withdrawals={list(withdrawals)} />

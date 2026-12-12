@@ -44,6 +44,18 @@ class PlatformSettings
         'legal_privacy_email' => ['path' => 'legal.privacy_email', 'type' => 'email', 'max' => 120],
     ];
 
+    /**
+     * Deposit bonus settings, edited on the admin Promotions page rather than
+     * on the settings page.
+     *
+     * @var array<string, array{path: string, type: 'int'|'levels', min?: int, max?: int}>
+     */
+    public const BONUS_FIELDS = [
+        'bonus_rollover_multiplier' => ['path' => 'bonus.rollover_multiplier', 'type' => 'int', 'min' => 1, 'max' => 50],
+        'bonus_coupon_days' => ['path' => 'bonus.coupon_days', 'type' => 'int', 'min' => 1, 'max' => 365],
+        'bonus_levels' => ['path' => 'bonus.levels', 'type' => 'levels'],
+    ];
+
     /** Expiry times that settlement supports. */
     public const DURATION_CHOICES = [60, 120, 300, 600, 900, 1800, 3600];
 
@@ -65,10 +77,18 @@ class PlatformSettings
             return;
         }
 
+        $fields = self::fields();
+
         foreach ($stored as $field => $value) {
-            if (isset(self::FIELDS[$field])) {
-                config(['platform.'.self::FIELDS[$field]['path'] => $value]);
+            if (! isset($fields[$field])) {
+                continue;
             }
+
+            $path = 'platform.'.$fields[$field]['path'];
+
+            // Stored levels go over the configured ones, so a level or a key
+            // added to the configuration later still shows up.
+            config([$path => $fields[$field]['type'] === 'levels' ? array_replace_recursive((array) config($path), (array) $value) : $value]);
         }
     }
 
@@ -81,6 +101,22 @@ class PlatformSettings
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function bonus(): array
+    {
+        return collect(self::BONUS_FIELDS)->map(fn (array $field): mixed => config('platform.'.$field['path']))->all();
+    }
+
+    /**
+     * @return array<string, array{path: string, type: string, min?: int, max?: int}>
+     */
+    private static function fields(): array
+    {
+        return self::FIELDS + self::BONUS_FIELDS;
+    }
+
+    /**
      * Saves the given values and returns what changed, as field => [before, after].
      *
      * @param  array<string, mixed>  $values
@@ -88,16 +124,17 @@ class PlatformSettings
      */
     public function update(array $values, User $actor): array
     {
-        $before = $this->current();
+        $fields = self::fields();
+        $before = [...$this->current(), ...$this->bonus()];
         $changes = [];
 
-        DB::transaction(function () use ($values, $before, $actor, &$changes): void {
+        DB::transaction(function () use ($values, $fields, $before, $actor, &$changes): void {
             foreach ($values as $field => $value) {
-                if (! isset(self::FIELDS[$field])) {
+                if (! isset($fields[$field])) {
                     continue;
                 }
 
-                $value = $this->normalize(self::FIELDS[$field]['type'], $value);
+                $value = $this->normalize($fields[$field]['type'], $value);
 
                 if ($value === $before[$field]) {
                     continue;
@@ -128,6 +165,16 @@ class PlatformSettings
             'durations' => collect((array) $value)->map(fn (mixed $seconds): int => (int) $seconds)->unique()->sort()->values()->all(),
             // A cleared field stores null, so the pages leave it out.
             'text', 'email' => trim((string) $value) === '' ? null : trim((string) $value),
+            'levels' => collect((array) $value)->map(fn (array $level): array => [
+                'name' => trim((string) $level['name']),
+                'prefix' => strtoupper(trim((string) $level['prefix'])),
+                'bonus_bps' => (int) $level['bonus_bps'],
+                'max_bonus_cents' => (int) $level['max_bonus_cents'],
+                'min_deposit_cents' => (int) $level['min_deposit_cents'],
+                'deposited_cents' => (int) $level['deposited_cents'],
+                'volume_cents' => (int) $level['volume_cents'],
+                'enabled' => (bool) $level['enabled'],
+            ])->all(),
             default => (int) $value,
         };
     }

@@ -14,8 +14,8 @@ export default function EquityChart({ points }: { points: { time: number; value:
 
         const chart = createChart(containerRef.current, {
             autoSize: true,
-            layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8b95a5', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-            grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(120,135,160,0.07)' } },
+            layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#949494', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+            grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(150,150,156,0.07)' } },
             rightPriceScale: { borderVisible: false },
             timeScale: { borderVisible: false, timeVisible: true, tickMarkFormatter: formatTickMark },
             handleScroll: false,

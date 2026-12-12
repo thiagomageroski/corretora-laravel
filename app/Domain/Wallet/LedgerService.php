@@ -85,6 +85,8 @@ class LedgerService
         $realOnly = in_array($type, [
             LedgerEntryType::DepositCredit, LedgerEntryType::DepositReversal, LedgerEntryType::WithdrawalReserve,
             LedgerEntryType::WithdrawalPayout, LedgerEntryType::WithdrawalRelease,
+            LedgerEntryType::TournamentFee, LedgerEntryType::TournamentRefund, LedgerEntryType::TournamentPrize,
+            LedgerEntryType::BonusCredit, LedgerEntryType::BonusForfeit,
         ], true);
 
         if ($realOnly && $environment !== Environment::Real) {
@@ -93,6 +95,17 @@ class LedgerService
 
         if (in_array($type, [LedgerEntryType::DemoGrant, LedgerEntryType::DemoReset], true) && $environment !== Environment::Demo) {
             throw new LogicException("Entry type [{$type->value}] is only valid on demo wallets.");
+        }
+
+        // The old tournament wallets only ever held their starting balance and their own trades.
+        $tournamentTypes = [LedgerEntryType::TournamentGrant, LedgerEntryType::PositionReserve, LedgerEntryType::PositionSettlement];
+
+        if ($environment === Environment::Tournament && ! in_array($type, $tournamentTypes, true)) {
+            throw new LogicException("Entry type [{$type->value}] is not valid on tournament wallets.");
+        }
+
+        if ($type === LedgerEntryType::TournamentGrant && $environment !== Environment::Tournament) {
+            throw new LogicException("Entry type [{$type->value}] is only valid on tournament wallets.");
         }
     }
 }

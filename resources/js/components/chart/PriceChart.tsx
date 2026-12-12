@@ -61,9 +61,9 @@ const SERIES_2 = '#d95926';
 const SERIES_3 = '#9085e9';
 
 /* A broker-style surface: near-black, faint grid, borderless axes. */
-const SURFACE = '#0b0e13';
-const AXIS_BORDER = '#1b212b';
-const AXIS_TEXT = '#8b94a3';
+const SURFACE = '#0c0c0d';
+const AXIS_BORDER = '#1d1d20';
+const AXIS_TEXT = '#939393';
 const GRID = 'rgba(255,255,255,0.045)';
 const UP = '#26b98a';
 const DOWN = '#ef5a6f';
@@ -72,7 +72,7 @@ const VOLUME_DOWN = 'rgba(239,90,111,0.35)';
 const PRICE_LINE = '#c6f24e';
 const LIVE_TAG = '#2f80ed';
 const DRAWING = '#5aa9ff';
-const GUIDE = '#5d6675';
+const GUIDE = '#656565';
 const CHART_FONT = "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
 const INDICATORS: {
@@ -460,7 +460,7 @@ export default function PriceChart({
                 attributionLogo: false,
                 panes: {
                     separatorColor: AXIS_BORDER,
-                    separatorHoverColor: 'rgba(120,123,134,0.3)',
+                    separatorHoverColor: 'rgba(123,123,123,0.3)',
                 },
             },
             grid: { vertLines: { color: GRID }, horzLines: { color: GRID } },
@@ -470,13 +470,13 @@ export default function PriceChart({
                     color: GUIDE,
                     width: 1,
                     style: LineStyle.Dashed,
-                    labelBackgroundColor: '#1f2633',
+                    labelBackgroundColor: '#222225',
                 },
                 horzLine: {
                     color: GUIDE,
                     width: 1,
                     style: LineStyle.Dashed,
-                    labelBackgroundColor: '#1f2633',
+                    labelBackgroundColor: '#222225',
                 },
             },
             rightPriceScale: {
@@ -594,7 +594,7 @@ export default function PriceChart({
             priceFormat,
             // The axis label is our own live tag; the line stays as a quiet dotted guide.
             lastValueVisible: false,
-            priceLineColor: 'rgba(214,222,235,0.55)',
+            priceLineColor: 'rgba(221,221,221,0.55)',
             priceLineStyle: LineStyle.Dotted,
             autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => {
                 const info = original();
@@ -1182,7 +1182,7 @@ export default function PriceChart({
                     <span className="absolute -top-[4px] -left-[4px] size-2 rounded-full bg-accent" />
                     <span className="absolute -top-[4px] -left-[4px] size-2 animate-live-ring rounded-full bg-accent" />
                 </div>
-                <div ref={barCountdownRef} className="numeric absolute top-0 left-0 rounded-md border border-white/10 bg-[#1f2633] px-2 py-0.5 text-[11px] font-semibold text-text-1 opacity-0 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.8)]" />
+                <div ref={barCountdownRef} className="numeric absolute top-0 left-0 rounded-md border border-white/10 bg-[#222225] px-2 py-0.5 text-[11px] font-semibold text-text-1 opacity-0 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.8)]" />
                 <div ref={priceTagRef} className="numeric absolute top-0 left-0 h-5 rounded-l-sm px-1 text-center text-[11px] leading-5 font-semibold text-white opacity-0" style={{ background: LIVE_TAG }} />
 
                 {openPositions.map((position) => (
@@ -1206,7 +1206,7 @@ export default function PriceChart({
                             <span className={`numeric absolute top-20 left-1 rounded px-1 text-[11px] leading-4 font-semibold text-white ${position.direction === 'call' ? 'bg-up' : 'bg-down'}`} />
                         </div>
                         <div className="absolute top-0 left-0 opacity-0">
-                            <span className={`absolute -top-1 -left-1 size-2 rounded-full ring-2 ring-[#0b0e13] ${position.direction === 'call' ? 'bg-up' : 'bg-down'}`} />
+                            <span className={`absolute -top-1 -left-1 size-2 rounded-full ring-2 ring-[#0c0c0d] ${position.direction === 'call' ? 'bg-up' : 'bg-down'}`} />
                         </div>
                     </div>
                 ))}
@@ -1442,7 +1442,7 @@ export default function PriceChart({
             </div>
 
             {/* Zoom, bottom centre. */}
-            <div className="absolute bottom-9 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/5 bg-[#151a22]/90 p-1 backdrop-blur sm:flex" role="group" aria-label="Zoom">
+            <div className="absolute bottom-9 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/5 bg-[#161618]/90 p-1 backdrop-blur sm:flex" role="group" aria-label="Zoom">
                 <button type="button" className="chart-zoom" aria-label="Diminuir zoom" title="Diminuir zoom" onClick={() => zoom(1 / 1.35)}>
                     <Minus size={15} aria-hidden="true" />
                 </button>
@@ -1461,7 +1461,7 @@ export default function PriceChart({
             {state.status === 'stale' && <div className="absolute top-24 left-1/2 z-20 -translate-x-1/2 rounded-md bg-demo-soft px-2.5 py-1 text-xs font-semibold text-demo">{state.message}</div>}
 
             {state.status === 'unavailable' && (
-                <div className="absolute inset-0 z-30 flex animate-fade items-center justify-center bg-[#0b0e13]">
+                <div className="absolute inset-0 z-30 flex animate-fade items-center justify-center bg-[#0c0c0d]">
                     <EmptyState icon={<ChartLine size={20} aria-hidden="true" />} title="Sem dados de mercado">
                         {state.message} Nenhum gráfico é exibido sem dados reais do provedor.
                     </EmptyState>

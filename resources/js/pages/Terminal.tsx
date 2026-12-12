@@ -13,6 +13,7 @@ import { playResultTone } from '@/lib/sound';
 import type { Asset, Category, Paginated, Position, SharedProps, TradingRules, WalletSummary } from '@/lib/types';
 import { getEcho, useMarket } from '@/stores/market';
 import { usePreferences } from '@/stores/preferences';
+import { useSidePanel } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 
@@ -139,6 +140,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
 
     const walletSummary = useWallet((state) => state.summary);
     const refreshWallet = useWallet((state) => state.refresh);
+    const setChartAsset = useSidePanel((state) => state.setChartAsset);
     const wallet = walletSummary ?? initialWallet;
 
     const [assets, setAssets] = useState(initialAssets.data);
@@ -239,6 +241,25 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
         setRecentIds((current) => [asset.id, ...current.filter((id) => id !== asset.id)].slice(0, 8));
         void api(`/assets/${asset.id}/view`, { method: 'POST' }).catch(() => undefined);
     }, []);
+
+    // Side containers (assets, analysis, history) ask for an asset on the chart.
+    useEffect(() => {
+        const onSelect = (event: Event) => {
+            const asset = assets.find((candidate) => candidate.id === (event as CustomEvent<{ assetId: number }>).detail?.assetId);
+
+            if (asset) selectAsset(asset);
+        };
+        window.addEventListener('select-asset', onSelect);
+
+        return () => window.removeEventListener('select-asset', onSelect);
+    }, [assets, selectAsset]);
+
+    // Lets containers such as the analysis follow the asset on the chart.
+    useEffect(() => {
+        setChartAsset(selectedId);
+
+        return () => setChartAsset(null);
+    }, [selectedId, setChartAsset]);
 
     const toggleFavorite = useCallback((asset: Asset) => {
         const next = !asset.is_favorite;

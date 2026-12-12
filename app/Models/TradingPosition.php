@@ -74,6 +74,18 @@ class TradingPosition extends Model
     }
 
     /**
+     * Positions of one wallet: the account the pages show.
+     * No wallet means no positions.
+     *
+     * @param  Builder<TradingPosition>  $query
+     */
+    #[Scope]
+    protected function inWallet(Builder $query, ?Wallet $wallet): void
+    {
+        $query->where('wallet_id', $wallet?->id ?? 0);
+    }
+
+    /**
      * @return BelongsTo<Asset, $this>
      */
     public function asset(): BelongsTo

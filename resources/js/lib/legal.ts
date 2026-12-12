@@ -17,7 +17,7 @@ export const LEGAL_DOCUMENTS = [
 ] as const;
 
 /** When the current texts took effect. Change it whenever a policy changes. */
-export const LEGAL_UPDATED_AT = '8 de novembro de 2026';
+export const LEGAL_UPDATED_AT = '12 de dezembro de 2026';
 
 /** The address for privacy requests, falling back to the general contact. */
 export function privacyContact(company: LegalEntity): string | null {

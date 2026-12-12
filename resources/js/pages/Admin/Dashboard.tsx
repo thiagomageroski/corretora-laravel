@@ -87,7 +87,7 @@ export default function Dashboard({
                 </AdminCard>
                 <AdminCard title="Novos clientes por dia">
                     <div className="p-5">
-                        <DailyBars days={chart} series={[{ key: 'users', label: 'Novos clientes', color: '#7d8a9e' }]} format={(value) => value.toLocaleString('pt-BR')} />
+                        <DailyBars days={chart} series={[{ key: 'users', label: 'Novos clientes', color: '#888888' }]} format={(value) => value.toLocaleString('pt-BR')} />
                     </div>
                 </AdminCard>
             </div>

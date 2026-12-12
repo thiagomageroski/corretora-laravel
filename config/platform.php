@@ -50,6 +50,30 @@ return [
     ],
 
     /*
+    | Deposit bonuses. Every coupon asks for a trading volume of
+    | rollover_multiplier times the deposit plus its bonus before the bonus
+    | money becomes withdrawable, and converts at most the bonus amount.
+    |
+    | Personal coupons come from the loyalty levels: the welcome coupon on sign
+    | up, valid for coupon_days counted from the sign-up, and one coupon per
+    | higher level once the client's credited deposits and real trading volume
+    | reach it, valid for coupon_days counted from when it was earned.
+    |
+    | These are defaults: the admin Promotions page edits them, and what it
+    | saves (platform_settings) goes over them.
+    */
+    'bonus' => [
+        'rollover_multiplier' => 10,
+        'coupon_days' => 30,
+        'levels' => [
+            'welcome' => ['name' => 'Boas-vindas', 'prefix' => 'BEMVINDO50', 'bonus_bps' => 5_000, 'max_bonus_cents' => 50_000, 'min_deposit_cents' => 2_000, 'deposited_cents' => 0, 'volume_cents' => 0, 'enabled' => true],
+            'silver' => ['name' => 'Prata', 'prefix' => 'PRATA100', 'bonus_bps' => 10_000, 'max_bonus_cents' => 100_000, 'min_deposit_cents' => 5_000, 'deposited_cents' => 2_000, 'volume_cents' => 100_000, 'enabled' => true],
+            'gold' => ['name' => 'Ouro', 'prefix' => 'OURO200', 'bonus_bps' => 20_000, 'max_bonus_cents' => 200_000, 'min_deposit_cents' => 10_000, 'deposited_cents' => 100_000, 'volume_cents' => 1_000_000, 'enabled' => true],
+            'diamond' => ['name' => 'Diamante', 'prefix' => 'DIAMANTE300', 'bonus_bps' => 30_000, 'max_bonus_cents' => 300_000, 'min_deposit_cents' => 20_000, 'deposited_cents' => 500_000, 'volume_cents' => 5_000_000, 'enabled' => true],
+        ],
+    ],
+
+    /*
     | Who runs the platform, as shown in the terms, privacy and cookie policies.
     | Editable in the admin panel; empty fields are simply left out of the pages.
     */

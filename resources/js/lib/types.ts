@@ -112,6 +112,7 @@ export type Preferences = {
     email_transactions: boolean;
     email_product_news: boolean;
     email_promotions: boolean;
+    show_on_leaderboard: boolean;
 };
 
 export type AccountOverview = {
@@ -155,6 +156,10 @@ export type SharedProps = {
     environment: Environment | null;
     activeWallet: WalletSummary | null;
     realAccount: RealAccountState | null;
+    /** Coupons in Promoção waiting to be used. */
+    couponsWaiting?: number;
+    /** Contact address from the admin settings, shown in the status bar. */
+    supportEmail?: string | null;
     flash: { status: string | null; error?: string | null };
 };
 
@@ -182,6 +187,8 @@ export type Deposit = {
     paid_at: string | null;
     credited_at: string | null;
     created_at: string | null;
+    coupon?: string | null;
+    bonus_cents?: number | null;
 };
 
 export type Withdrawal = {
@@ -200,3 +207,88 @@ export type Withdrawal = {
 export type SavedPixKey = { id: number; type: string; label: string | null; masked: string; key?: string | null };
 
 export type Onboarding = { progress: number; done: number; total: number; steps: { key: string; title: string; done: boolean }[] };
+
+export type Coupon = {
+    code: string;
+    title: string;
+    description: string | null;
+    bonus_bps: number;
+    max_bonus_cents: number;
+    min_deposit_cents: number;
+    /** Volume asked: this many times the deposit plus the bonus. */
+    rollover_multiplier: number;
+    starts_at: string | null;
+    ends_at: string | null;
+    /** Issued to this client by a loyalty level. */
+    personal: boolean;
+    tier: string | null;
+    level: string | null;
+    /** Held by a PIX charge still waiting for payment. */
+    reserved?: boolean;
+    bonus_cents?: number | null;
+    required_turnover_cents?: number | null;
+};
+
+export type BonusGrant = {
+    id: number;
+    code: string;
+    title: string;
+    deposit_cents: number;
+    bonus_cents: number;
+    /** Bonus money free in the wallet, not in open trades. */
+    balance_cents: number;
+    required_turnover_cents: number;
+    turnover_cents: number;
+    converted_cents: number | null;
+    has_open_trades: boolean;
+    status: 'active' | 'completed' | 'canceled' | 'exhausted' | 'reversed';
+    activated_at: string;
+    ended_at: string | null;
+};
+
+export type PromotionsOverview = {
+    coupons: Coupon[];
+    active: BonusGrant[];
+    history: BonusGrant[];
+    expired: Coupon[];
+    locked_cents: number;
+    real_available_cents: number;
+    rollover_multiplier: number;
+    real_account: boolean;
+};
+
+export type TournamentStatus = 'upcoming' | 'running' | 'closing' | 'finished' | 'canceled';
+
+export type Tournament = {
+    id: number;
+    title: string;
+    description: string | null;
+    status: TournamentStatus;
+    starts_at: string;
+    ends_at: string;
+    entry_fee_cents: number;
+    prize_pool_cents: number;
+    max_participants: number | null;
+    participants: number;
+    joined: boolean;
+    cancel_reason: string | null;
+};
+
+export type RankingRow = { rank: number; name: string; initials: string; is_me: boolean };
+
+export type TournamentDetail = Tournament & {
+    prizes: number[];
+    ranking: (RankingRow & { profit_cents: number; prize_cents: number })[];
+    /** Trades counted so far; null once the tournament is finished. */
+    me: { rank: number; profit_cents: number; trades: number | null; prize_cents: number } | null;
+};
+
+export type LeaderboardResponse = {
+    period: { from: string; to: string };
+    leaders: (RankingRow & { profit_cents: number; trades: number })[];
+    me: { rank: number | null; profit_cents: number; trades: number; name: string; initials: string } | null;
+};
+
+export type CalendarEvent = { title: string; currency: string; at: string; impact: number; forecast: string | null; previous: string | null };
+
+export type CalendarResponse = { status: 'ok' | 'stale' | 'unavailable'; source: string; fetched_at: string | null; events: CalendarEvent[] };

@@ -53,7 +53,6 @@ class PagesTest extends TestCase
         return [
             'dashboard' => ['/dashboard', 'Dashboard'],
             'negociar' => ['/negociar', 'Terminal'],
-            'catalog' => ['/ativos', 'Assets/Index'],
             'wallet' => ['/carteira', 'Wallet'],
             'history' => ['/operacoes', 'History'],
         ];
@@ -128,9 +127,9 @@ class PagesTest extends TestCase
     #[Test]
     public function a_missing_record_behind_a_page_also_shows_the_not_found_page(): void
     {
-        $user = User::factory()->withDemoWallet()->create();
+        $admin = User::factory()->admin()->create();
 
-        $this->actingAs($user)->get('/ativos/999999')
+        $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->get('/admin/clientes/999999')
             ->assertNotFound()
             ->assertInertia(fn (AssertableInertia $page) => $page->component('ErrorPage')->where('status', 404));
     }
@@ -166,21 +165,6 @@ class PagesTest extends TestCase
             ->where('categories.0.code', 'crypto')
             ->where('categories.0.assets_count', 3)
             ->where('categories.0.tradable_count', 2));
-    }
-
-    #[Test]
-    public function the_asset_page_shows_real_status_and_hides_inactive_assets(): void
-    {
-        $user = User::factory()->create();
-        $asset = Asset::factory()->withoutProvider()->create();
-        $inactive = Asset::factory()->state(['is_active' => false])->create();
-
-        $this->actingAs($user)->get("/ativos/{$asset->id}")->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('Assets/Show')
-            ->where('asset.data.data_status', 'unavailable')
-            ->where('asset.data.quote', null));
-
-        $this->actingAs($user)->get("/ativos/{$inactive->id}")->assertNotFound();
     }
 
     #[Test]

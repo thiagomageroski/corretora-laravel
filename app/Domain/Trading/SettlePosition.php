@@ -6,6 +6,7 @@ use App\Domain\Audit\AuditLogger;
 use App\Domain\Market\Data\PricePoint;
 use App\Domain\Market\ProviderRegistry;
 use App\Domain\Market\ProviderUnavailable;
+use App\Domain\Promotions\BonusService;
 use App\Domain\Wallet\LedgerService;
 use App\Enums\LedgerEntryType;
 use App\Enums\TradeDirection;
@@ -31,6 +32,7 @@ class SettlePosition
         private ProviderRegistry $providers,
         private LedgerService $ledger,
         private AuditLogger $audit,
+        private BonusService $bonuses,
     ) {}
 
     /**
@@ -90,6 +92,8 @@ class SettlePosition
             idempotencyKey: "position:{$position->id}:settlement",
             reference: $position,
         );
+
+        $this->bonuses->settle($position);
 
         TradingExecution::query()->create([
             'position_id' => $position->id,

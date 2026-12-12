@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, Copy, History, LayoutDashboard, LogOut, ReceiptText, Settings, ShieldCheck, SlidersHorizontal, UserRound } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, Copy, History, LayoutDashboard, LogOut, ReceiptText, Settings, UserRound } from 'lucide-react';
 import { AccountAvatar } from '@/components/account/AccountSections';
 import { Popover } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -150,14 +150,6 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                             <History size={15} className="text-text-3" aria-hidden="true" />
                             Histórico de operações
                         </Link>
-                        <button type="button" role="menuitem" className={item} onClick={() => openTab(close, 'preferences')}>
-                            <SlidersHorizontal size={15} className="text-text-3" aria-hidden="true" />
-                            Preferências de negociação
-                        </button>
-                        <button type="button" role="menuitem" className={item} onClick={() => openTab(close, 'security')}>
-                            <ShieldCheck size={15} className="text-text-3" aria-hidden="true" />
-                            Proteção e segurança
-                        </button>
                         <Link href="/conta" role="menuitem" className={item} onClick={close}>
                             <Settings size={15} className="text-text-3" aria-hidden="true" />
                             Todas as definições

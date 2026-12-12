@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Market\AssetCatalogQuery;
 use App\Domain\Market\AssetViews;
 use App\Domain\Market\CandleService;
+use App\Domain\Market\MarketMovers;
 use App\Domain\Market\ProviderRegistry;
 use App\Domain\Trading\PerformanceSummary;
 use App\Enums\CandleInterval;
@@ -28,8 +29,6 @@ use Inertia\Response;
 class PageController extends Controller
 {
     private const MOVERS_PER_SIDE = 4;
-
-    private const MOVERS_MAX_QUOTE_AGE_MINUTES = 10;
 
     public function landing(CandleService $candles, ProviderRegistry $providers): Response
     {
@@ -109,6 +108,10 @@ class PageController extends Controller
         return Inertia::render('Legal/Terms', [
             'trading' => $this->tradingRules(),
             'real' => $this->realLimits(),
+            'bonus' => [
+                'rollover_multiplier' => (int) config('platform.bonus.rollover_multiplier'),
+                'coupon_days' => (int) config('platform.bonus.coupon_days'),
+            ],
             'company' => $this->legalEntity(),
         ]);
     }
@@ -154,50 +157,41 @@ class PageController extends Controller
         ]);
     }
 
-    public function dashboard(Request $request, PerformanceSummary $performance): Response
+    public function dashboard(Request $request, PerformanceSummary $performance, MarketMovers $movers): Response
     {
         $user = $request->user();
-        $environment = TradingEnvironment::current($request);
+        $wallet = TradingEnvironment::wallet($request);
 
         return Inertia::render('Dashboard', [
-            'wallet' => WalletSummary::of($user->findWallet($environment)),
-            'performance' => $performance->for($user, $environment),
+            'wallet' => WalletSummary::of($wallet),
+            'performance' => $performance->for($user, $wallet ?? Environment::Demo),
             'recentPositions' => PositionResource::collection(
-                $user->positions()->inEnvironment($environment)->with('asset')->orderByDesc('id')->limit(8)->get(),
+                $user->positions()->inWallet($wallet)->with('asset')->orderByDesc('id')->limit(8)->get(),
             ),
             'favorites' => AssetResource::collection(
                 $user->favoriteAssets()->active()->with(['quote', 'category'])->limit(8)->get(),
             ),
-            'movers' => $this->movers(),
+            'movers' => $this->movers($movers),
         ]);
     }
 
     /**
-     * Biggest 24-hour moves among assets with a recent real quote.
-     *
      * @return array{gainers: mixed, losers: mixed}
      */
-    private function movers(): array
+    private function movers(MarketMovers $movers): array
     {
-        $ranked = Asset::query()
-            ->active()
-            ->with(['quote', 'category'])
-            ->whereHas('quote', fn ($query) => $query->where('received_at', '>=', now('UTC')->subMinutes(self::MOVERS_MAX_QUOTE_AGE_MINUTES)))
-            ->get()
-            ->filter(fn (Asset $asset): bool => (float) $asset->quote->open_24h > 0)
-            ->sortByDesc(fn (Asset $asset): float => ((float) $asset->quote->price - (float) $asset->quote->open_24h) / (float) $asset->quote->open_24h)
-            ->values();
+        $top = $movers->top(self::MOVERS_PER_SIDE);
 
         return [
-            'gainers' => AssetResource::collection($ranked->take(self::MOVERS_PER_SIDE)),
-            'losers' => AssetResource::collection($ranked->reverse()->take(self::MOVERS_PER_SIDE)->values()),
+            'gainers' => AssetResource::collection($top['gainers']),
+            'losers' => AssetResource::collection($top['losers']),
         ];
     }
 
     public function terminal(Request $request, AssetCatalogQuery $catalog): Response
     {
         $user = $request->user();
-        $environment = TradingEnvironment::current($request);
+        $wallet = TradingEnvironment::wallet($request);
         $requested = $request->integer('asset');
 
         // Arriving with ?asset= (from the catalog or an asset page) is choosing that asset.
@@ -210,44 +204,22 @@ class PageController extends Controller
             'categories' => AssetCategory::query()->orderBy('sort')->get(['code', 'name']),
             'recentAssetIds' => DB::table('asset_views')
                 ->where('user_id', $user->id)->orderByDesc('viewed_at')->limit(8)->pluck('asset_id'),
-            'wallet' => WalletSummary::of($user->findWallet($environment)),
+            'wallet' => WalletSummary::of($wallet),
             'openPositions' => PositionResource::collection(
-                $user->positions()->inEnvironment($environment)->open()->with('asset')->orderBy('expires_at')->get(),
+                $user->positions()->inWallet($wallet)->open()->with('asset')->orderBy('expires_at')->get(),
             ),
             'closedPositions' => PositionResource::collection(
-                $user->positions()->inEnvironment($environment)->closed()->with('asset')->orderByDesc('settled_at')->limit(30)->get(),
+                $user->positions()->inWallet($wallet)->closed()->with('asset')->orderByDesc('settled_at')->limit(30)->get(),
             ),
             'rules' => $this->tradingRules(),
         ]);
-    }
-
-    public function assets(Request $request, AssetCatalogQuery $catalog): Response
-    {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:64'],
-            'category' => ['nullable', 'string', 'exists:asset_categories,code'],
-            'favorites' => ['nullable', 'boolean'],
-        ]);
-
-        return Inertia::render('Assets/Index', [
-            'assets' => AssetResource::collection($catalog->for($request->user(), $filters)->paginate(50)->withQueryString()),
-            'categories' => AssetCategory::query()->withCount(['assets' => fn ($query) => $query->active()])->orderBy('sort')->get(['id', 'code', 'name']),
-            'filters' => $filters,
-        ]);
-    }
-
-    public function asset(Request $request, Asset $asset, AssetCatalogQuery $catalog): Response
-    {
-        $resource = AssetResource::make($catalog->for($request->user())->whereKey($asset->id)->firstOrFail());
-        AssetViews::record($request->user(), $asset->id);
-
-        return Inertia::render('Assets/Show', ['asset' => $resource]);
     }
 
     public function wallet(Request $request): Response
     {
         $user = $request->user();
         $environment = TradingEnvironment::current($request);
+
         $wallet = $user->findWallet($environment) ?? $user->demoWallet();
         $isReal = $environment === Environment::Real;
         $real = config('platform.real');
@@ -286,18 +258,18 @@ class PageController extends Controller
         $filters = $request->validate(['result' => ['nullable', 'in:open,won,lost,neutral,voided']]);
         $result = $filters['result'] ?? null;
         $user = $request->user();
-        $environment = TradingEnvironment::current($request);
+        $wallet = TradingEnvironment::wallet($request);
 
         return Inertia::render('History', [
             'positions' => PositionResource::collection(
-                $user->positions()->inEnvironment($environment)->with('asset')
+                $user->positions()->inWallet($wallet)->with('asset')
                     ->when($result === 'open', fn ($query) => $query->open())
                     ->when($result !== null && $result !== 'open', fn ($query) => $query->where('result', $result))
                     ->orderByDesc('id')
                     ->paginate(30)
                     ->withQueryString(),
             ),
-            'performance' => $performance->for($user, $environment),
+            'performance' => $performance->for($user, $wallet ?? Environment::Demo),
             'filter' => $result,
         ]);
     }

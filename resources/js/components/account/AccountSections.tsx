@@ -268,6 +268,12 @@ export function NotificationsTab() {
                             if (sound_on_settlement) playResultTone('won');
                         }}
                     />
+                    <Switch
+                        label="Aparecer na tabela de líderes"
+                        description="Mostra seu primeiro nome e a inicial do sobrenome no ranking. Desligado, você aparece como “Trader anônimo”."
+                        checked={preferences.show_on_leaderboard}
+                        onChange={(show_on_leaderboard) => void update({ show_on_leaderboard })}
+                    />
                 </div>
             </SettingsGroup>
         </div>

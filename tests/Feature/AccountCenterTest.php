@@ -215,15 +215,15 @@ class AccountCenterTest extends TestCase
     }
 
     #[Test]
-    public function opening_an_asset_from_the_catalog_completes_choosing_an_asset(): void
+    public function viewing_an_asset_completes_choosing_an_asset(): void
     {
         $this->withoutVite();
         $asset = Asset::factory()->withQuote()->create();
-        $fromAssetPage = User::factory()->withDemoWallet()->create();
+        $fromAssetList = User::factory()->withDemoWallet()->create();
         $fromTradeLink = User::factory()->withDemoWallet()->create();
 
-        $this->actingAs($fromAssetPage)->get("/ativos/{$asset->id}")->assertOk();
-        $this->actingAs($fromAssetPage)->get('/dashboard')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true)->where('onboarding.progress', 40));
+        $this->actingAs($fromAssetList)->postJson("/api/v1/assets/{$asset->id}/view")->assertSuccessful();
+        $this->actingAs($fromAssetList)->get('/dashboard')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true)->where('onboarding.progress', 40));
 
         $this->actingAs($fromTradeLink)->get("/negociar?asset={$asset->id}")->assertOk();
         $this->actingAs($fromTradeLink)->get('/dashboard')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true));

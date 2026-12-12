@@ -218,3 +218,39 @@ export function auditLabel(action: string): string {
 export function bpsPercent(bps: number): string {
     return `${(bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 }
+
+/** Reais typed by a person ("1.250,50" or "1250.5") to cents. */
+export function reaisToCents(value: string): number {
+    const normalized = value.includes(',') ? value.replace(/\./g, '').replace(',', '.') : value;
+
+    return Math.round(Number(normalized) * 100);
+}
+
+/** Cents to the "1250,50" a person edits in a field. */
+export function centsToReais(cents: number): string {
+    return (cents / 100).toFixed(2).replace('.', ',');
+}
+
+/** Percent typed by a person ("85" or "85,5") to basis points. */
+export function percentToBps(value: string): number {
+    return Math.round(Number(value.replace(',', '.')) * 100);
+}
+
+/** Basis points to the "12,5" a person edits in a field. */
+export function bpsToPercentInput(bps: number): string {
+    return String(bps / 100).replace('.', ',');
+}
+
+/** An ISO moment to the value of a datetime-local field, in the browser's time. */
+export function toLocalInput(iso: string | null | undefined): string {
+    if (!iso) return '';
+
+    const date = new Date(iso);
+
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+/** A datetime-local value, read in the browser's time, to an ISO moment. */
+export function fromLocalInput(value: string): string | null {
+    return value ? new Date(value).toISOString() : null;
+}

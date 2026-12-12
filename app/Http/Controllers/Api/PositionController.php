@@ -16,16 +16,25 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class PositionController extends Controller
 {
+    /**
+     * Positions of the account the pages show. `result` narrows closed ones to
+     * an outcome, for the trading history panel.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $validated = $request->validate(['status' => ['nullable', 'in:open,closed']]);
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:open,closed'],
+            'result' => ['nullable', 'in:won,lost,neutral,voided'],
+        ]);
+        $status = $validated['status'] ?? null;
 
         $positions = $request->user()->positions()
-            ->inEnvironment(TradingEnvironment::current($request))
+            ->inWallet(TradingEnvironment::wallet($request))
             ->with('asset')
-            ->when(($validated['status'] ?? null) === 'open', fn ($query) => $query->open()->orderBy('expires_at'))
-            ->when(($validated['status'] ?? null) === 'closed', fn ($query) => $query->closed()->orderByDesc('settled_at'))
-            ->when(! isset($validated['status']), fn ($query) => $query->orderByDesc('id'))
+            ->when($status === 'open', fn ($query) => $query->open()->orderBy('expires_at'))
+            ->when($status === 'closed', fn ($query) => $query->closed()->orderByDesc('settled_at'))
+            ->when($status === null, fn ($query) => $query->orderByDesc('id'))
+            ->when($validated['result'] ?? null, fn ($query, string $result) => $query->where('result', $result))
             ->paginate(30);
 
         return PositionResource::collection($positions);

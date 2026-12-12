@@ -5,6 +5,7 @@ namespace App\Domain\Trading;
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Market\MarketHours;
 use App\Domain\Market\ProviderRegistry;
+use App\Domain\Promotions\BonusService;
 use App\Domain\Wallet\InsufficientFunds;
 use App\Domain\Wallet\LedgerService;
 use App\Domain\Wallet\RealAccountManager;
@@ -37,6 +38,7 @@ class OpenPosition
         private MarketHours $hours,
         private ProviderRegistry $providers,
         private AuditLogger $audit,
+        private BonusService $bonuses,
     ) {}
 
     /**
@@ -99,6 +101,9 @@ class OpenPosition
                     'opened_at' => $now,
                     'expires_at' => $quote->source_at->addSecond()->startOfSecond()->addSeconds($durationSeconds),
                 ]);
+
+                // Real money pays first; what it cannot cover comes out of the bonuses.
+                $this->bonuses->allocateStake($position, $wallet);
 
                 $this->ledger->post(
                     wallet: $wallet,

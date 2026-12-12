@@ -11,7 +11,7 @@ import { DepositPanel, depositBlockedReason } from './DepositPanel';
  * PIX deposit in a card over the current page, so the trading screen and its chart
  * stay where they are. The money always goes to the real account.
  */
-export function DepositDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DepositDialog({ open, onClose, coupon = null }: { open: boolean; onClose: () => void; coupon?: string | null }) {
     const { props } = usePage<SharedProps>();
     const realAccount = props.realAccount;
     const [pending, setPending] = useState<Deposit | null | undefined>(undefined);
@@ -84,6 +84,7 @@ export function DepositDialog({ open, onClose }: { open: boolean; onClose: () =>
                             disabledReason={depositBlockedReason(realAccount)}
                             limits={{ min: realAccount.deposit_limits.min_cents, max: realAccount.deposit_limits.max_cents }}
                             expiryMinutes={realAccount.deposit_limits.expiry_minutes}
+                            initialCoupon={coupon}
                         />
                     )}
                 </div>

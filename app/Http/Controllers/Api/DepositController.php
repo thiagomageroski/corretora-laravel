@@ -36,6 +36,7 @@ class DepositController extends Controller
             'idempotency_key' => ['required', 'string', 'uuid'],
             'cpf' => ['required', 'string', 'max:14', new Cpf],
             'accept_terms' => ['accepted'],
+            'coupon' => ['nullable', 'string', 'max:32'],
         ], [
             'cpf.required' => 'Informe o CPF do titular que vai pagar o PIX.',
             'accept_terms.accepted' => 'Aceite os termos de depósito para continuar.',
@@ -49,7 +50,7 @@ class DepositController extends Controller
             throw ValidationException::withMessages(['cpf' => 'Use o CPF do titular da conta: o PIX precisa sair de uma conta bancária no seu CPF.']);
         }
 
-        $deposit = $deposits->create($user, (int) $validated['amount_cents'], $validated['idempotency_key']);
+        $deposit = $deposits->create($user, (int) $validated['amount_cents'], $validated['idempotency_key'], $validated['coupon'] ?? null);
 
         return DepositResource::make($deposit)->response()->setStatusCode(201);
     }

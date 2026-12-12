@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Clock3, Copy, QrCode, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronRight, Clock3, Copy, Gift, QrCode, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PanelHeader } from '@/components/ui';
 import { ApiError, api, newIdempotencyKey } from '@/lib/api';
@@ -7,6 +7,7 @@ import { isValidCpf, maskCpf } from '@/lib/cpf';
 import { formatCents, formatCountdown } from '@/lib/format';
 import type { Deposit, RealAccountState } from '@/lib/types';
 import { useToasts } from '@/stores/toasts';
+import { CouponField, useCoupon } from './CouponField';
 import { useWallet } from '@/stores/wallet';
 
 /** Quick amounts, shown when inside the deposit limits. */
@@ -58,26 +59,29 @@ export function DepositPanel({
     disabledReason,
     embedded = false,
     expiryMinutes = DEFAULT_EXPIRY_MINUTES,
+    initialCoupon = null,
 }: {
     limits: { min: number; max: number };
     initial: Deposit | null;
     disabledReason: string | null;
     embedded?: boolean;
     expiryMinutes?: number;
+    /** A coupon chosen in the promotions panel, applied as the form opens. */
+    initialCoupon?: string | null;
 }) {
     const push = useToasts((state) => state.push);
     const refreshWallet = useWallet((state) => state.refresh);
-    const [step, setStep] = useState<Step>('method');
+    const [step, setStep] = useState<Step>(initialCoupon && disabledReason === null ? 'details' : 'method');
     const [amount, setAmount] = useState(String(Math.max(limits.min, 10_000) / 100));
     const [cpf, setCpf] = useState('');
     const [accepted, setAccepted] = useState(false);
-    const [showTerms, setShowTerms] = useState(false);
     const [deposit, setDeposit] = useState<Deposit | null>(initial);
     const [error, setError] = useState<string | null>(null);
     const [cpfError, setCpfError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [now, setNow] = useState(() => Date.now());
     const [copied, setCopied] = useState(false);
+    const coupon = useCoupon(initialCoupon);
 
     const amountCents = parseCents(amount);
     const amountError = amountCents < limits.min ? `Mínimo de ${formatCents(limits.min)}.` : amountCents > limits.max ? `Máximo de ${formatCents(limits.max)}.` : null;
@@ -93,7 +97,7 @@ export function DepositPanel({
             if (data.status === 'completed') {
                 push({ tone: 'up', title: `Depósito de ${formatCents(data.amount_cents)} confirmado`, detail: 'O valor já está disponível na conta real.' });
                 await refreshWallet();
-                router.reload({ only: ['entries', 'deposits', 'wallet', 'realAccount', 'activeWallet'] });
+                router.reload({ only: ['entries', 'deposits', 'wallet', 'realAccount', 'activeWallet', 'couponsWaiting'] });
             }
 
             return data;
@@ -122,10 +126,10 @@ export function DepositPanel({
         try {
             const { data } = await api<{ data: Deposit }>('/deposits', {
                 method: 'POST',
-                body: { amount_cents: amountCents, cpf, accept_terms: accepted, idempotency_key: newIdempotencyKey() },
+                body: { amount_cents: amountCents, cpf, accept_terms: accepted, idempotency_key: newIdempotencyKey(), coupon: coupon.applied?.code ?? null },
             });
             setDeposit(data);
-            router.reload({ only: ['deposits'] });
+            router.reload({ only: ['deposits', 'couponsWaiting'] });
         } catch (exception) {
             if (exception instanceof ApiError && exception.errors?.cpf) {
                 setCpfError(exception.errors.cpf[0]);
@@ -176,6 +180,11 @@ export function DepositPanel({
                         <RefreshCw size={13} className="animate-spin [animation-duration:2.5s]" aria-hidden="true" />
                         Aguardando o pagamento{remaining !== null ? ` · expira em ${formatCountdown(remaining)}` : ''}
                     </p>
+                    {(deposit.bonus_cents ?? 0) > 0 && (
+                        <p className="flex items-center gap-1.5 rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
+                            <Gift size={13} aria-hidden="true" />+ {formatCents(deposit.bonus_cents ?? 0)} de bônus ({deposit.coupon}) ao confirmar o pagamento
+                        </p>
+                    )}
                 </div>
                 <div>
                     <label className="label" htmlFor="pix-code">
@@ -320,35 +329,17 @@ export function DepositPanel({
                     )}
                 </div>
 
+                <CouponField coupon={coupon} amountCents={amountCents} />
+
                 <div className="rounded-2xl border border-ink-800 p-3.5">
                     <label className="flex items-start gap-2.5 text-xs leading-relaxed text-text-2">
                         <input type="checkbox" className="mt-0.5 accent-[var(--color-accent)]" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
                         <span>Li e aceito os termos de depósito e confirmo que o pagamento será feito de uma conta no meu CPF.</span>
                     </label>
-                    <button type="button" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent" aria-expanded={showTerms} onClick={() => setShowTerms((current) => !current)}>
-                        {showTerms ? 'Ocultar termos' : 'Ler os termos de depósito'}
-                        <ChevronDown size={14} className={`transition-transform ${showTerms ? 'rotate-180' : ''}`} aria-hidden="true" />
-                    </button>
-                    {showTerms && (
-                        <ol className="mt-2.5 flex list-decimal flex-col gap-1.5 pl-4 text-[11px] leading-relaxed text-text-3">
-                            <li>O valor é creditado na conta real somente depois que o provedor de pagamentos (AmploPay) confirma o PIX.</li>
-                            <li>O pagamento deve sair de uma conta bancária no CPF do titular da conta. Pagamentos de terceiros ficam retidos para análise e podem ser devolvidos ao pagador.</li>
-                            <li>Pague exatamente o valor da cobrança. Valores diferentes ficam retidos para análise.</li>
-                            <li>Cada QR Code vale por {expiryMinutes} minutos e serve para um único pagamento. Não pague um código expirado: gere outro.</li>
-                            <li>Em caso de estorno ou contestação do PIX, o valor é retirado do saldo; se o saldo não bastar, a conta real pode ser bloqueada até a regularização.</li>
-                            <li>
-                                Operações com opções binárias envolvem alto risco e podem levar à perda total do valor de cada operação. Veja os{' '}
-                                <a href="/termos" target="_blank" rel="noreferrer" className="underline hover:text-text-1">
-                                    termos de uso
-                                </a>{' '}
-                                e as{' '}
-                                <a href="/riscos" target="_blank" rel="noreferrer" className="underline hover:text-text-1">
-                                    regras e riscos
-                                </a>
-                                .
-                            </li>
-                        </ol>
-                    )}
+                    <a href="/termos#depositos" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                        Ler os termos de depósito
+                        <ChevronRight size={14} aria-hidden="true" />
+                    </a>
                 </div>
 
                 {error && (
@@ -357,7 +348,7 @@ export function DepositPanel({
                     </p>
                 )}
 
-                <button type="submit" className="btn btn-primary h-12 text-[15px]" disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !accepted || disabledReason !== null}>
+                <button type="submit" className="btn btn-primary h-12 text-[15px]" disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !accepted || disabledReason !== null || (coupon.applied !== null && amountCents < coupon.applied.min_deposit_cents)}>
                     <QrCode size={17} aria-hidden="true" />
                     {submitting ? 'Gerando QR Code…' : `Gerar QR Code de ${amountError ? 'PIX' : formatCents(amountCents)}`}
                 </button>

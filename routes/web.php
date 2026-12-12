@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\AuditController as AdminAuditController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepositController as AdminDepositController;
 use App\Http\Controllers\Admin\PositionController as AdminPositionController;
+use App\Http\Controllers\Admin\PromotionController as AdminPromotionController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
+use App\Http\Controllers\Admin\TournamentController as AdminTournamentController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\WithdrawalController as AdminWithdrawalController;
 use App\Http\Controllers\AmploPayWebhookController;
@@ -15,10 +17,13 @@ use App\Http\Controllers\Api\CandleController;
 use App\Http\Controllers\Api\DemoWalletController;
 use App\Http\Controllers\Api\DepositController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\MarketAnalysisController;
 use App\Http\Controllers\Api\PixKeyController;
 use App\Http\Controllers\Api\PositionController;
+use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\RealAccountController;
+use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\WalletController;
 use App\Http\Controllers\Api\WithdrawalController;
 use App\Http\Controllers\AvatarController;
@@ -36,8 +41,6 @@ Route::get('/pld', [PageController::class, 'antiMoneyLaundering'])->name('anti-m
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', [PageController::class, 'dashboard'])->name('dashboard');
     Route::get('/negociar', [PageController::class, 'terminal'])->name('negociar');
-    Route::get('/ativos', [PageController::class, 'assets'])->name('assets.index');
-    Route::get('/ativos/{asset}', [PageController::class, 'asset'])->name('assets.show');
     Route::get('/carteira', [PageController::class, 'wallet'])->name('wallet');
     Route::get('/operacoes', [PageController::class, 'history'])->name('history');
 
@@ -79,6 +82,18 @@ Route::middleware('auth')->group(function (): void {
         Route::get('withdrawals', [WithdrawalController::class, 'index'])->name('withdrawals.index');
         Route::post('withdrawals', [WithdrawalController::class, 'store'])->middleware('throttle:6,1,withdrawals.store:')->name('withdrawals.store');
         Route::delete('withdrawals/{withdrawal}', [WithdrawalController::class, 'destroy'])->middleware('throttle:10,1,withdrawals.destroy:')->name('withdrawals.destroy');
+
+        Route::get('tournaments', [TournamentController::class, 'index'])->name('tournaments.index');
+        Route::get('tournaments/{tournament}', [TournamentController::class, 'show'])->name('tournaments.show');
+        Route::post('tournaments/{tournament}/join', [TournamentController::class, 'join'])->middleware('throttle:10,1,tournaments.join:')->name('tournaments.join');
+
+        Route::get('promotions', [PromotionController::class, 'index'])->name('promotions.index');
+        Route::get('promotions/waiting', [PromotionController::class, 'waiting'])->middleware('throttle:30,1,promotions.waiting:')->name('promotions.waiting');
+        Route::post('promotions/check', [PromotionController::class, 'check'])->middleware('throttle:20,1,promotions.check:')->name('promotions.check');
+        Route::post('bonuses/{grant}/cancel', [PromotionController::class, 'cancel'])->middleware('throttle:6,1,bonuses.cancel:')->name('bonuses.cancel');
+
+        Route::get('market/calendar', [MarketAnalysisController::class, 'calendar'])->middleware('throttle:30,1,market.calendar:')->name('market.calendar');
+        Route::get('leaderboard', [MarketAnalysisController::class, 'leaderboard'])->middleware('throttle:60,1,leaderboard:')->name('leaderboard');
     });
 });
 
@@ -98,6 +113,8 @@ Route::middleware(['auth', 'can:admin', 'password.confirm'])->prefix('admin')->n
     Route::get('ativos', [AdminAssetController::class, 'index'])->name('assets.index');
     Route::get('configuracoes', [AdminSettingsController::class, 'show'])->name('settings.show');
     Route::get('auditoria', [AdminAuditController::class, 'index'])->name('audit.index');
+    Route::get('torneios', [AdminTournamentController::class, 'index'])->name('tournaments.index');
+    Route::get('promocoes', [AdminPromotionController::class, 'index'])->name('promotions.index');
 
     Route::middleware('throttle:60,1,admin.actions:')->group(function (): void {
         Route::put('clientes/{user}', [AdminUserController::class, 'update'])->name('users.update');
@@ -120,6 +137,14 @@ Route::middleware(['auth', 'can:admin', 'password.confirm'])->prefix('admin')->n
         Route::post('ativos/retorno', [AdminAssetController::class, 'bulkPayout'])->name('assets.payout');
 
         Route::put('configuracoes', [AdminSettingsController::class, 'update'])->name('settings.update');
+
+        Route::post('torneios', [AdminTournamentController::class, 'store'])->name('tournaments.store');
+        Route::put('torneios/{tournament}', [AdminTournamentController::class, 'update'])->name('tournaments.update');
+        Route::post('torneios/{tournament}/cancelar', [AdminTournamentController::class, 'cancel'])->name('tournaments.cancel');
+
+        Route::post('promocoes', [AdminPromotionController::class, 'store'])->name('promotions.store');
+        Route::put('promocoes/niveis', [AdminPromotionController::class, 'updateLevels'])->name('promotions.levels');
+        Route::put('promocoes/{promotion}', [AdminPromotionController::class, 'update'])->name('promotions.update');
     });
 });
 

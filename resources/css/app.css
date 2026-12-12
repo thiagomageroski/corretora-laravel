@@ -8,16 +8,16 @@
     --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
 
-    --color-ink-950: #07090d;
-    --color-ink-900: #0c1016;
-    --color-ink-850: #11161e;
-    --color-ink-800: #171d27;
-    --color-ink-700: #222a36;
-    --color-ink-600: #333d4c;
+    --color-ink-950: #08080a;
+    --color-ink-900: #0d0d0f;
+    --color-ink-850: #121214;
+    --color-ink-800: #18181b;
+    --color-ink-700: #232327;
+    --color-ink-600: #34343a;
 
-    --color-text-1: #f1f4f8;
-    --color-text-2: #aab3c0;
-    --color-text-3: #7f8a9a;
+    --color-text-1: #f4f4f6;
+    --color-text-2: #b4b4bb;
+    --color-text-3: #8a8a93;
 
     --color-accent: #c6f24e;
     --color-accent-strong: #d8fa72;
@@ -245,7 +245,7 @@ html {
 body {
     margin: 0;
     background:
-        radial-gradient(70rem 36rem at 85% -12%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 70%), radial-gradient(60rem 40rem at -10% 110%, color-mix(in srgb, var(--color-info) 4%, transparent), transparent 70%),
+        radial-gradient(70rem 36rem at 85% -12%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 70%), radial-gradient(60rem 40rem at -10% 110%, color-mix(in srgb, #ffffff 3%, transparent), transparent 70%),
         var(--color-ink-950);
     background-attachment: fixed;
     color: var(--color-text-1);
@@ -376,7 +376,7 @@ button:disabled {
     /* Large display titles: white fading into grey, lit from the top. */
     .display-gradient {
         color: transparent;
-        background: linear-gradient(180deg, #ffffff 0%, #e9edf2 45%, #8f99a8 100%);
+        background: linear-gradient(180deg, #ffffff 0%, #ececec 45%, #989898 100%);
         background-clip: text;
         -webkit-background-clip: text;
     }
@@ -405,7 +405,7 @@ button:disabled {
         pointer-events: none;
         background:
             radial-gradient(40% 55% at 50% 0%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%), radial-gradient(30% 40% at 18% 8%, color-mix(in srgb, #7fbf1f 18%, transparent), transparent 70%),
-            radial-gradient(28% 36% at 84% 6%, color-mix(in srgb, var(--color-info) 12%, transparent), transparent 70%);
+            radial-gradient(28% 36% at 84% 6%, color-mix(in srgb, #ffffff 6%, transparent), transparent 70%);
         filter: blur(8px);
     }
 
@@ -664,7 +664,7 @@ button:disabled {
         justify-content: center;
         height: 30px;
         padding: 0 8px;
-        color: #b2b5be;
+        color: #b5b5b5;
         font-size: 13px;
         font-weight: 500;
         white-space: nowrap;
@@ -675,8 +675,8 @@ button:disabled {
     }
 
     .chart-tab:hover {
-        color: #d1d4dc;
-        background: #2a2e39;
+        color: #d4d4d4;
+        background: #2a2a2d;
     }
 
     .chart-tab[aria-pressed='true'] {
@@ -690,7 +690,7 @@ button:disabled {
         place-items: center;
         width: 32px;
         height: 32px;
-        color: #b2b5be;
+        color: #b5b5b5;
         border-radius: 4px;
         transition:
             background 100ms,
@@ -698,8 +698,8 @@ button:disabled {
     }
 
     .chart-tool:hover {
-        color: #d1d4dc;
-        background: #2a2e39;
+        color: #d4d4d4;
+        background: #2a2a2d;
     }
 
     .chart-tool[aria-pressed='true'] {
@@ -714,8 +714,8 @@ button:disabled {
         place-items: center;
         width: 36px;
         height: 36px;
-        color: #c9d1dc;
-        background: color-mix(in srgb, #1b212b 92%, transparent);
+        color: #d0d0d0;
+        background: color-mix(in srgb, #1d1d20 92%, transparent);
         border: 1px solid rgb(255 255 255 / 0.06);
         border-radius: 9px;
         box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.9);
@@ -727,7 +727,7 @@ button:disabled {
 
     .chart-rail-button:hover {
         color: #fff;
-        background: #242c38;
+        background: #28282b;
     }
 
     .chart-rail-button.is-active {
@@ -741,7 +741,7 @@ button:disabled {
         gap: 5px;
         height: 26px;
         padding: 0 10px;
-        color: #c9d1dc;
+        color: #d0d0d0;
         font-size: 12px;
         font-weight: 600;
         background: rgb(255 255 255 / 0.06);
@@ -762,7 +762,7 @@ button:disabled {
         place-items: center;
         width: 30px;
         height: 30px;
-        color: #c9d1dc;
+        color: #d0d0d0;
         border-radius: 8px;
         transition: background 120ms;
     }
@@ -838,8 +838,7 @@ button:disabled {
     }
 
     .glow-backdrop {
-        background:
-            radial-gradient(60rem 28rem at 78% -10%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%), radial-gradient(44rem 26rem at 8% 12%, color-mix(in srgb, var(--color-info) 8%, transparent), transparent 70%);
+        background: radial-gradient(60rem 28rem at 78% -10%, color-mix(in srgb, var(--color-accent) 11%, transparent), transparent 70%), radial-gradient(44rem 26rem at 8% 12%, color-mix(in srgb, #ffffff 4%, transparent), transparent 70%);
     }
 
     .grid-backdrop {
@@ -868,7 +867,7 @@ button:disabled {
         content: '';
         pointer-events: none;
         border-radius: inherit;
-        background: linear-gradient(140deg, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 32%, transparent 68%, color-mix(in srgb, var(--color-info) 40%, transparent));
+        background: linear-gradient(140deg, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 32%, transparent 68%, color-mix(in srgb, #ffffff 20%, transparent));
         -webkit-mask:
             linear-gradient(#000 0 0) content-box,
             linear-gradient(#000 0 0);

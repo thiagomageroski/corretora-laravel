@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\Environment;
+use App\Models\Wallet;
 use Illuminate\Http\Request;
 
 /**
@@ -29,5 +30,13 @@ final class TradingEnvironment
     public static function select(Request $request, Environment $environment): void
     {
         $request->session()->put(self::SESSION_KEY, $environment->value);
+    }
+
+    /**
+     * The wallet the pages show and new orders go to by default.
+     */
+    public static function wallet(Request $request): ?Wallet
+    {
+        return $request->user()?->findWallet(self::current($request));
     }
 }

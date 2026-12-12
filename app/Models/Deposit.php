@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * provider itself confirms payment; see App\Domain\Payments\DepositService.
  */
 #[Fillable([
-    'user_id', 'wallet_id', 'amount_cents', 'currency', 'status', 'provider',
+    'user_id', 'wallet_id', 'promotion_id', 'amount_cents', 'currency', 'status', 'provider',
     'provider_transaction_id', 'provider_status', 'webhook_token_hash', 'pix_code',
     'pix_image_url', 'fee_cents', 'review_reason', 'failure_reason', 'idempotency_key',
     'expires_at', 'paid_at', 'credited_at', 'reversed_at', 'last_checked_at',
@@ -68,5 +68,15 @@ class Deposit extends Model
     public function wallet(): BelongsTo
     {
         return $this->belongsTo(Wallet::class);
+    }
+
+    /**
+     * The bonus coupon applied when the charge was created, if any.
+     *
+     * @return BelongsTo<Promotion, $this>
+     */
+    public function promotion(): BelongsTo
+    {
+        return $this->belongsTo(Promotion::class);
     }
 }

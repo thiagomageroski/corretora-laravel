@@ -148,6 +148,12 @@ export const ENTRY_LABELS: Record<string, string> = {
     withdrawal_payout: 'Saque enviado',
     withdrawal_release: 'Saque devolvido',
     admin_adjustment: 'Ajuste administrativo',
+    tournament_grant: 'Saldo inicial do torneio',
+    tournament_fee: 'Inscrição em torneio',
+    tournament_refund: 'Devolução de inscrição em torneio',
+    tournament_prize: 'Prêmio de torneio',
+    bonus_credit: 'Bônus de depósito',
+    bonus_forfeit: 'Bônus cancelado',
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -158,3 +164,38 @@ export const CATEGORY_LABELS: Record<string, string> = {
     commodities: 'Metais, energia e agro',
     etfs: 'Fundos negociados',
 };
+
+/** Hour and minute, for lists of operations and events. */
+export function formatTime(iso: string): string {
+    return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: displayTimezone });
+}
+
+/** Day and short month, as in "10 set". */
+export function formatDayMonth(iso: string): string {
+    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: displayTimezone }).replace('.', '').replace(' de ', ' ');
+}
+
+/** Day, short month and year, as in "21 dez 2026". */
+export function formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimezone }).replace(/\./g, '').replace(/ de /g, ' ');
+}
+
+/** Days, hours or minutes left, for tournaments and coupons. */
+export function formatTimeLeft(milliseconds: number): string {
+    const minutes = Math.max(0, Math.floor(milliseconds / 60_000));
+
+    if (minutes >= 2 * 24 * 60) return `${Math.floor(minutes / (24 * 60))} dias`;
+    if (minutes >= 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+
+    return formatCountdown(milliseconds);
+}
+
+/** The calendar day of a moment in the display time zone, as "2026-12-11". */
+export function dayKey(iso: string | Date): string {
+    return new Date(iso).toLocaleDateString('en-CA', { timeZone: displayTimezone });
+}
+
+/** Weekday, day and month, as in "sexta-feira, 11 de dezembro". */
+export function formatWeekday(iso: string): string {
+    return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: displayTimezone });
+}

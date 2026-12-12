@@ -30,7 +30,7 @@ export function OnboardingCard() {
     if (!onboarding || onboarding.progress >= 100 || hidden) return null;
 
     const actions: Record<string, { label: string; run: () => void }> = {
-        asset: { label: 'Escolher ativo', run: () => router.visit('/ativos') },
+        asset: { label: 'Escolher ativo', run: () => router.visit('/negociar') },
         trade: { label: 'Negociar', run: () => router.visit('/negociar') },
         real: {
             label: 'Abrir conta',

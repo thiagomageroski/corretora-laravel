@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, CandlestickChart, Coins, LayoutDashboard, ScrollText, Settings2, Users } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, CandlestickChart, Coins, LayoutDashboard, ScrollText, Settings2, TicketPercent, Trophy, Users } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { Logo, ToastHost } from '@/components/ui';
 import type { SharedProps } from '@/lib/types';
@@ -14,6 +14,8 @@ const SECTIONS = [
     { href: '/admin/saques', label: 'Saques', icon: ArrowUpFromLine, badge: 'withdrawals_waiting' as const },
     { href: '/admin/operacoes', label: 'Operações', icon: CandlestickChart },
     { href: '/admin/ativos', label: 'Ativos', icon: Coins },
+    { href: '/admin/torneios', label: 'Torneios', icon: Trophy },
+    { href: '/admin/promocoes', label: 'Promoções', icon: TicketPercent },
     { href: '/admin/configuracoes', label: 'Configurações', icon: Settings2 },
     { href: '/admin/auditoria', label: 'Auditoria', icon: ScrollText },
 ];

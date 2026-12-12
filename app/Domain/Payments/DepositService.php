@@ -4,6 +4,7 @@ namespace App\Domain\Payments;
 
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Payments\Data\ProviderTransaction;
+use App\Domain\Promotions\BonusService;
 use App\Domain\Wallet\InsufficientFunds;
 use App\Domain\Wallet\LedgerService;
 use App\Domain\Wallet\RealAccountManager;
@@ -31,12 +32,13 @@ class DepositService
         private LedgerService $ledger,
         private RealAccountManager $accounts,
         private AuditLogger $audit,
+        private BonusService $bonuses,
     ) {}
 
     /**
      * @throws PaymentRejected
      */
-    public function create(User $user, int $amountCents, string $idempotencyKey): Deposit
+    public function create(User $user, int $amountCents, string $idempotencyKey, ?string $coupon = null): Deposit
     {
         $previous = $user->deposits()->where('idempotency_key', $idempotencyKey)->first();
 
@@ -62,9 +64,12 @@ class DepositService
             throw new PaymentRejected('too_many_pending_deposits');
         }
 
+        $promotion = filled($coupon) ? $this->bonuses->couponFor($user, (string) $coupon, $amountCents) : null;
+
         try {
             $deposit = $user->deposits()->create([
                 'wallet_id' => $wallet->id,
+                'promotion_id' => $promotion?->id,
                 'amount_cents' => $amountCents,
                 'currency' => $wallet->currency,
                 'status' => DepositStatus::Pending,
@@ -262,6 +267,7 @@ class DepositService
 
         $deposit->status = DepositStatus::Completed;
         $deposit->credited_at = now();
+        $this->bonuses->grantFor($deposit);
 
         $this->audit->record('payments.deposit_credited', $deposit, $actorId, ['entry_id' => $entry->id, 'note' => $note]);
         Receipts::send($deposit->user, new DepositCredited($deposit));
@@ -296,6 +302,7 @@ class DepositService
 
         $wallet = $deposit->wallet;
         Wallet::query()->whereKey($wallet->id)->lockForUpdate()->firstOrFail();
+        $this->bonuses->reverseFor($deposit);
 
         try {
             $this->postReversal($deposit, $deposit->amount_cents);

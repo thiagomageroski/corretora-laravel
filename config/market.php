@@ -2,6 +2,17 @@
 
 return [
     /*
+    | This week's economic calendar, read from the free Forex Factory export.
+    | Unofficial feed: it may change or stop without notice.
+    */
+    'calendar' => [
+        'url' => env('ECONOMIC_CALENDAR_URL', 'https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
+        // The feed sits behind a CDN that caches it for a minute; one read every
+        // five minutes serves the whole site.
+        'refresh_seconds' => 300,
+    ],
+
+    /*
     | DNS server for the asynchronous stream client. Set explicitly because its
     | automatic discovery relies on wmic, which no longer ships with Windows 11.
     */

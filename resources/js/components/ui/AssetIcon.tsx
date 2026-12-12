@@ -93,6 +93,13 @@ function Initials({ symbol, size, background }: { symbol: string; size: number; 
     );
 }
 
+/** The flag of a currency, as the economic calendar shows it. */
+export function CurrencyFlag({ currency, size = 22 }: { currency: string; size?: number }) {
+    const code = CURRENCY_FLAG[currency] ?? (currency === 'CNY' ? 'cn' : currency.slice(0, 2).toLowerCase());
+
+    return <Flag code={code} size={size} />;
+}
+
 /**
  * The icon of an asset, as brokers show it: two flags for a currency pair,
  * the exchange's flag for an index, the logo for a coin or a company, a

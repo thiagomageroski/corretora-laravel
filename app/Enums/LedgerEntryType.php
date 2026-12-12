@@ -15,6 +15,18 @@ enum LedgerEntryType: string
     case WithdrawalRelease = 'withdrawal_release';
     /** A correction made by an administrator, always with a written reason. */
     case AdminAdjustment = 'admin_adjustment';
+    /** Starting balance of the old virtual tournament accounts; no longer posted. */
+    case TournamentGrant = 'tournament_grant';
+    /** Entry fee taken from the real wallet. */
+    case TournamentFee = 'tournament_fee';
+    /** Entry fee returned to the real wallet when a tournament is canceled. */
+    case TournamentRefund = 'tournament_refund';
+    /** Prize paid into the real wallet of a winner. */
+    case TournamentPrize = 'tournament_prize';
+    /** Deposit bonus credited to the real wallet with a coupon. */
+    case BonusCredit = 'bonus_credit';
+    /** Unused bonus taken back when the bonus is canceled or its deposit reversed. */
+    case BonusForfeit = 'bonus_forfeit';
 
     /**
      * Movements that open new real-money exposure. Everything else settles or
@@ -23,6 +35,6 @@ enum LedgerEntryType: string
      */
     public function opensExposure(): bool
     {
-        return $this === self::PositionReserve;
+        return in_array($this, [self::PositionReserve, self::TournamentFee], true);
     }
 }

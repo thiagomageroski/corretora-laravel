@@ -24,6 +24,12 @@ class StatementController extends Controller
         'withdrawal_reserve' => 'Saque solicitado',
         'withdrawal_payout' => 'Saque enviado',
         'withdrawal_release' => 'Saque devolvido',
+        'admin_adjustment' => 'Ajuste administrativo',
+        'tournament_fee' => 'Inscrição em torneio',
+        'tournament_refund' => 'Devolução de inscrição em torneio',
+        'tournament_prize' => 'Prêmio de torneio',
+        'bonus_credit' => 'Bônus de depósito',
+        'bonus_forfeit' => 'Bônus cancelado',
     ];
 
     public function __invoke(Request $request): StreamedResponse

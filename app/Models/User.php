@@ -93,6 +93,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<TournamentEntry, $this>
+     */
+    public function tournamentEntries(): HasMany
+    {
+        return $this->hasMany(TournamentEntry::class);
+    }
+
+    /**
      * @return HasMany<PixKey, $this>
      */
     public function pixKeys(): HasMany
@@ -152,6 +160,8 @@ class User extends Authenticatable
         return Wallet::query()
             ->with('account')
             ->whereRelation('account', 'user_id', $this->id)
-            ->whereRelation('account', 'environment', $environment->value);
+            ->whereRelation('account', 'environment', $environment->value)
+            // Old tournament accounts carried a scope; demo and real never do.
+            ->whereRelation('account', 'scope', '');
     }
 }

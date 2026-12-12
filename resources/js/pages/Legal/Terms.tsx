@@ -4,9 +4,17 @@ import { formatCents } from '@/lib/format';
 import type { LegalEntity } from '@/lib/legal';
 import type { SharedProps, TradingRules } from '@/lib/types';
 
-type RealLimits = { minimum_age: number; min_deposit_cents: number; min_withdrawal_cents: number; daily_withdrawal_limit_cents: number; require_payer_match: boolean };
+type RealLimits = {
+    minimum_age: number;
+    min_deposit_cents: number;
+    min_withdrawal_cents: number;
+    daily_withdrawal_limit_cents: number;
+    require_payer_match: boolean;
+};
 
-export default function Terms({ trading, real, company }: { trading: TradingRules; real: RealLimits; company: LegalEntity }) {
+type BonusRules = { rollover_multiplier: number; coupon_days: number };
+
+export default function Terms({ trading, real, bonus, company }: { trading: TradingRules; real: RealLimits; bonus: BonusRules; company: LegalEntity }) {
     const { appName } = usePage<SharedProps>().props;
     const operator = company.name ?? appName;
 
@@ -93,6 +101,13 @@ export default function Terms({ trading, real, company }: { trading: TradingRule
                             ? 'O pagamento deve sair de uma conta bancária no CPF do titular. Pagamentos feitos por outra pessoa não são creditados e ficam retidos para análise e devolução.'
                             : 'O pagamento deve sair de uma conta bancária no CPF do titular. Pagamentos feitos por outra pessoa podem ser retidos para análise.',
                         'Em caso de estorno, devolução ou contestação de um depósito, o valor é retirado do saldo. Se o saldo não for suficiente, a conta real pode ser bloqueada até a regularização.',
+                        <>
+                            Cupons de bônus aplicados a um depósito seguem as regras de{' '}
+                            <a href="#bonus" className="font-medium text-text-1 underline decoration-ink-600 underline-offset-2 hover:decoration-accent">
+                                Bônus e promoções
+                            </a>
+                            .
+                        </>,
                     ]}
                 />
             ),
@@ -130,6 +145,52 @@ export default function Terms({ trading, real, company }: { trading: TradingRule
                     />
                     <Callout tone="risk">Opções binárias são produtos de alto risco. Você pode perder todo o valor investido em cada operação. A plataforma não presta consultoria nem recomendação de investimento.</Callout>
                 </>
+            ),
+        },
+        {
+            id: 'bonus',
+            title: 'Bônus e promoções',
+            body: (
+                <>
+                    <p>A {operator} pode oferecer cupons que dão um bônus sobre depósitos na conta real. Ao usar um cupom, você aceita estas regras.</p>
+                    <Bullets
+                        items={[
+                            'Cupons: cada cupom mostra o percentual do bônus, o valor máximo, o depósito mínimo e a validade. Alguns são pessoais e intransferíveis, como o de boas-vindas, entregue no cadastro, e os que a plataforma concede conforme a atividade da conta, a seu critério. Os critérios de concessão podem mudar a qualquer momento.',
+                            `Validade: o cupom de boas-vindas vale por ${bonus.coupon_days} dias a partir do cadastro, e os demais cupons pessoais pelo prazo indicado em cada um. Vale a validade no momento em que a cobrança PIX é gerada.`,
+                            'Uso: cada cupom pode ser usado uma única vez por cliente e um cupom por depósito. Depois de usado, ele fica no histórico e não pode ser usado de novo. Enquanto uma cobrança PIX com o cupom aguarda pagamento, ele fica reservado para ela.',
+                            'Crédito: o bônus é creditado somente quando o depósito é confirmado pelo provedor de pagamentos e desde que o valor pago atinja o depósito mínimo do cupom. Mais de um bônus pode estar em andamento ao mesmo tempo.',
+                            'Saldo de bônus: o bônus fica em um saldo separado do seu dinheiro real, dentro da conta real. Nas operações, o dinheiro real é usado primeiro e o saldo de bônus depois. O que uma operação usou do bônus volta para o saldo de bônus quando ela se encerra, com o resultado da operação. O saldo de bônus não pode ser sacado, transferido nem usado para pagar inscrições de torneios.',
+                            `Volume para liberar (roll-over): para liberar o bônus, é preciso operar ${bonus.rollover_multiplier} vezes o valor do depósito mais o valor do bônus. Exemplo: um depósito de R$ 200,00 com bônus de R$ 200,00 exige ${formatCents(bonus.rollover_multiplier * 40_000)} em operações. Contam apenas operações na conta real encerradas com ganho ou perda; operações empatadas, anuladas ou na conta demo não contam. Com mais de um bônus em andamento, o volume é contado primeiro para o mais antigo. O multiplicador vigente é informado em cada cupom, e cada bônus mantém o volume exigido no momento em que foi creditado.`,
+                            'Liberação: ao atingir o volume, e depois que todas as operações que usam aquele bônus se encerrarem, o saldo de bônus vira dinheiro real, limitado ao valor do bônus recebido. O que passar desse limite é retirado. Se o saldo de bônus chegar a zero antes, o bônus se encerra sem valor a liberar.',
+                            'Seu dinheiro real continua disponível para saque a qualquer momento, sem depender do volume do bônus.',
+                            'Cancelamento: você pode cancelar um bônus em andamento a qualquer momento, na área de promoções. O saldo de bônus é retirado, assim como o que voltaria ao bônus de operações ainda abertas, e seu dinheiro real permanece.',
+                            'Estorno: se o depósito que gerou o bônus for estornado, devolvido ou contestado, o bônus é retirado.',
+                            'Abuso: a plataforma pode recusar, cancelar ou retirar bônus, e o que dele resultou, em caso de fraude ou abuso, como manter mais de uma conta, combinar operações em direções opostas para cumprir o volume sem risco, agir em conjunto com outros clientes ou explorar falhas da plataforma. Nesses casos valem também as regras de condutas proibidas.',
+                            'Alterações: promoções e cupons podem ser alterados, suspensos ou encerrados pela plataforma. Bônus já creditados mantêm as condições com que foram concedidos.',
+                        ]}
+                    />
+                    <Callout tone="risk">O bônus não reduz o risco das operações. Você pode perder o dinheiro real depositado e todo o saldo de bônus.</Callout>
+                </>
+            ),
+        },
+        {
+            id: 'torneios',
+            title: 'Torneios',
+            body: (
+                <Bullets
+                    items={[
+                        'A página de cada torneio informa o período, a taxa de inscrição (quando houver), o limite de participantes (quando houver), a premiação total e a divisão dos prêmios por colocação.',
+                        'Cada cliente pode se inscrever uma única vez em cada torneio. As inscrições ficam abertas até o fim do torneio; quem entra depois tem menos tempo para operar. Para participar é preciso ter uma conta real ativa.',
+                        'A taxa de inscrição é debitada do dinheiro real disponível da conta real no momento da inscrição; o saldo de bônus não pode ser usado. A inscrição não pode ser desfeita e a taxa não é devolvida, exceto se o torneio for cancelado.',
+                        'O torneio é disputado na conta real, com o seu próprio saldo: não existe saldo de torneio separado. Contam todas as operações com dinheiro real abertas depois da sua inscrição e antes do fim do torneio. Elas são operações normais da conta real: o ganho ou a perda de cada uma fica na sua conta, valem as mesmas regras das demais operações e elas contam para o volume de bônus. Operações na conta demo não contam.',
+                        'A classificação é feita pelo lucro líquido dessas operações: a soma dos ganhos menos a soma dos valores perdidos. Operações empatadas contam como operação feita, com resultado zero; operações anuladas não contam. Durante o torneio, a classificação considera só as operações já encerradas. O resultado final é apurado depois do fim do torneio, quando todas as operações que contam estiverem encerradas. Em caso de empate, fica à frente quem se inscreveu primeiro.',
+                        'Só recebe prêmio quem fez pelo menos uma operação no torneio. Se uma colocação premiada for de quem não operou, o prêmio passa para a próxima colocação de quem operou.',
+                        'Os prêmios são pagos pela plataforma em dinheiro real, na conta real dos premiados, quando o resultado é apurado, e podem ser sacados conforme as regras de saque.',
+                        'Depois da primeira inscrição, a taxa e o horário de início não mudam. A premiação e o horário de término podem ser ajustados pela plataforma, e as condições atualizadas ficam na página do torneio.',
+                        'A plataforma pode cancelar um torneio antes da apuração; nesse caso, todas as taxas de inscrição são devolvidas e não há prêmios.',
+                        'A plataforma pode desclassificar participantes e reter prêmios em caso de fraude ou abuso, como manter mais de uma conta, agir em conjunto com outros participantes ou explorar falhas da plataforma.',
+                    ]}
+                />
             ),
         },
         {
@@ -232,5 +293,11 @@ export default function Terms({ trading, real, company }: { trading: TradingRule
         },
     ];
 
-    return <LegalDocument title="Termos de uso" summary={<p>As regras para usar a {appName}: quem pode abrir conta, como funcionam depósitos, saques e operações, o que não é permitido e como encerrar a conta.</p>} sections={sections} />;
+    return (
+        <LegalDocument
+            title="Termos de uso"
+            summary={<p>As regras para usar a {appName}: quem pode abrir conta, como funcionam depósitos, saques, operações, bônus e torneios, o que não é permitido e como encerrar a conta.</p>}
+            sections={sections}
+        />
+    );
 }

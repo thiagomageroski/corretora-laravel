@@ -7,3 +7,4 @@ Schedule::command('market:poll twelvedata --limit='.(int) config('market.provide
 Schedule::command('market:sync-catalog')->daily();
 Schedule::command('wallet:reconcile')->dailyAt('03:00');
 Schedule::command('payments:reconcile')->everyTwoMinutes()->withoutOverlapping();
+Schedule::command('tournaments:finalize')->everyMinute()->withoutOverlapping();

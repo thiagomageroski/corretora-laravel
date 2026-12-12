@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Payments\PaymentRejected;
+use App\Domain\Promotions\BonusRejected;
+use App\Domain\Tournaments\TournamentRejected;
 use App\Domain\Trading\TradeRejected;
 use App\Domain\Wallet\OpenPositionsBlockReset;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -46,12 +48,22 @@ return Application::configure(basePath: dirname(__DIR__))
             'message' => $rejected->getMessage(),
         ], 422));
 
+        $exceptions->render(fn (TournamentRejected $rejected): JsonResponse => response()->json([
+            'code' => $rejected->reason,
+            'message' => $rejected->getMessage(),
+        ], 422));
+
+        $exceptions->render(fn (BonusRejected $rejected): JsonResponse => response()->json([
+            'code' => $rejected->reason,
+            'message' => $rejected->getMessage(),
+        ], 422));
+
         $exceptions->render(fn (OpenPositionsBlockReset $blocked): JsonResponse => response()->json([
             'code' => 'open_positions',
             'message' => $blocked->getMessage(),
         ], 409));
 
-        $exceptions->dontReport([TradeRejected::class, OpenPositionsBlockReset::class, PaymentRejected::class]);
+        $exceptions->dontReport([TradeRejected::class, OpenPositionsBlockReset::class, PaymentRejected::class, TournamentRejected::class, BonusRejected::class]);
 
         // Pages get the platform's own error screen: always for an unknown address, and outside
         // local/testing for the other errors (there the debug page is more useful). API calls and

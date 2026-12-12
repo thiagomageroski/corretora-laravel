@@ -24,6 +24,7 @@ final class PaymentRejected extends RuntimeException
         'too_many_pending_deposits' => 'Você já tem cobranças PIX em aberto. Pague ou aguarde que expirem.',
         'daily_limit_reached' => 'Este saque ultrapassa o limite diário.',
         'insufficient_funds' => 'Saldo real disponível insuficiente.',
+        'bonus_locked' => 'Parte do seu saldo é bônus: ele só vira dinheiro real ao cumprir o volume de operações do cupom (veja em Promoção). Saque até o seu saldo real.',
         'invalid_pix_key' => 'Chave PIX inválida para o tipo escolhido.',
         'pix_key_not_owned' => 'A chave PIX do tipo CPF precisa ser o CPF do titular da conta.',
         'open_positions' => 'Aguarde o encerramento das suas operações abertas.',

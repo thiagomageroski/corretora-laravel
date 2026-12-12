@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
     'sound_on_settlement', 'hide_balance', 'timezone', 'interface_scale',
     'chart_position_lines', 'chart_stake_labels', 'chart_legend', 'keyboard_shortcuts',
     'notify_settlement_toast', 'email_transactions', 'email_product_news', 'email_promotions',
+    'show_on_leaderboard',
 ])]
 class UserPreference extends Model
 {
@@ -41,6 +42,7 @@ class UserPreference extends Model
         'email_transactions' => true,
         'email_product_news' => true,
         'email_promotions' => false,
+        'show_on_leaderboard' => true,
     ];
 
     /**
@@ -65,6 +67,7 @@ class UserPreference extends Model
             'email_transactions' => 'boolean',
             'email_product_news' => 'boolean',
             'email_promotions' => 'boolean',
+            'show_on_leaderboard' => 'boolean',
         ];
     }
 

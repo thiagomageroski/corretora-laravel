@@ -4,6 +4,7 @@ namespace App\Domain\Payments;
 
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Payments\Data\ProviderTransfer;
+use App\Domain\Promotions\BonusService;
 use App\Domain\Wallet\InsufficientFunds;
 use App\Domain\Wallet\LedgerService;
 use App\Domain\Wallet\RealAccountManager;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Models\Wallet;
 use App\Models\Withdrawal;
 use App\Notifications\WithdrawalCompleted;
+use App\Support\Money;
 use App\Support\Receipts;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,7 @@ class WithdrawalService
         private AmploPayClient $client,
         private LedgerService $ledger,
         private AuditLogger $audit,
+        private BonusService $bonuses,
     ) {}
 
     /**
@@ -60,6 +63,12 @@ class WithdrawalService
         try {
             $withdrawal = DB::transaction(function () use ($user, $wallet, $amountCents, $pixKeyType, $pixKey, $ip, $idempotencyKey, $limits): Withdrawal {
                 Wallet::query()->whereKey($wallet->id)->lockForUpdate()->firstOrFail();
+
+                $bonusLocked = $this->bonuses->lockedCents($wallet);
+
+                if ($bonusLocked > 0 && $amountCents > $wallet->balance()->availableCents - $bonusLocked) {
+                    throw new PaymentRejected('bonus_locked', 'Valor bloqueado: '.Money::format($bonusLocked).'.');
+                }
 
                 $lastDay = $user->withdrawals()
                     ->whereNotIn('status', [WithdrawalStatus::Failed, WithdrawalStatus::Rejected, WithdrawalStatus::Canceled])

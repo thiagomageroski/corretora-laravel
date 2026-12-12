@@ -44,6 +44,7 @@ class UpdatePreferencesRequest extends FormRequest
             'email_transactions' => ['sometimes', 'boolean'],
             'email_product_news' => ['sometimes', 'boolean'],
             'email_promotions' => ['sometimes', 'boolean'],
+            'show_on_leaderboard' => ['sometimes', 'boolean'],
         ];
     }
 }

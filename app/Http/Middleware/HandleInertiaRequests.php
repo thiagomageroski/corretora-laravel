@@ -8,6 +8,7 @@ use App\Domain\Payments\PaymentCallback;
 use App\Enums\DepositStatus;
 use App\Enums\WithdrawalStatus;
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\PromotionController;
 use App\Models\Deposit;
 use App\Models\Withdrawal;
 use App\Support\TradingEnvironment;
@@ -51,6 +52,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
+            'supportEmail' => fn () => config('platform.legal.contact_email') ?: null,
             'auth' => [
                 'user' => $user === null ? null : [
                     'id' => $user->id,
@@ -67,7 +69,8 @@ class HandleInertiaRequests extends Middleware
             'preferences' => fn () => $user?->preference->toPreferences(),
             'demoWallet' => fn () => WalletSummary::of($user?->findDemoWallet()),
             'environment' => fn () => $user === null ? null : TradingEnvironment::current($request)->value,
-            'activeWallet' => fn () => $user === null ? null : WalletSummary::of($user->findWallet(TradingEnvironment::current($request))),
+            'activeWallet' => fn () => $user === null ? null : WalletSummary::of(TradingEnvironment::wallet($request)),
+            'couponsWaiting' => fn () => $user === null || $request->routeIs('admin.*') ? 0 : PromotionController::waitingFor($user),
             'realAccount' => function () use ($user): ?array {
                 if ($user === null) {
                     return null;

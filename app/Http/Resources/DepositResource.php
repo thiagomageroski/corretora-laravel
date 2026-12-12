@@ -35,6 +35,8 @@ class DepositResource extends JsonResource
             'paid_at' => $this->paid_at?->toIso8601ZuluString(),
             'credited_at' => $this->credited_at?->toIso8601ZuluString(),
             'created_at' => $this->created_at?->toIso8601ZuluString(),
+            'coupon' => $this->promotion?->code,
+            'bonus_cents' => $this->promotion?->bonusFor($this->amount_cents),
         ];
     }
 

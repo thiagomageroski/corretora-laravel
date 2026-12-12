@@ -84,9 +84,9 @@ function HeroChart({ candles }: { candles: Candle[] }) {
         const chart = createChart(container.current, {
             autoSize: true,
             // The credit for Lightweight Charts is in the footer of every public page.
-            layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#7f8a9a', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, attributionLogo: false },
+            layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#8a8a93', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, attributionLogo: false },
             localization: { priceFormatter: (price: number) => priceFormat.format(price) },
-            grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(120,135,160,0.07)' } },
+            grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(150,150,156,0.07)' } },
             rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.16, bottom: 0.06 } },
             timeScale: { borderVisible: false, visible: false },
             handleScroll: false,
@@ -645,7 +645,7 @@ function QrPattern() {
     return (
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full" shapeRendering="crispEdges" aria-hidden="true">
             {cells.map((cell) => (
-                <rect key={`${cell.row}-${cell.column}`} x={cell.column} y={cell.row} width="1" height="1" fill="#0b0f14" />
+                <rect key={`${cell.row}-${cell.column}`} x={cell.column} y={cell.row} width="1" height="1" fill="#0c0c0d" />
             ))}
         </svg>
     );
@@ -784,7 +784,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             {/* Hero */}
             <section id="inicio" className="relative -mt-16 scroll-mt-16 overflow-clip pt-16">
                 <div className="light-leak inset-x-0 -top-24 h-[760px]" aria-hidden="true" />
-                <div className="aurora top-[38rem] -left-56 h-[420px] w-[620px] bg-info/12 [animation-delay:-6s]" aria-hidden="true" />
+                <div className="aurora top-[38rem] -left-56 h-[420px] w-[620px] bg-white/[0.035] [animation-delay:-6s]" aria-hidden="true" />
                 <div className="grid-backdrop absolute inset-0 opacity-70" aria-hidden="true" />
                 <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-ink-950" aria-hidden="true" />
 
@@ -1096,7 +1096,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             <section className="px-4 pb-24 sm:px-6">
                 <Reveal className="gradient-border relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-ink-900 shadow-[var(--shadow-float)]">
                     <div className="aurora -top-40 -right-20 h-[420px] w-[620px] bg-accent/22" aria-hidden="true" />
-                    <div className="aurora -bottom-48 -left-32 h-[360px] w-[520px] bg-info/12 [animation-delay:-8s]" aria-hidden="true" />
+                    <div className="aurora -bottom-48 -left-32 h-[360px] w-[520px] bg-white/[0.03] [animation-delay:-8s]" aria-hidden="true" />
                     <div className="grid-backdrop absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_70%_90%_at_100%_0%,black,transparent)]" aria-hidden="true" />
                     <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.35fr_1fr] lg:p-16">
                         <div>

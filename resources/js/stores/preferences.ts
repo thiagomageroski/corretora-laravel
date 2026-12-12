@@ -23,6 +23,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
     email_transactions: true,
     email_product_news: true,
     email_promotions: false,
+    show_on_leaderboard: true,
 };
 
 /** Below this width the scale is not applied: phone browsers misplace fixed elements (toasts, drawers) under a page zoom. */

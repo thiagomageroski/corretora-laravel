@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['user_id', 'environment', 'status'])]
+#[Fillable(['user_id', 'environment', 'scope', 'status'])]
 class Account extends Model
 {
     /**
