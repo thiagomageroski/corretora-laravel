@@ -5,23 +5,18 @@ import { PanelHeader } from '@/components/ui';
 import { ApiError, api, newIdempotencyKey } from '@/lib/api';
 import { isValidCpf, maskCpf } from '@/lib/cpf';
 import { formatCents, formatCountdown } from '@/lib/format';
+import { maskAmount, parseCents, typedAmount } from '@/lib/money';
 import type { Deposit, RealAccountState } from '@/lib/types';
 import { useToasts } from '@/stores/toasts';
 import { CouponField, useCoupon } from './CouponField';
 import { useWallet } from '@/stores/wallet';
 
 /** Quick amounts, shown when inside the deposit limits. */
-const QUICK_AMOUNTS = [2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000];
+const QUICK_AMOUNTS = [5_000, 10_000, 20_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 const POLL_MS = 5_000;
 const DEFAULT_EXPIRY_MINUTES = 30;
 
 type Step = 'method' | 'details';
-
-function parseCents(value: string): number {
-    const cents = Math.round(Number(value.replace(/\./g, '').replace(',', '.')) * 100);
-
-    return Number.isFinite(cents) ? cents : 0;
-}
 
 /**
  * Why a deposit cannot be made now, or null when it can.
@@ -36,7 +31,7 @@ export function depositBlockedReason(realAccount: RealAccountState | null): stri
 }
 
 /** The PIX mark, drawn here so it needs no image. */
-function PixMark({ size = 28 }: { size?: number }) {
+export function PixMark({ size = 28 }: { size?: number }) {
     return (
         <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
             <g fill="#32bcad">
@@ -72,7 +67,7 @@ export function DepositPanel({
     const push = useToasts((state) => state.push);
     const refreshWallet = useWallet((state) => state.refresh);
     const [step, setStep] = useState<Step>(initialCoupon && disabledReason === null ? 'details' : 'method');
-    const [amount, setAmount] = useState(String(Math.max(limits.min, 10_000) / 100));
+    const [amount, setAmount] = useState(() => typedAmount(Math.max(limits.min, 10_000)));
     const [cpf, setCpf] = useState('');
     const [accepted, setAccepted] = useState(false);
     const [deposit, setDeposit] = useState<Deposit | null>(initial);
@@ -281,10 +276,12 @@ export function DepositPanel({
                         <input
                             id="deposit-amount"
                             className="field numeric !h-14 !pl-12 !text-[22px] font-semibold"
-                            inputMode="decimal"
+                            inputMode="numeric"
+                            placeholder="0,00"
+                            autoComplete="off"
                             value={amount}
                             aria-invalid={amountError !== null}
-                            onChange={(event) => setAmount(event.target.value)}
+                            onChange={(event) => setAmount(maskAmount(event.target.value, amount))}
                         />
                     </div>
                     {amountError && <p className="mt-1.5 text-xs text-down">{amountError}</p>}
@@ -294,7 +291,7 @@ export function DepositPanel({
                                 key={cents}
                                 type="button"
                                 aria-pressed={amountCents === cents}
-                                onClick={() => setAmount((cents / 100).toString())}
+                                onClick={() => setAmount(typedAmount(cents))}
                                 className={`numeric h-9 rounded-xl border text-[12px] font-semibold transition-colors ${amountCents === cents ? 'border-accent bg-accent/10 text-accent' : 'border-ink-700 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
                             >
                                 {formatCents(cents).replace(',00', '')}
@@ -348,7 +345,11 @@ export function DepositPanel({
                     </p>
                 )}
 
-                <button type="submit" className="btn btn-primary h-12 text-[15px]" disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !accepted || disabledReason !== null || (coupon.applied !== null && amountCents < coupon.applied.min_deposit_cents)}>
+                <button
+                    type="submit"
+                    className="btn btn-primary h-12 text-[15px]"
+                    disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !accepted || disabledReason !== null || (coupon.applied !== null && amountCents < coupon.applied.min_deposit_cents)}
+                >
                     <QrCode size={17} aria-hidden="true" />
                     {submitting ? 'Gerando QR Code…' : `Gerar QR Code de ${amountError ? 'PIX' : formatCents(amountCents)}`}
                 </button>

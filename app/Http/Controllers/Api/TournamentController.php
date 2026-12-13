@@ -49,6 +49,7 @@ class TournamentController extends Controller
             'data' => [
                 ...$this->summary($tournament, $entry),
                 'prizes' => $tournament->prizes(),
+                'real_balance_cents' => $entry === null ? $service->realBalanceOf($user) : null,
                 'ranking' => $standings->take(self::RANKING_SIZE)->map(fn (TournamentEntry $row, int $index): array => [
                     'rank' => $row->final_rank ?? $index + 1,
                     ...$names->displayName($row->user),
@@ -86,6 +87,7 @@ class TournamentController extends Controller
             'starts_at' => $tournament->starts_at->toIso8601ZuluString(),
             'ends_at' => $tournament->ends_at->toIso8601ZuluString(),
             'entry_fee_cents' => $tournament->entry_fee_cents,
+            'min_balance_cents' => $tournament->min_balance_cents,
             'prize_pool_cents' => $tournament->prize_pool_cents,
             'max_participants' => $tournament->max_participants,
             'participants' => (int) $tournament->entries_count,

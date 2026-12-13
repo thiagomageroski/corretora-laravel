@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Domain\Market\AssetCatalogQuery;
 use App\Domain\Market\AssetViews;
 use App\Domain\Market\CandleService;
-use App\Domain\Market\MarketMovers;
 use App\Domain\Market\ProviderRegistry;
 use App\Domain\Trading\PerformanceSummary;
 use App\Enums\CandleInterval;
+use App\Enums\DepositStatus;
 use App\Enums\Environment;
+use App\Enums\LedgerEntryType;
+use App\Enums\WithdrawalStatus;
 use App\Http\Resources\AssetResource;
 use App\Http\Resources\DepositResource;
 use App\Http\Resources\PositionResource;
@@ -23,13 +25,12 @@ use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PageController extends Controller
 {
-    private const MOVERS_PER_SIDE = 4;
-
     public function landing(CandleService $candles, ProviderRegistry $providers): Response
     {
         // Providers whose assets can really be traded: a live feed plus the price at the second of expiry.
@@ -157,37 +158,6 @@ class PageController extends Controller
         ]);
     }
 
-    public function dashboard(Request $request, PerformanceSummary $performance, MarketMovers $movers): Response
-    {
-        $user = $request->user();
-        $wallet = TradingEnvironment::wallet($request);
-
-        return Inertia::render('Dashboard', [
-            'wallet' => WalletSummary::of($wallet),
-            'performance' => $performance->for($user, $wallet ?? Environment::Demo),
-            'recentPositions' => PositionResource::collection(
-                $user->positions()->inWallet($wallet)->with('asset')->orderByDesc('id')->limit(8)->get(),
-            ),
-            'favorites' => AssetResource::collection(
-                $user->favoriteAssets()->active()->with(['quote', 'category'])->limit(8)->get(),
-            ),
-            'movers' => $this->movers($movers),
-        ]);
-    }
-
-    /**
-     * @return array{gainers: mixed, losers: mixed}
-     */
-    private function movers(MarketMovers $movers): array
-    {
-        $top = $movers->top(self::MOVERS_PER_SIDE);
-
-        return [
-            'gainers' => AssetResource::collection($top['gainers']),
-            'losers' => AssetResource::collection($top['losers']),
-        ];
-    }
-
     public function terminal(Request $request, AssetCatalogQuery $catalog): Response
     {
         $user = $request->user();
@@ -215,29 +185,58 @@ class PageController extends Controller
         ]);
     }
 
-    public function wallet(Request $request): Response
+    /**
+     * Ledger entry types shown together under one filter of the transaction history.
+     *
+     * @var array<string, list<LedgerEntryType>>
+     */
+    private const TRANSACTION_GROUPS = [
+        'depositos' => [LedgerEntryType::DepositCredit, LedgerEntryType::DepositReversal],
+        'saques' => [LedgerEntryType::WithdrawalReserve, LedgerEntryType::WithdrawalPayout, LedgerEntryType::WithdrawalRelease],
+        'operacoes' => [LedgerEntryType::PositionReserve, LedgerEntryType::PositionSettlement],
+        'promocoes' => [LedgerEntryType::BonusCredit, LedgerEntryType::BonusForfeit, LedgerEntryType::TournamentFee, LedgerEntryType::TournamentRefund, LedgerEntryType::TournamentPrize, LedgerEntryType::TournamentGrant],
+        'ajustes' => [LedgerEntryType::DemoGrant, LedgerEntryType::DemoReset, LedgerEntryType::AdminAdjustment],
+    ];
+
+    /**
+     * Every movement of one of the user's balances, plus the PIX deposits and
+     * withdrawals of the real account with their status.
+     */
+    public function transactions(Request $request): Response
     {
+        $filters = $request->validate([
+            'conta' => ['nullable', Rule::in([Environment::Demo->value, Environment::Real->value])],
+            'tipo' => ['nullable', Rule::in(array_keys(self::TRANSACTION_GROUPS))],
+        ]);
+
         $user = $request->user();
-        $environment = TradingEnvironment::current($request);
+        $realWallet = $user->findRealWallet();
+        $environment = Environment::tryFrom($filters['conta'] ?? '') ?? TradingEnvironment::current($request);
 
-        $wallet = $user->findWallet($environment) ?? $user->demoWallet();
+        if ($environment === Environment::Real && $realWallet === null) {
+            $environment = Environment::Demo;
+        }
+
         $isReal = $environment === Environment::Real;
-        $real = config('platform.real');
+        $wallet = $isReal ? $realWallet : $user->demoWallet();
+        $group = $filters['tipo'] ?? null;
 
-        return Inertia::render('Wallet', [
-            'environment' => $environment->value,
+        return Inertia::render('Transactions', [
+            'account' => $environment->value,
+            'hasReal' => $realWallet !== null,
+            'filter' => $group,
             'wallet' => WalletSummary::of($wallet),
-            'deposits' => $isReal ? DepositResource::collection($user->deposits()->orderByDesc('id')->limit(20)->get()) : [],
-            'withdrawals' => $isReal ? WithdrawalResource::collection($user->withdrawals()->orderByDesc('id')->limit(20)->get()) : [],
-            'limits' => [
-                'min_deposit_cents' => $real['min_deposit_cents'],
-                'max_deposit_cents' => $real['max_deposit_cents'],
-                'min_withdrawal_cents' => $real['min_withdrawal_cents'],
-                'max_withdrawal_cents' => $real['max_withdrawal_cents'],
-                'daily_withdrawal_limit_cents' => $real['daily_withdrawal_limit_cents'],
-                'withdrawal_fee_paid_by_user' => $real['withdrawal_fee_paid_by_user'],
-            ],
-            'entries' => $wallet->transactions()->orderByDesc('seq')->paginate(30)
+            'totals' => $isReal ? [
+                'deposited_cents' => (int) $user->deposits()->where('status', DepositStatus::Completed)->sum('amount_cents'),
+                'withdrawn_cents' => (int) $user->withdrawals()->where('status', WithdrawalStatus::Completed)->sum('amount_cents'),
+            ] : null,
+            'deposits' => $isReal ? DepositResource::collection($user->deposits()->orderByDesc('id')->limit(50)->get()) : [],
+            'withdrawals' => $isReal ? WithdrawalResource::collection($user->withdrawals()->orderByDesc('id')->limit(50)->get()) : [],
+            'entries' => $wallet->transactions()
+                ->when($group !== null, fn ($query) => $query->whereIn('type', self::TRANSACTION_GROUPS[$group]))
+                ->orderByDesc('seq')
+                ->paginate(30)
+                ->withQueryString()
                 ->through(fn (WalletTransaction $entry): array => [
                     'id' => $entry->id,
                     'seq' => $entry->seq,
@@ -249,7 +248,6 @@ class PageController extends Controller
                     'reason' => $entry->reason,
                     'created_at' => $entry->created_at?->toIso8601ZuluString(),
                 ]),
-            'resetOptions' => config('platform.demo.reset_options_cents'),
         ]);
     }
 

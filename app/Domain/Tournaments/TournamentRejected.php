@@ -16,6 +16,7 @@ final class TournamentRejected extends RuntimeException
         'real_account_missing' => 'Abra sua conta real para participar: o torneio conta as operações com dinheiro real.',
         'account_inactive' => 'Sua conta real está bloqueada. Fale com o suporte.',
         'real_money_disabled' => 'Os torneios estão temporariamente indisponíveis.',
+        'below_min_balance' => 'Seu saldo real está abaixo do mínimo exigido para participar deste torneio.',
         'insufficient_funds' => 'Saldo real insuficiente para a inscrição. Saldo de bônus não pode ser usado.',
         'already_finished' => 'Este torneio já foi encerrado.',
         'invalid_state' => 'Este torneio não pode mais ser alterado.',

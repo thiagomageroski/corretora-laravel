@@ -97,7 +97,7 @@ class AdminPanelTest extends TestCase
     {
         $this->admin();
 
-        $this->get('/dashboard')->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.is_admin', true));
+        $this->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('auth.user.is_admin', true));
     }
 
     #[Test]
@@ -229,11 +229,11 @@ class AdminPanelTest extends TestCase
     public function settings_saved_in_the_panel_apply_to_the_whole_site(): void
     {
         $admin = $this->admin();
-        $values = [...app(PlatformSettings::class)->current(), 'min_deposit_cents' => 5_000, 'default_payout_bps' => 9_000, 'durations_seconds' => [60, 120]];
+        $values = [...app(PlatformSettings::class)->current(), 'min_deposit_cents' => 7_500, 'default_payout_bps' => 9_000, 'durations_seconds' => [60, 120]];
 
         $this->put('/admin/configuracoes', $values)->assertSessionHas('status');
 
-        $this->assertSame(5_000, config('platform.real.min_deposit_cents'));
+        $this->assertSame(7_500, config('platform.real.min_deposit_cents'));
         $this->assertSame([60, 120], config('platform.trading.durations_seconds'));
         $this->assertDatabaseHas('platform_settings', ['key' => 'min_deposit_cents', 'updated_by' => $admin->id]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'platform.settings_updated', 'actor_id' => $admin->id]);
@@ -241,7 +241,7 @@ class AdminPanelTest extends TestCase
         // A fresh request reads the stored values back over the defaults.
         config(['platform.real.min_deposit_cents' => 2_000]);
         app(PlatformSettings::class)->apply();
-        $this->assertSame(5_000, config('platform.real.min_deposit_cents'));
+        $this->assertSame(7_500, config('platform.real.min_deposit_cents'));
     }
 
     #[Test]

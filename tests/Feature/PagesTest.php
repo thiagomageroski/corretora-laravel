@@ -51,9 +51,8 @@ class PagesTest extends TestCase
     public static function privatePages(): array
     {
         return [
-            'dashboard' => ['/dashboard', 'Dashboard'],
             'negociar' => ['/negociar', 'Terminal'],
-            'wallet' => ['/carteira', 'Wallet'],
+            'transactions' => ['/transacoes', 'Transactions'],
             'history' => ['/operacoes', 'History'],
         ];
     }

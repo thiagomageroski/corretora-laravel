@@ -173,6 +173,7 @@ export type RealAccountState = {
     wallet: WalletSummary | null;
     webhook_ready: boolean;
     deposit_limits: { min_cents: number; max_cents: number; expiry_minutes?: number };
+    withdrawal_limits: { min_cents: number; max_cents: number; daily_cents: number; fee_paid_by_user: boolean };
 };
 
 export type Deposit = {
@@ -267,6 +268,8 @@ export type Tournament = {
     starts_at: string;
     ends_at: string;
     entry_fee_cents: number;
+    /** Real money the account must hold to enter; 0 for none. */
+    min_balance_cents: number;
     prize_pool_cents: number;
     max_participants: number | null;
     participants: number;
@@ -278,6 +281,8 @@ export type RankingRow = { rank: number; name: string; initials: string; is_me: 
 
 export type TournamentDetail = Tournament & {
     prizes: number[];
+    /** Real money free in the viewer's account, while not entered. */
+    real_balance_cents: number | null;
     ranking: (RankingRow & { profit_cents: number; prize_cents: number })[];
     /** Trades counted so far; null once the tournament is finished. */
     me: { rank: number; profit_cents: number; trades: number | null; prize_cents: number } | null;

@@ -1,10 +1,11 @@
 import { router, usePage } from '@inertiajs/react';
-import { CalendarClock, Trophy, Users } from 'lucide-react';
+import { ArrowDownToLine, CalendarClock, ChevronRight, ShieldAlert, Trophy, Users } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Modal } from '@/components/ui';
 import { ApiError, api } from '@/lib/api';
 import { formatCents, formatDateTime, formatSignedCents, formatTimeLeft } from '@/lib/format';
 import type { SharedProps, Tournament, TournamentDetail, TournamentStatus } from '@/lib/types';
+import { openDeposit } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { InitialsAvatar, PanelMessage, PanelSelect, PanelShell, PanelSkeleton, RankBadge } from './PanelShell';
 
@@ -66,14 +67,25 @@ function TournamentCard({ tournament, now, onOpen }: { tournament: Tournament; n
                         {tournament.max_participants ? <span className="text-[12px] text-text-3"> / {tournament.max_participants}</span> : null}
                     </dd>
                 </div>
-                <div>
-                    <dt className="text-[11px] text-text-3">Conta</dt>
-                    <dd className="text-[13px] leading-tight font-semibold text-real">Real</dd>
-                </div>
+                {tournament.min_balance_cents > 0 ? (
+                    <div>
+                        <dt className="text-[11px] text-text-3">Saldo mínimo</dt>
+                        <dd className="numeric text-[13px] leading-tight font-semibold">{formatCents(tournament.min_balance_cents)}</dd>
+                    </div>
+                ) : (
+                    <div>
+                        <dt className="text-[11px] text-text-3">Conta</dt>
+                        <dd className="text-[13px] leading-tight font-semibold text-real">Real</dd>
+                    </div>
+                )}
             </dl>
             <div className="relative mt-3 flex items-center gap-1.5 text-[11px] text-text-2">
                 <CalendarClock size={13} className="text-text-3" aria-hidden="true" />
                 {timing(tournament, now)}
+                <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-up">
+                    Acessar torneio
+                    <ChevronRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </span>
             </div>
         </button>
     );
@@ -87,6 +99,7 @@ function Detail({ id }: { id: number }) {
     const [failed, setFailed] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const [joining, setJoining] = useState(false);
+    const [shortfall, setShortfall] = useState(false);
 
     const load = useCallback(() => {
         api<{ data: TournamentDetail }>(`/tournaments/${id}`)
@@ -120,6 +133,14 @@ function Detail({ id }: { id: number }) {
             push({ tone: 'up', title: 'Inscrição confirmada', detail: 'A partir de agora, suas operações na conta real contam para o ranking.' });
             load();
         } catch (exception) {
+            if (exception instanceof ApiError && exception.code === 'below_min_balance') {
+                setConfirming(false);
+                setShortfall(true);
+                load();
+
+                return;
+            }
+
             push({ tone: 'down', title: exception instanceof ApiError ? exception.message : 'Não foi possível fazer a inscrição.' });
         } finally {
             setJoining(false);
@@ -134,6 +155,11 @@ function Detail({ id }: { id: number }) {
     const full = detail.max_participants !== null && detail.participants >= detail.max_participants;
     const needsReal = !props.realAccount?.opened;
     const onReal = props.environment === 'real';
+    const missingCents = Math.max(0, detail.min_balance_cents - (detail.real_balance_cents ?? 0));
+    const deposit = () => {
+        setShortfall(false);
+        openDeposit();
+    };
 
     return (
         <div className="flex flex-col">
@@ -155,6 +181,12 @@ function Detail({ id }: { id: number }) {
                         </div>
                     ))}
                 </dl>
+                {detail.min_balance_cents > 0 && (
+                    <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-text-2">
+                        <ShieldAlert size={13} className="shrink-0 text-text-3" aria-hidden="true" />
+                        Requisito: ter <strong className="numeric font-semibold text-text-1">{formatCents(detail.min_balance_cents)}</strong> de saldo real na conta para participar.
+                    </p>
+                )}
 
                 {detail.me && (
                     <div className="mt-3 flex items-center justify-between rounded-xl border border-accent/30 bg-accent/[0.06] px-3 py-2.5">
@@ -178,7 +210,7 @@ function Detail({ id }: { id: number }) {
                 <div className="mt-3">
                     {canJoin ? (
                         <>
-                            <button type="button" className="btn btn-primary w-full" disabled={full || needsReal} onClick={() => setConfirming(true)}>
+                            <button type="button" className="btn btn-primary w-full" disabled={full || needsReal} onClick={() => (missingCents > 0 ? setShortfall(true) : setConfirming(true))}>
                                 {full ? 'Vagas esgotadas' : detail.entry_fee_cents > 0 ? `Participar por ${formatCents(detail.entry_fee_cents)}` : 'Participar grátis'}
                             </button>
                             {needsReal && <p className="mt-1.5 text-center text-[11px] text-text-3">Para participar, abra sua conta real: o torneio conta as operações com dinheiro real.</p>}
@@ -233,6 +265,34 @@ function Detail({ id }: { id: number }) {
                 Regras: o torneio é disputado na conta real. Contam todas as operações com dinheiro real abertas depois da sua inscrição e antes do fim do torneio. Vence quem tiver o maior lucro (ganhos menos perdas); empates ficam com quem
                 se inscreveu primeiro. Só concorre a prêmio quem fizer ao menos uma operação. Os prêmios são pagos na conta real quando todas as operações forem apuradas.
             </div>
+
+            <Modal open={shortfall} title="Saldo insuficiente para participar" onClose={() => setShortfall(false)}>
+                <div className="flex flex-col gap-2 text-[13px] text-text-2">
+                    <p>
+                        Você não tem <strong className="numeric text-text-1">{formatCents(detail.min_balance_cents)}</strong> de saldo real para participar deste torneio.
+                    </p>
+                    <dl className="mt-1 flex flex-col gap-1.5 rounded-lg bg-ink-850 px-3 py-2.5 text-[12.5px]">
+                        <div className="flex justify-between gap-3">
+                            <dt>Saldo real disponível</dt>
+                            <dd className="numeric font-semibold text-text-1">{formatCents(detail.real_balance_cents ?? 0)}</dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <dt>Faltam</dt>
+                            <dd className="numeric font-semibold text-down">{formatCents(missingCents)}</dd>
+                        </div>
+                    </dl>
+                    <p className="text-[12px] text-text-3">Saldo de bônus não conta para este requisito.</p>
+                </div>
+                <div className="mt-5 flex justify-end gap-2">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShortfall(false)}>
+                        Agora não
+                    </button>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={deposit}>
+                        <ArrowDownToLine size={15} aria-hidden="true" />
+                        Depositar
+                    </button>
+                </div>
+            </Modal>
 
             <Modal open={confirming} title={`Participar de ${detail.title}?`} onClose={() => setConfirming(false)}>
                 <div className="flex flex-col gap-2 text-[13px] text-text-2">

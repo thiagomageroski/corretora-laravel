@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Leaderboard, economic calendar and market movers behind the side panels.
+ * Leaderboard and economic calendar behind the side panels.
  */
 class MarketPanelsTest extends TestCase
 {

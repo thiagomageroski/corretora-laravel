@@ -17,7 +17,7 @@ return [
     'real' => [
         'currency' => 'BRL',
         'minimum_age' => 18,
-        'min_deposit_cents' => (int) env('REAL_MIN_DEPOSIT_CENTS', 2_000),
+        'min_deposit_cents' => (int) env('REAL_MIN_DEPOSIT_CENTS', 5_000),
         'max_deposit_cents' => (int) env('REAL_MAX_DEPOSIT_CENTS', 5_000_000),
         'max_pending_deposits' => 3,
         'deposit_expiry_minutes' => 30,
@@ -66,7 +66,7 @@ return [
         'rollover_multiplier' => 10,
         'coupon_days' => 30,
         'levels' => [
-            'welcome' => ['name' => 'Boas-vindas', 'prefix' => 'BEMVINDO50', 'bonus_bps' => 5_000, 'max_bonus_cents' => 50_000, 'min_deposit_cents' => 2_000, 'deposited_cents' => 0, 'volume_cents' => 0, 'enabled' => true],
+            'welcome' => ['name' => 'Boas-vindas', 'prefix' => 'BEMVINDO50', 'bonus_bps' => 5_000, 'max_bonus_cents' => 50_000, 'min_deposit_cents' => 5_000, 'deposited_cents' => 0, 'volume_cents' => 0, 'enabled' => true],
             'silver' => ['name' => 'Prata', 'prefix' => 'PRATA100', 'bonus_bps' => 10_000, 'max_bonus_cents' => 100_000, 'min_deposit_cents' => 5_000, 'deposited_cents' => 2_000, 'volume_cents' => 100_000, 'enabled' => true],
             'gold' => ['name' => 'Ouro', 'prefix' => 'OURO200', 'bonus_bps' => 20_000, 'max_bonus_cents' => 200_000, 'min_deposit_cents' => 10_000, 'deposited_cents' => 100_000, 'volume_cents' => 1_000_000, 'enabled' => true],
             'diamond' => ['name' => 'Diamante', 'prefix' => 'DIAMANTE300', 'bonus_bps' => 30_000, 'max_bonus_cents' => 300_000, 'min_deposit_cents' => 20_000, 'deposited_cents' => 500_000, 'volume_cents' => 5_000_000, 'enabled' => true],

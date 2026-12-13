@@ -40,6 +40,6 @@ class WithdrawalCompleted extends Notification
             $message->line('Código da transação (E2E): '.$this->withdrawal->end_to_end_id);
         }
 
-        return $message->action('Ver carteira', route('wallet'));
+        return $message->action('Ver histórico de transações', route('transactions'));
     }
 }

@@ -5,6 +5,7 @@ import { EmailInput, EmptyState, Modal, Money, Segmented, SettingsGroup, Switch,
 import { ApiError, api, request } from '@/lib/api';
 import { formatCents, formatDateTime, formatDuration } from '@/lib/format';
 import type { AccountOverview, SharedProps, WalletSummary } from '@/lib/types';
+import { OnboardingCard } from '@/components/account/OnboardingCard';
 import { AccountActionsTab, ChartDisplayGroup, IdentityCard, InterfaceGroup, NotificationsTab, PaymentMethodsTab, ShortcutsGroup, StatementCard } from '@/components/account/AccountSections';
 import { useAccountPanel, type AccountTab } from '@/stores/accountPanel';
 import { usePreferences } from '@/stores/preferences';
@@ -989,6 +990,7 @@ export default function AccountSettings({ layout = 'drawer' }: { layout?: 'drawe
                 <div key={tab} className="stagger flex flex-col gap-4">
                     {tab === 'profile' && (
                         <>
+                            <OnboardingCard />
                             <IdentityCard account={account} onChanged={load} />
                             <ProfileTab account={account} onChanged={load} />
                             <StatementCard account={account} />

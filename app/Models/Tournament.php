@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * winners' real wallets.
  */
 #[Fillable([
-    'title', 'description', 'starts_at', 'ends_at', 'entry_fee_cents', 'prize_pool_cents', 'prize_distribution_bps', 'max_participants', 'finalized_at',
+    'title', 'description', 'starts_at', 'ends_at', 'entry_fee_cents', 'min_balance_cents', 'prize_pool_cents', 'prize_distribution_bps', 'max_participants', 'finalized_at',
     'canceled_at', 'cancel_reason', 'created_by',
 ])]
 class Tournament extends Model
@@ -48,6 +48,7 @@ class Tournament extends Model
             'finalized_at' => 'immutable_datetime',
             'canceled_at' => 'immutable_datetime',
             'entry_fee_cents' => 'integer',
+            'min_balance_cents' => 'integer',
             'prize_pool_cents' => 'integer',
             'prize_distribution_bps' => 'array',
             'max_participants' => 'integer',

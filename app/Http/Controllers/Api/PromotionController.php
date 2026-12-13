@@ -167,7 +167,8 @@ class PromotionController extends Controller
             'description' => $promotion->description,
             'bonus_bps' => $promotion->bonus_bps,
             'max_bonus_cents' => $promotion->max_bonus_cents,
-            'min_deposit_cents' => $promotion->min_deposit_cents,
+            // Coupons issued before the platform minimum went up still show the deposit that is accepted.
+            'min_deposit_cents' => max($promotion->min_deposit_cents, (int) config('platform.real.min_deposit_cents')),
             'rollover_multiplier' => (int) config('platform.bonus.rollover_multiplier'),
             'starts_at' => $promotion->starts_at?->toIso8601ZuluString(),
             'ends_at' => $promotion->ends_at?->toIso8601ZuluString(),

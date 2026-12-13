@@ -91,7 +91,6 @@ class WithdrawalTest extends TestCase
             'amount_cents' => 10_000,
             'pix_key_type' => 'email',
             'pix_key' => 'Ana@Example.com',
-            'password' => 'password',
             'idempotency_key' => (string) Str::uuid(),
             ...$overrides,
         ]);
@@ -119,12 +118,13 @@ class WithdrawalTest extends TestCase
     }
 
     #[Test]
-    public function the_password_is_required_again(): void
+    public function the_request_needs_no_password(): void
     {
         $user = User::factory()->withRealAccount(self::BALANCE)->create();
+        $this->fakeProvider();
 
-        $this->requestWithdrawal($user, ['password' => 'wrong'])->assertJsonValidationErrors(['password' => 'Senha incorreta.']);
-        $this->assertDatabaseCount('withdrawals', 0);
+        $this->requestWithdrawal($user, ['password' => 'wrong'])->assertCreated();
+        $this->assertDatabaseCount('withdrawals', 1);
     }
 
     #[Test]

@@ -1,33 +1,29 @@
-import { usePage } from '@inertiajs/react';
-import { CalendarRange, Medal, Wallet } from 'lucide-react';
+import { CalendarRange, Medal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatCents } from '@/lib/format';
 import { api } from '@/lib/api';
-import type { LeaderboardResponse, SharedProps } from '@/lib/types';
+import type { LeaderboardResponse } from '@/lib/types';
 import { InitialsAvatar, PanelMessage, PanelSelect, PanelShell, PanelSkeleton, RankBadge } from './PanelShell';
 
 type Period = 'day' | 'week' | 'month';
-type Account = 'real' | 'demo';
 
 const PERIOD_TITLES: Record<Period, string> = { day: 'Líderes do dia', week: 'Líderes da semana', month: 'Líderes do mês' };
 const PERIOD_NAMES: Record<Period, string> = { day: 'hoje', week: 'nesta semana', month: 'neste mês' };
 
 /**
  * Who made the most with their operations in the period: net result of
- * settled operations, real or demo. Names are shortened, and anyone can hide
+ * settled real-account operations. Names are shortened, and anyone can hide
  * theirs in the account settings.
  */
 export function LeaderboardPanel() {
-    const { props } = usePage<SharedProps>();
     const [period, setPeriod] = useState<Period>('week');
-    const [account, setAccount] = useState<Account>(props.environment === 'demo' ? 'demo' : 'real');
     const [board, setBoard] = useState<LeaderboardResponse | null>(null);
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         let active = true;
         const load = () =>
-            api<LeaderboardResponse>(`/leaderboard?period=${period}&account=${account}`)
+            api<LeaderboardResponse>(`/leaderboard?period=${period}&account=real`)
                 .then((data) => {
                     if (!active) return;
 
@@ -44,7 +40,7 @@ export function LeaderboardPanel() {
             active = false;
             window.clearInterval(timer);
         };
-    }, [period, account]);
+    }, [period]);
 
     const me = board?.me;
 
@@ -52,29 +48,17 @@ export function LeaderboardPanel() {
         <PanelShell
             title={PERIOD_TITLES[period]}
             toolbar={
-                <div className="flex flex-col gap-2">
-                    <PanelSelect
-                        label="Período"
-                        icon={<CalendarRange size={15} aria-hidden="true" />}
-                        value={period}
-                        onChange={setPeriod}
-                        options={[
-                            { value: 'day', label: 'Hoje' },
-                            { value: 'week', label: 'Esta semana' },
-                            { value: 'month', label: 'Este mês' },
-                        ]}
-                    />
-                    <PanelSelect
-                        label="Conta"
-                        icon={<Wallet size={15} aria-hidden="true" />}
-                        value={account}
-                        onChange={setAccount}
-                        options={[
-                            { value: 'real', label: 'Conta real' },
-                            { value: 'demo', label: 'Conta demo' },
-                        ]}
-                    />
-                </div>
+                <PanelSelect
+                    label="Período"
+                    icon={<CalendarRange size={15} aria-hidden="true" />}
+                    value={period}
+                    onChange={setPeriod}
+                    options={[
+                        { value: 'day', label: 'Hoje' },
+                        { value: 'week', label: 'Esta semana' },
+                        { value: 'month', label: 'Este mês' },
+                    ]}
+                />
             }
         >
             {failed ? (
@@ -100,7 +84,7 @@ export function LeaderboardPanel() {
 
                     {board.leaders.length === 0 ? (
                         <PanelMessage icon={<Medal size={20} aria-hidden="true" />} title="Ranking vazio por enquanto">
-                            Ninguém fechou o período no positivo {account === 'real' ? 'na conta real' : 'na conta demo'} ainda.
+                            Ninguém fechou o período no positivo na conta real ainda.
                         </PanelMessage>
                     ) : (
                         <ol>
@@ -121,7 +105,7 @@ export function LeaderboardPanel() {
                     )}
 
                     <p className="px-3 py-3 text-[10.5px] leading-relaxed text-text-3">
-                        Resultado líquido das operações encerradas {PERIOD_NAMES[period]} (horário de Brasília). Torneios têm ranking próprio. Para não aparecer com seu nome, desligue em Conta › Notificações.
+                        Resultado líquido das operações na conta real encerradas {PERIOD_NAMES[period]} (horário de Brasília). Torneios têm ranking próprio. Para não aparecer com seu nome, desligue em Conta › Notificações.
                     </p>
                 </>
             )}

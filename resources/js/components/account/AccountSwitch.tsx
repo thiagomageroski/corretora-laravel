@@ -1,8 +1,8 @@
-import { router } from '@inertiajs/react';
 import { FlaskConical, Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import type { Environment, RealAccountState } from '@/lib/types';
+import { openDeposit } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 
@@ -20,7 +20,8 @@ export function AccountSwitch({ environment, realAccount, compact = false }: { e
         if (target === environment || switching) return;
 
         if (target === 'real' && !realAccount?.opened) {
-            router.visit('/carteira?abrir=real');
+            // The deposit card opens the real account first.
+            openDeposit();
 
             return;
         }

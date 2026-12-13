@@ -16,6 +16,7 @@ type AdminTournament = {
     starts_at: string;
     ends_at: string;
     entry_fee_cents: number;
+    min_balance_cents: number;
     prize_pool_cents: number;
     prize_distribution_bps: number[];
     max_participants: number | null;
@@ -39,6 +40,7 @@ type Form = {
     starts_at: string;
     ends_at: string;
     entry_fee: string;
+    min_balance: string;
     prize_pool: string;
     distribution: string[];
     max_participants: string;
@@ -54,6 +56,7 @@ function emptyForm(): Form {
         starts_at: toLocalInput(start.toISOString()),
         ends_at: toLocalInput(new Date(start.getTime() + 7 * 24 * 60 * 60_000).toISOString()),
         entry_fee: '0,00',
+        min_balance: '0,00',
         prize_pool: '500,00',
         distribution: ['50', '30', '20'],
         max_participants: '',
@@ -67,6 +70,7 @@ function formFrom(tournament: AdminTournament): Form {
         starts_at: toLocalInput(tournament.starts_at),
         ends_at: toLocalInput(tournament.ends_at),
         entry_fee: centsToReais(tournament.entry_fee_cents),
+        min_balance: centsToReais(tournament.min_balance_cents),
         prize_pool: centsToReais(tournament.prize_pool_cents),
         distribution: tournament.prize_distribution_bps.map(bpsToPercentInput),
         max_participants: tournament.max_participants ? String(tournament.max_participants) : '',
@@ -93,6 +97,7 @@ function TournamentForm({ tournament, onClose }: { tournament: AdminTournament |
             starts_at: fromLocalInput(form.starts_at),
             ends_at: fromLocalInput(form.ends_at),
             entry_fee_cents: reaisToCents(form.entry_fee),
+            min_balance_cents: reaisToCents(form.min_balance),
             prize_pool_cents: poolCents,
             prize_distribution_bps: distributionBps,
             max_participants: form.max_participants ? Number(form.max_participants) : null,
@@ -143,6 +148,16 @@ function TournamentForm({ tournament, onClose }: { tournament: AdminTournament |
                 <p className="-mt-1 text-xs text-text-3">O torneio é disputado na conta real: conta o lucro das operações com dinheiro real feitas depois da inscrição.</p>
 
                 <div className="grid grid-cols-2 gap-3">
+                    <TextField
+                        id="tournament-min-balance"
+                        label="Saldo mínimo para participar (R$)"
+                        inputMode="decimal"
+                        required
+                        value={form.min_balance}
+                        error={errors.min_balance_cents}
+                        hint="Dinheiro real na conta; 0 para sem exigência"
+                        onChange={(event) => set({ min_balance: event.target.value })}
+                    />
                     <TextField
                         id="tournament-max"
                         label="Limite de vagas"

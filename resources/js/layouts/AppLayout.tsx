@@ -5,16 +5,16 @@ import AccountSettings from '@/components/account/AccountSettings';
 import { AccountSwitch } from '@/components/account/AccountSwitch';
 import { UserMenu } from '@/components/account/UserMenu';
 import { AnalysisPanel } from '@/components/panels/AnalysisPanel';
+import { HelpPanel } from '@/components/panels/HelpPanel';
 import { HistoryPanel } from '@/components/panels/HistoryPanel';
 import { LeaderboardPanel } from '@/components/panels/LeaderboardPanel';
 import { MorePanel } from '@/components/panels/MorePanel';
 import { PANEL_ITEMS } from '@/components/panels/panelItems';
-import { PortfolioPanel } from '@/components/panels/PortfolioPanel';
 import { PromotionsPanel } from '@/components/panels/PromotionsPanel';
 import { StatusBar } from '@/components/terminal/StatusBar';
 import { TournamentsPanel } from '@/components/panels/TournamentsPanel';
-import { WalletPanel } from '@/components/panels/WalletPanel';
 import { DepositDialog } from '@/components/wallet/DepositDialog';
+import { WithdrawDialog } from '@/components/wallet/WithdrawDialog';
 import { Drawer, FeedIndicator, Logo, Money, ToastHost } from '@/components/ui';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel } from '@/stores/accountPanel';
@@ -25,18 +25,17 @@ import { useSidePanel, type PanelKey } from '@/stores/sidePanel';
 import { useWallet } from '@/stores/wallet';
 
 const PANELS: Record<PanelKey, () => ReactNode> = {
-    portfolio: () => <PortfolioPanel />,
     history: () => <HistoryPanel />,
-    wallet: () => <WalletPanel />,
     promotions: () => <PromotionsPanel />,
     tournaments: () => <TournamentsPanel />,
     analysis: () => <AnalysisPanel />,
     leaders: () => <LeaderboardPanel />,
+    help: () => <HelpPanel />,
     more: () => <MorePanel />,
 };
 
-/** The four entries a phone's bottom bar has room for, besides trading. */
-const MOBILE_PANELS: PanelKey[] = ['portfolio', 'history', 'wallet'];
+/** The containers with their own place in a phone's bottom bar, between Negociar and Mais. */
+const MOBILE_PANELS: PanelKey[] = ['history', 'promotions'];
 
 const BALANCE_LABELS = {
     real: 'Saldo real',
@@ -116,6 +115,8 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
     }>({ open: false, coupon: null });
     const openDeposit = useCallback((coupon: string | null = null) => setDeposit({ open: true, coupon }), []);
     const closeDeposit = useCallback(() => setDeposit((current) => ({ ...current, open: false })), []);
+    const [withdrawOpen, setWithdrawOpen] = useState(false);
+    const closeWithdraw = useCallback(() => setWithdrawOpen(false), []);
     // The container that was last open, kept on screen while the column closes.
     const [shownPanel, setShownPanel] = useState<PanelKey | null>(panel);
     const onTrading = url.startsWith('/negociar');
@@ -132,6 +133,13 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
 
         return () => window.removeEventListener('open-deposit', open);
     }, [openDeposit]);
+
+    useEffect(() => {
+        const open = () => setWithdrawOpen(true);
+        window.addEventListener('open-withdraw', open);
+
+        return () => window.removeEventListener('open-withdraw', open);
+    }, []);
 
     useEffect(() => {
         setWallet(props.activeWallet);
@@ -245,14 +253,14 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
 
                     <main className={`min-h-0 flex-1 ${fullHeight ? 'overflow-hidden' : 'thin-scroll overflow-y-auto'}`}>{children}</main>
 
-                    <nav aria-label="Principal" className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-5 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden">
+                    <nav aria-label="Principal" className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-4 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden">
                         <MobileTab href="/negociar" label="Negociar" icon={ChartCandlestick} active={onTrading && panel === null} />
                         {MOBILE_PANELS.map((key) => {
                             const item = PANEL_ITEMS.find((candidate) => candidate.key === key)!;
 
-                            return <MobileTab key={key} label={item.label} icon={item.icon} active={panel === key} onClick={() => togglePanel(key)} />;
+                            return <MobileTab key={key} label={item.label} icon={item.icon} active={panel === key} onClick={() => togglePanel(key)} count={key === 'promotions' ? couponsWaiting : 0} />;
                         })}
-                        <MobileTab label="Mais" icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} count={couponsWaiting} />
+                        <MobileTab label="Mais" icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} />
                     </nav>
                 </div>
             </div>
@@ -263,6 +271,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                 <AccountSettings />
             </Drawer>
             <DepositDialog open={deposit.open} onClose={closeDeposit} coupon={deposit.coupon} />
+            <WithdrawDialog open={withdrawOpen} onClose={closeWithdraw} />
             <ToastHost />
         </div>
     );

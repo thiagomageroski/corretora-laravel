@@ -24,10 +24,7 @@ class WithdrawalController extends Controller
             'amount_cents' => ['required', 'integer', 'min:1'],
             'pix_key_type' => ['required', Rule::in(WithdrawalService::PIX_KEY_TYPES)],
             'pix_key' => ['required', 'string', 'max:120'],
-            'password' => ['required', 'current_password'],
             'idempotency_key' => ['required', 'string', 'uuid'],
-        ], [
-            'password.current_password' => 'Senha incorreta.',
         ]);
 
         $withdrawal = $withdrawals->request(

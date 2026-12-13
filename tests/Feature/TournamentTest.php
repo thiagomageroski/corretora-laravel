@@ -121,6 +121,25 @@ class TournamentTest extends TestCase
     }
 
     #[Test]
+    public function a_minimum_real_balance_keeps_out_who_holds_less(): void
+    {
+        $tournament = Tournament::factory()->create(['min_balance_cents' => 10_000]);
+        $short = User::factory()->withRealAccount(9_999)->create();
+        $enough = User::factory()->withRealAccount(10_000)->create();
+
+        $this->actingAs($short)->getJson("/api/v1/tournaments/{$tournament->id}")
+            ->assertJsonPath('data.min_balance_cents', 10_000)
+            ->assertJsonPath('data.real_balance_cents', 9_999);
+        $this->actingAs($short)->postJson("/api/v1/tournaments/{$tournament->id}/join")->assertUnprocessable()->assertJsonPath('code', 'below_min_balance');
+        $this->join($enough, $tournament);
+
+        // The balance is only checked on entry: nothing is taken from it.
+        $this->assertSame(10_000, $enough->findRealWallet()->balance()->availableCents);
+        $this->assertSame([$enough->id], $tournament->entries()->pluck('user_id')->all());
+        $this->actingAs($enough)->getJson("/api/v1/tournaments/{$tournament->id}")->assertJsonPath('data.real_balance_cents', null);
+    }
+
+    #[Test]
     public function entries_stop_at_the_participant_limit_and_after_the_end(): void
     {
         $tournament = Tournament::factory()->create(['max_participants' => 2]);
@@ -233,6 +252,7 @@ class TournamentTest extends TestCase
             'starts_at' => now()->addHour()->toIso8601ZuluString(),
             'ends_at' => now()->addDays(2)->toIso8601ZuluString(),
             'entry_fee_cents' => 200,
+            'min_balance_cents' => 10_000,
             'prize_pool_cents' => 80_000,
             'prize_distribution_bps' => [5_000, 3_000, 2_000],
             'max_participants' => null,

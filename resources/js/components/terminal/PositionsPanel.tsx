@@ -100,7 +100,7 @@ export default function PositionsPanel({ open, closed, collapsed = false, onTogg
 
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className={`flex shrink-0 items-center gap-1 px-3 py-1.5 ${collapsed ? 'lg:border-b-0' : ''} border-b border-ink-800`} role="group" aria-label="Operações">
+            <div className={`flex h-10 shrink-0 items-center gap-1 px-3 ${collapsed ? 'lg:border-b-0' : ''} border-b border-ink-800`} role="group" aria-label="Operações">
                 <button type="button" className="chip" aria-pressed={tab === 'open'} onClick={() => showTab('open')}>
                     Abertas
                     <span className={`numeric rounded px-1 text-[10px] ${open.length > 0 ? 'bg-accent text-on-accent' : 'bg-ink-800 text-text-3'}`}>{open.length}</span>
@@ -120,7 +120,8 @@ export default function PositionsPanel({ open, closed, collapsed = false, onTogg
                     </button>
                 )}
             </div>
-            <div className={`thin-scroll min-h-0 flex-1 overflow-auto ${collapsed ? 'lg:hidden' : ''}`}>
+            {/* Stays rendered while the bar slides shut, then turns invisible so it leaves the tab order. */}
+            <div className={`thin-scroll min-h-0 flex-1 overflow-auto transition-[visibility] ${collapsed ? 'lg:invisible lg:delay-300' : ''}`}>
                 {tab === 'open' &&
                     (open.length === 0 ? (
                         <EmptyState icon={<Clock3 size={18} aria-hidden="true" />} title="Nenhuma operação aberta">

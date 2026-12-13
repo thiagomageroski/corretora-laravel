@@ -72,7 +72,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                     })}
                 </nav>
 
-                <a href="/dashboard" className="mt-auto flex h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-medium text-text-3 hover:bg-ink-850 hover:text-text-1">
+                <a href="/negociar" className="mt-auto flex h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-medium text-text-3 hover:bg-ink-850 hover:text-text-1">
                     <ArrowLeft size={16} aria-hidden="true" />
                     Voltar para a corretora
                 </a>
@@ -85,7 +85,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                             <Logo compact />
                             <span className="text-[13px] font-bold">Admin</span>
                         </Link>
-                        <a href="/dashboard" className="text-xs font-semibold text-text-2">
+                        <a href="/negociar" className="text-xs font-semibold text-text-2">
                             Voltar ao site
                         </a>
                     </div>

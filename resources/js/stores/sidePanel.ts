@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { create } from 'zustand';
 
-export type PanelKey = 'portfolio' | 'history' | 'wallet' | 'promotions' | 'tournaments' | 'analysis' | 'leaders' | 'more';
+export type PanelKey = 'history' | 'promotions' | 'tournaments' | 'analysis' | 'leaders' | 'help' | 'more';
 
 type SidePanelState = {
     panel: PanelKey | null;
@@ -46,4 +46,11 @@ export function openAssetOnChart(assetId: number): void {
  */
 export function openDeposit(coupon: string | null = null): void {
     window.dispatchEvent(new CustomEvent('open-deposit', { detail: { coupon } }));
+}
+
+/**
+ * Open the withdrawal card, the counterpart of the deposit dialog.
+ */
+export function openWithdraw(): void {
+    window.dispatchEvent(new CustomEvent('open-withdraw'));
 }

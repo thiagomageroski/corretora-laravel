@@ -2,10 +2,10 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, Copy, History, LayoutDashboard, LogOut, ReceiptText, Settings, UserRound } from 'lucide-react';
 import { AccountAvatar } from '@/components/account/AccountSections';
 import { Popover } from '@/components/ui';
-import { api } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel, type AccountTab } from '@/stores/accountPanel';
+import { openWithdraw } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 
 function ProgressRing({ value, size = 44 }: { value: number; size?: number }) {
@@ -52,19 +52,6 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
         panel.show(tab);
     };
 
-    const goToWithdraw = async (close: () => void) => {
-        close();
-
-        if (props.realAccount?.opened && props.environment !== 'real') {
-            await api('/wallet/environment', {
-                method: 'PUT',
-                body: { environment: 'real' },
-            }).catch(() => undefined);
-        }
-
-        router.visit(props.realAccount?.opened ? '/carteira' : '/carteira?abrir=real', { preserveState: false });
-    };
-
     const copyId = () => {
         navigator.clipboard
             ?.writeText(user.profile_id)
@@ -98,10 +85,10 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                         </div>
 
                         {onboarding && onboarding.progress < 100 && (
-                            <Link href="/dashboard#primeiros-passos" onClick={close} className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-900 p-2.5 transition-colors hover:border-ink-600">
+                            <button type="button" onClick={() => openTab(close, 'profile')} className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-900 p-2.5 text-left transition-colors hover:border-ink-600">
                                 <ProgressRing value={onboarding.progress} />
                                 <span className="text-[12px] leading-snug text-text-2">Conclua os primeiros passos e comece a negociar.</span>
-                            </Link>
+                            </button>
                         )}
 
                         <dl className="grid grid-cols-2 gap-2 border-t border-ink-700 pt-3 text-[11px]">
@@ -138,11 +125,19 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                             <ArrowDownToLine size={15} className="text-accent" aria-hidden="true" />
                             Depositar fundos
                         </button>
-                        <button type="button" role="menuitem" className={item} onClick={() => void goToWithdraw(close)}>
+                        <button
+                            type="button"
+                            role="menuitem"
+                            className={item}
+                            onClick={() => {
+                                close();
+                                openWithdraw();
+                            }}
+                        >
                             <ArrowUpFromLine size={15} className="text-text-3" aria-hidden="true" />
                             Sacar fundos
                         </button>
-                        <Link href="/carteira" role="menuitem" className={item} onClick={close}>
+                        <Link href="/transacoes" role="menuitem" className={item} onClick={close}>
                             <ReceiptText size={15} className="text-text-3" aria-hidden="true" />
                             Histórico do saldo
                         </Link>

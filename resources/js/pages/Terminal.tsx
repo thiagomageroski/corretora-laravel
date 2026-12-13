@@ -341,7 +341,10 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                         )}
                     </section>
 
-                    <section className={`${panelVisibility('positions')} min-h-0 min-w-0 flex-1 flex-col border-ink-800 bg-ink-900 lg:flex lg:flex-none lg:border-t ${positionsOpen ? 'lg:h-[220px]' : ''}`} aria-label="Operações">
+                    <section
+                        className={`${panelVisibility('positions')} min-h-0 min-w-0 flex-1 flex-col border-ink-800 bg-ink-900 overflow-hidden lg:flex lg:flex-none lg:border-t lg:transition-[height] lg:duration-300 lg:ease-out motion-reduce:transition-none ${positionsOpen ? 'lg:h-[220px]' : 'lg:h-[41px]'}`}
+                        aria-label="Operações"
+                    >
                         <PositionsPanel open={open} closed={closed} collapsed={!positionsOpen} onToggleCollapsed={togglePositions} />
                     </section>
                 </div>

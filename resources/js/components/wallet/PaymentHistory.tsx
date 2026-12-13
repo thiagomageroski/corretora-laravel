@@ -8,7 +8,7 @@ import type { Deposit, Withdrawal } from '@/lib/types';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 
-const DEPOSIT_STATUS: Record<Deposit['status'], { label: string; tone: string }> = {
+export const DEPOSIT_STATUS: Record<Deposit['status'], { label: string; tone: string }> = {
     pending: { label: 'Aguardando pagamento', tone: 'text-demo' },
     completed: { label: 'Confirmado', tone: 'text-up' },
     review: { label: 'Em análise', tone: 'text-demo' },
@@ -18,7 +18,7 @@ const DEPOSIT_STATUS: Record<Deposit['status'], { label: string; tone: string }>
     charged_back: { label: 'Contestado', tone: 'text-down' },
 };
 
-const WITHDRAWAL_STATUS: Record<Withdrawal['status'], { label: string; tone: string }> = {
+export const WITHDRAWAL_STATUS: Record<Withdrawal['status'], { label: string; tone: string }> = {
     requested: { label: 'Em análise', tone: 'text-demo' },
     sending: { label: 'Enviando', tone: 'text-info' },
     processing: { label: 'Em transferência', tone: 'text-info' },
@@ -57,7 +57,9 @@ export function PaymentHistory({ deposits, withdrawals }: { deposits: Deposit[];
             created_at: withdrawal.created_at,
             amount_cents: withdrawal.amount_cents,
             status: WITHDRAWAL_STATUS[withdrawal.status],
-            detail: [`PIX ${withdrawal.pix_key_masked}`, withdrawal.received_cents !== null ? `recebido ${formatCents(withdrawal.received_cents)}` : null, withdrawal.status === 'failed' ? withdrawal.failure_reason : null].filter(Boolean).join(' · '),
+            detail: [`PIX ${withdrawal.pix_key_masked}`, withdrawal.received_cents !== null ? `recebido ${formatCents(withdrawal.received_cents)}` : null, withdrawal.status === 'failed' ? withdrawal.failure_reason : null]
+                .filter(Boolean)
+                .join(' · '),
             cancelable: withdrawal.status === 'requested' ? withdrawal.id : null,
         })),
     ].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));

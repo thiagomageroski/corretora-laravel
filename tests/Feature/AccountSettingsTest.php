@@ -61,7 +61,7 @@ class AccountSettingsTest extends TestCase
 
         $this->assertDatabaseCount('user_preferences', 1);
 
-        $this->withoutVite()->actingAs($user->fresh())->get('/dashboard')->assertInertia(fn (AssertableInertia $page) => $page
+        $this->withoutVite()->actingAs($user->fresh())->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('preferences.chart_interval', '1s')
             ->where('preferences.chart_indicators', ['rsi', 'macd'])
             ->where('preferences.default_stake_cents', 2_500));

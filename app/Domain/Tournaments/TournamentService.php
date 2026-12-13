@@ -73,11 +73,16 @@ class TournamentService
                     'fee_cents' => $locked->entry_fee_cents,
                 ]);
 
-                if ($locked->entry_fee_cents > 0) {
-                    // The fee is paid with real money only, never with bonus money.
-                    Wallet::query()->whereKey($realWallet->id)->lockForUpdate()->firstOrFail();
+                // Both the minimum balance and the fee count real money only, never bonus money.
+                Wallet::query()->whereKey($realWallet->id)->lockForUpdate()->firstOrFail();
+                $realAvailable = $this->bonuses->realAvailableCents($realWallet);
 
-                    if ($this->bonuses->realAvailableCents($realWallet) < $locked->entry_fee_cents) {
+                if ($realAvailable < $locked->min_balance_cents) {
+                    throw new TournamentRejected('below_min_balance');
+                }
+
+                if ($locked->entry_fee_cents > 0) {
+                    if ($realAvailable < $locked->entry_fee_cents) {
                         throw new TournamentRejected('insufficient_funds');
                     }
 
@@ -102,6 +107,17 @@ class TournamentService
         } catch (UniqueConstraintViolationException) {
             return $this->entryOf($user, $tournament) ?? throw new TournamentRejected('registration_closed');
         }
+    }
+
+    /**
+     * Real money free in the user's real account, the balance a tournament's
+     * minimum is checked against. Bonus money does not count.
+     */
+    public function realBalanceOf(User $user): int
+    {
+        $wallet = $user->findRealWallet();
+
+        return $wallet === null ? 0 : $this->bonuses->realAvailableCents($wallet);
     }
 
     public function entryOf(User $user, Tournament $tournament): ?TournamentEntry

@@ -198,13 +198,15 @@ class AccountTest extends TestCase
     }
 
     #[Test]
-    public function a_new_account_goes_straight_to_the_dashboard_without_a_confirmation_email(): void
+    public function a_new_account_goes_straight_to_the_terminal_without_a_confirmation_email(): void
     {
         Notification::fake();
         $this->withoutVite();
 
         $this->post('/register', $this->registration())->assertRedirect('/negociar');
-        $this->get('/dashboard')->assertOk();
+        $this->get('/negociar')->assertOk();
+        // The old account dashboard is gone; its address leads to the terminal.
+        $this->get('/dashboard')->assertRedirect('/negociar');
 
         Notification::assertNothingSent();
     }

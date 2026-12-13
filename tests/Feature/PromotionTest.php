@@ -243,9 +243,9 @@ class PromotionTest extends TestCase
     {
         $user = User::factory()->withRealAccount()->create();
         Promotion::factory()->create(['code' => 'ZERA', 'bonus_bps' => 10_000]);
-        $this->paidDeposit($user, 2_000, 'ZERA');
+        $this->paidDeposit($user, 5_000, 'ZERA');
 
-        $this->settle($this->open($user, 4_000), win: false);
+        $this->settle($this->open($user, 10_000), win: false);
 
         $this->assertSame(BonusGrant::STATUS_EXHAUSTED, BonusGrant::query()->value('status'));
         $this->assertSame(0, $this->available($user));
@@ -300,8 +300,8 @@ class PromotionTest extends TestCase
     {
         $user = User::factory()->withRealAccount()->create();
         Promotion::factory()->create(['code' => 'TORNEIO', 'bonus_bps' => 10_000]);
-        $this->paidDeposit($user, 2_000, 'TORNEIO');
-        $tournament = Tournament::factory()->create(['entry_fee_cents' => 3_000]);
+        $this->paidDeposit($user, 5_000, 'TORNEIO');
+        $tournament = Tournament::factory()->create(['entry_fee_cents' => 7_500]);
 
         try {
             app(TournamentService::class)->join($user, $tournament);
@@ -310,7 +310,25 @@ class PromotionTest extends TestCase
             $this->assertSame('insufficient_funds', $rejected->reason);
         }
 
-        $this->assertSame(4_000, $this->available($user));
+        $this->assertSame(10_000, $this->available($user));
+        $this->assertSame(0, $tournament->entries()->count());
+    }
+
+    #[Test]
+    public function bonus_money_does_not_count_for_a_tournament_minimum_balance(): void
+    {
+        $user = User::factory()->withRealAccount()->create();
+        Promotion::factory()->create(['code' => 'TORNEIO', 'bonus_bps' => 10_000]);
+        $this->paidDeposit($user, 5_000, 'TORNEIO');
+        $tournament = Tournament::factory()->create(['min_balance_cents' => 7_500]);
+
+        try {
+            app(TournamentService::class)->join($user, $tournament);
+            $this->fail('Bonus money met the minimum balance.');
+        } catch (TournamentRejected $rejected) {
+            $this->assertSame('below_min_balance', $rejected->reason);
+        }
+
         $this->assertSame(0, $tournament->entries()->count());
     }
 

@@ -39,9 +39,12 @@ Route::get('/cookies', [PageController::class, 'cookies'])->name('cookies');
 Route::get('/pld', [PageController::class, 'antiMoneyLaundering'])->name('anti-money-laundering');
 
 Route::middleware('auth')->group(function (): void {
-    Route::get('/dashboard', [PageController::class, 'dashboard'])->name('dashboard');
+    // The account dashboard is gone; old links and bookmarks land on the terminal.
+    Route::redirect('/dashboard', '/negociar');
     Route::get('/negociar', [PageController::class, 'terminal'])->name('negociar');
-    Route::get('/carteira', [PageController::class, 'wallet'])->name('wallet');
+    // The wallet page is gone: deposits and withdrawals open over any page, and old links land on the history.
+    Route::redirect('/carteira', '/transacoes');
+    Route::get('/transacoes', [PageController::class, 'transactions'])->name('transactions');
     Route::get('/operacoes', [PageController::class, 'history'])->name('history');
 
     Route::get('/conta', [PageController::class, 'account'])->name('account');

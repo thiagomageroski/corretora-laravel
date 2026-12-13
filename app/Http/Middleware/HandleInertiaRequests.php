@@ -91,6 +91,12 @@ class HandleInertiaRequests extends Middleware
                         'max_cents' => (int) config('platform.real.max_deposit_cents'),
                         'expiry_minutes' => (int) config('platform.real.deposit_expiry_minutes'),
                     ],
+                    'withdrawal_limits' => [
+                        'min_cents' => (int) config('platform.real.min_withdrawal_cents'),
+                        'max_cents' => (int) config('platform.real.max_withdrawal_cents'),
+                        'daily_cents' => (int) config('platform.real.daily_withdrawal_limit_cents'),
+                        'fee_paid_by_user' => (bool) config('platform.real.withdrawal_fee_paid_by_user'),
+                    ],
                 ];
             },
             // Pending work for the admin sidebar, computed only inside the admin panel.
