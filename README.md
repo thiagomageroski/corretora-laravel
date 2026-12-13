@@ -9,10 +9,14 @@ Feita em **Laravel 13**, **Inertia** e **React 19** (TypeScript, Tailwind 4).
 - **Terminal de negociação:** gráfico ao vivo (Lightweight Charts) com velas, barras, linha e área, indicadores (médias, Bollinger, RSI, MACD, estocástico) e ferramentas de desenho. Arraste fluido, com inércia e histórico que carrega sozinho conforme o gráfico volta no tempo.
 - **Cotações em tempo real:** feed WebSocket da Binance, repassado ao navegador pelo Reverb. Cada operação fecha pelo preço da vela de 1 segundo anterior ao vencimento.
 - **Conta real e conta demo:** saldos separados que nunca se misturam. A demo começa com saldo virtual e pode ser reiniciada.
-- **PIX pela AmploPay:** a cobrança tem QR Code e copia-e-cola. O saldo só é creditado quando o webhook confirma o pagamento, e PIX de outro CPF fica retido para análise. Saques vão para uma chave PIX do titular, com aprovação automática até um limite configurável.
-- **Carteira com ledger:** cada movimentação é registrada em sequência, com conferência diária de consistência.
+- **Depósito e saque em cards:** os dois abrem por cima de qualquer tela, sem sair do gráfico. Quem ainda não tem conta real abre a conta dentro do próprio card.
+- **PIX pela AmploPay:** a cobrança tem QR Code e copia-e-cola. O saldo só é creditado quando o webhook confirma o pagamento, e PIX de outro CPF fica retido para análise. Saques vão para uma chave PIX do titular (digitada ou escolhida entre as salvas), com aprovação automática até um limite configurável.
+- **Histórico de transações com ledger:** cada movimentação é registrada em sequência, com conferência diária de consistência. A página `/transacoes` mostra depósitos e saques com a situação de cada um e todas as movimentações do saldo, com filtro por tipo.
+- **Bônus e promoções:** cupons de bônus de depósito por nível de fidelidade, com rollover. O saldo de bônus fica bloqueado para saque até o volume exigido ser cumprido.
+- **Torneios:** disputados na conta real, pelo lucro líquido das operações feitas durante o torneio. Cada torneio pode ter taxa de inscrição, saldo real mínimo para participar e limite de participantes. Os prêmios caem no saldo real.
+- **Painéis laterais:** histórico de trading, promoções, torneios, calendário econômico (exportação gratuita e não oficial da Forex Factory), tabela de líderes da conta real e central de ajuda com perguntas frequentes.
 - **Segurança:** verificação em duas etapas, histórico de acessos, dispositivos conectados, CPF e chaves PIX criptografados e trilha de auditoria.
-- **Painel administrativo:** clientes, depósitos, saques, operações, ativos (retorno e ativação), configurações da plataforma e auditoria.
+- **Painel administrativo:** clientes (busca por e-mail, nome ou ID de perfil), depósitos, saques, operações, ativos (retorno e ativação), promoções, torneios, configurações da plataforma e auditoria.
 - **Central jurídica:** termos de uso, política de privacidade (LGPD), política de cookies, divulgação de riscos e prevenção à lavagem de dinheiro.
 
 ## Ativos
@@ -66,12 +70,14 @@ As principais variáveis do `.env`:
 | `REAL_MONEY_ENABLED` | Liga a conta real. Também pode ser ligada e desligada pelo painel admin. |
 | `AMPLOPAY_PUBLIC_KEY`, `AMPLOPAY_SECRET_KEY` | Credenciais do PIX. Sem elas, depósitos e saques ficam indisponíveis. |
 | `AMPLOPAY_WEBHOOK_TOKEN` | Token que autentica as notificações de pagamento. |
+| `REAL_MIN_DEPOSIT_CENTS`, `REAL_MAX_DEPOSIT_CENTS` | Depósito mínimo e máximo. Padrão: R$ 50 e R$ 50.000. |
+| `REAL_MIN_WITHDRAWAL_CENTS`, `REAL_MAX_WITHDRAWAL_CENTS`, `REAL_DAILY_WITHDRAWAL_LIMIT_CENTS` | Saque mínimo, máximo por pedido e limite em 24 horas. Padrão: R$ 20, R$ 50.000 e R$ 100.000. |
 | `REAL_AUTO_APPROVE_WITHDRAWAL_MAX_CENTS` | Saques até esse valor saem sem aprovação manual. `0` = todo saque espera aprovação. |
 | `DEMO_INITIAL_BALANCE_CENTS`, `DEMO_DEFAULT_PAYOUT_BPS` | Saldo inicial da conta demo e retorno padrão das operações. |
 | `TWELVEDATA_API_KEY` | Cotações de forex, ações e ETFs. |
 | `REVERB_APP_KEY`, `REVERB_APP_SECRET` | WebSocket do navegador. Troque o segredo. Depois de mudar qualquer `VITE_*`, rode `npm run build`. |
 
-A AmploPay só confirma pagamentos por webhook, e as notificações precisam chegar a um domínio público com HTTPS (`POST /webhooks/amplopay`). Limites de depósito, saque, valores por operação, prazos e dados da empresa exibidos nas políticas são editados no painel admin, em Configurações.
+A AmploPay só confirma pagamentos por webhook, e as notificações precisam chegar a um domínio público com HTTPS (`POST /webhooks/amplopay`). Limites de depósito, saque, valores por operação, prazos e dados da empresa exibidos nas políticas são editados no painel admin, em Configurações. Os níveis e cupons de bônus ficam em Promoções, e os torneios em Torneios. O que for salvo no painel vale sobre o `.env`.
 
 ## Execução
 
@@ -99,6 +105,7 @@ Em produção, mantenha `reverb:start`, `market:stream` e `trading:settle` sempr
 | `trading:settle --once` | A cada minuto, como reserva do processo contínuo |
 | `market:poll twelvedata` | A cada minuto, dentro do limite de créditos |
 | `payments:reconcile` | A cada 2 minutos |
+| `tournaments:finalize` | A cada minuto: apura os torneios encerrados e paga os prêmios |
 | `market:sync-catalog` | Diária |
 | `wallet:reconcile` | Diária, às 03:00 |
 
@@ -107,14 +114,15 @@ Em produção, mantenha `reverb:start`, `market:stream` e `trading:settle` sempr
 | Rota | Página |
 |---|---|
 | `/` | Página inicial |
-| `/negociar` | Terminal de negociação |
-| `/dashboard` | Painel do cliente |
-| `/ativos` | Catálogo de ativos |
+| `/negociar` | Terminal de negociação, com os painéis laterais |
 | `/operacoes` | Histórico de operações |
-| `/carteira` | Saldos, depósito, saque e extrato |
-| `/conta` | Perfil, segurança, preferências e encerramento da conta |
+| `/transacoes` | Histórico de transações: depósitos, saques e movimentações do saldo, na conta real ou demo |
+| `/conta` | Perfil, segurança, preferências, chaves PIX e encerramento da conta |
+| `/conta/extrato` | Extrato mensal em CSV |
 | `/admin` | Painel administrativo |
 | `/termos`, `/privacidade`, `/cookies`, `/riscos`, `/pld` | Central jurídica |
+
+Os endereços antigos `/dashboard` e `/carteira` redirecionam para `/negociar` e `/transacoes`.
 
 ## Comandos
 
@@ -127,6 +135,8 @@ Em produção, mantenha `reverb:start`, `market:stream` e `trading:settle` sempr
 | `php artisan market:sync-catalog` | Desativa ativos que a Binance deixou de listar e reativa os que voltaram. |
 | `php artisan wallet:reconcile` | Confere a consistência dos ledgers. |
 | `php artisan trading:settle --once` | Fecha o que estiver vencido e encerra. |
+| `php artisan tournaments:finalize` | Apura os torneios encerrados e paga os prêmios, depois que as últimas operações fecham. |
+| `php artisan db:transfer-from-sqlite` | Copia os dados de um banco SQLite antigo para o MySQL. |
 
 Toda decisão manual de pagamento exige `--operator` e `--note`, que ficam registrados na auditoria.
 
