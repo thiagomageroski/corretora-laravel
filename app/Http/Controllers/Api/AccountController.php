@@ -79,11 +79,25 @@ class AccountController extends Controller
     }
 
     /**
+     * Added to the internal id to make the public profile number, so the first
+     * account is 173225810 and every later one follows in order.
+     */
+    public const PROFILE_ID_OFFSET = 173_225_809;
+
+    /**
      * A stable public number for the account, shown like a customer id.
      */
     public static function profileId(User $user): string
     {
-        return (string) (100_000_000 + $user->id);
+        return (string) (self::PROFILE_ID_OFFSET + $user->id);
+    }
+
+    /**
+     * The internal id behind a profile number, or null when the text is not one.
+     */
+    public static function userIdFromProfileId(string $profileId): ?int
+    {
+        return ctype_digit($profileId) && (int) $profileId > self::PROFILE_ID_OFFSET ? (int) $profileId - self::PROFILE_ID_OFFSET : null;
     }
 
     /**

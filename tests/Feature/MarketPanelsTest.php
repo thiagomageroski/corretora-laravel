@@ -66,7 +66,7 @@ class MarketPanelsTest extends TestCase
         $this->settled($viewer, $viewer->findRealWallet(), 5_000, 0);
         // Demo profits and last month's do not count here.
         $this->settled($ana, $ana->demoWallet(), 100_000, 185_000);
-        $this->settled($bruno, $bruno->findRealWallet(), 100_000, 185_000, CarbonImmutable::now('America/Sao_Paulo')->startOfWeek()->subDay()->utc());
+        $this->settled($bruno, $bruno->findRealWallet(), 100_000, 185_000, CarbonImmutable::now('America/Sao_Paulo')->startOfWeek(CarbonImmutable::MONDAY)->subDay()->utc());
 
         $this->actingAs($viewer)->getJson('/api/v1/leaderboard?period=week&account=real')
             ->assertOk()

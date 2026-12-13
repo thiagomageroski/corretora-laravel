@@ -107,7 +107,7 @@ class AdminPanelTest extends TestCase
         $client = User::factory()->withDemoWallet()->create(['email' => 'procurado@example.com']);
 
         $this->get('/admin/clientes?q=procurado')->assertInertia(fn (AssertableInertia $page) => $page->has('users.data', 1)->where('users.data.0.id', $client->id));
-        $this->get('/admin/clientes?q='.(100_000_000 + $client->id))->assertInertia(fn (AssertableInertia $page) => $page->where('users.data.0.id', $client->id));
+        $this->get('/admin/clientes?q='.(173_225_809 + $client->id))->assertInertia(fn (AssertableInertia $page) => $page->where('users.data.0.id', $client->id));
     }
 
     #[Test]

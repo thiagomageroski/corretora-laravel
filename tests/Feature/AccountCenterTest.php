@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Wallet\LedgerService;
 use App\Enums\LedgerEntryType;
+use App\Http\Controllers\Api\AccountController;
 use App\Models\Asset;
 use App\Models\User;
 use App\Models\UserPreference;
@@ -186,7 +187,7 @@ class AccountCenterTest extends TestCase
             ->where('onboarding.steps.0.done', true)
             ->where('onboarding.steps.2.key', 'trade')
             ->where('onboarding.steps.2.done', false)
-            ->where('auth.user.profile_id', (string) (100_000_000 + $user->id)));
+            ->where('auth.user.profile_id', (string) (173_225_809 + $user->id)));
     }
 
     #[Test]
@@ -238,5 +239,17 @@ class AccountCenterTest extends TestCase
         $this->actingAs($user)->get('/negociar?asset=999999')->assertOk();
 
         $this->assertDatabaseMissing('asset_views', ['user_id' => $user->id]);
+    }
+
+    #[Test]
+    public function profile_numbers_start_at_173225810_and_follow_the_account_order(): void
+    {
+        $first = (new User)->forceFill(['id' => 1]);
+        $second = (new User)->forceFill(['id' => 2]);
+
+        $this->assertSame('173225810', AccountController::profileId($first));
+        $this->assertSame('173225811', AccountController::profileId($second));
+        $this->assertSame(2, AccountController::userIdFromProfileId('173225811'));
+        $this->assertNull(AccountController::userIdFromProfileId('100000001'));
     }
 }

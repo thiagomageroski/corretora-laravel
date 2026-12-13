@@ -67,7 +67,13 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
             label="Conta"
             trigger={({ open, toggle }) => (
                 <button type="button" aria-label="Abrir menu da conta" aria-expanded={open} className="flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-ink-800" onClick={toggle}>
-                    <AccountAvatar name={user.name} url={user.avatar_url} size={32} />
+                    <span className="relative shrink-0">
+                        <AccountAvatar name={user.name} url={user.avatar_url} size={32} />
+                        {/* On a phone the name and its arrow are hidden, so a small badge says the avatar opens a menu. */}
+                        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full border-2 border-ink-950 bg-ink-700 text-text-1 md:hidden" aria-hidden="true">
+                            <ChevronDown size={10} strokeWidth={3} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+                        </span>
+                    </span>
                     <span className="hidden max-w-32 truncate text-[13px] font-semibold md:inline">{user.first_name}</span>
                     <ChevronDown size={14} className={`hidden text-text-3 transition-transform md:inline ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>

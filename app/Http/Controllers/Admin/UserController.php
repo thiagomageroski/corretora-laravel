@@ -53,7 +53,7 @@ class UserController extends Controller
         $users = User::query()
             ->with(['accounts.wallet'])
             ->when($search !== '', function ($query) use ($search): void {
-                $profileId = ctype_digit($search) && (int) $search > 100_000_000 ? (int) $search - 100_000_000 : null;
+                $profileId = AccountController::userIdFromProfileId($search);
                 $query->where(fn ($inner) => $inner
                     ->where('email', 'like', "%{$search}%")
                     ->orWhere('first_name', 'like', "%{$search}%")
