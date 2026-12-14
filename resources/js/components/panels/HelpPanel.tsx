@@ -153,7 +153,7 @@ function sections(real: RealAccountState | null, close: () => void): Section[] {
                     answer: (
                         <>
                             <p>Clique em Depositar, no topo da tela, informe o valor e o CPF e gere o QR Code PIX. Depois é só pagar no app do seu banco, com uma conta no seu próprio CPF.</p>
-                            <p>Se você ainda não tem conta real, o mesmo card abre a conta antes, em menos de um minuto.</p>
+                            <p>Toda conta já nasce com a conta real e a conta demo. No primeiro depósito, o CPF e o celular informados ficam vinculados à sua conta.</p>
                             <ActionLink onClick={() => openDeposit()}>Depositar agora</ActionLink>
                         </>
                     ),

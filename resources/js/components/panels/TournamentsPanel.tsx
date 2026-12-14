@@ -153,7 +153,7 @@ function Detail({ id }: { id: number }) {
     const status = STATUS[detail.status];
     const canJoin = !detail.joined && (detail.status === 'upcoming' || detail.status === 'running');
     const full = detail.max_participants !== null && detail.participants >= detail.max_participants;
-    const needsReal = !props.realAccount?.opened;
+    const needsReal = !props.realAccount?.wallet;
     const onReal = props.environment === 'real';
     const missingCents = Math.max(0, detail.min_balance_cents - (detail.real_balance_cents ?? 0));
     const deposit = () => {
@@ -213,7 +213,7 @@ function Detail({ id }: { id: number }) {
                             <button type="button" className="btn btn-primary w-full" disabled={full || needsReal} onClick={() => (missingCents > 0 ? setShortfall(true) : setConfirming(true))}>
                                 {full ? 'Vagas esgotadas' : detail.entry_fee_cents > 0 ? `Participar por ${formatCents(detail.entry_fee_cents)}` : 'Participar grátis'}
                             </button>
-                            {needsReal && <p className="mt-1.5 text-center text-[11px] text-text-3">Para participar, abra sua conta real: o torneio conta as operações com dinheiro real.</p>}
+                            {needsReal && <p className="mt-1.5 text-center text-[11px] text-text-3">Conta real indisponível no momento: o torneio conta as operações com dinheiro real.</p>}
                         </>
                     ) : detail.joined && !onReal && (detail.status === 'running' || detail.status === 'upcoming') ? (
                         <button type="button" className="btn btn-primary w-full" onClick={() => void tradeReal()}>

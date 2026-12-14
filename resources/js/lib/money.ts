@@ -16,13 +16,14 @@ export function typedAmount(cents: number): string {
 /**
  * Money mask that fills from the cents up, as a bank app does: typing 1, 2, 3
  * reads "0,01", "0,12", "1,23". Only digits count, and once the reais part has
- * five digits further ones are refused, so the field keeps what it had.
+ * five digits (or `maxReaisDigits`) further ones are refused, so the field
+ * keeps what it had.
  */
-export function maskAmount(typed: string, previous: string): string {
+export function maskAmount(typed: string, previous: string, maxReaisDigits: number = AMOUNT_MAX_REAIS_DIGITS): string {
     const digits = typed.replace(/\D/g, '').replace(/^0+/, '');
 
     if (digits === '') return '';
-    if (digits.length > AMOUNT_MAX_REAIS_DIGITS + 2) return previous;
+    if (digits.length > maxReaisDigits + 2) return previous;
 
     return typedAmount(Number(digits));
 }

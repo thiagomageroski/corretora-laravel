@@ -226,6 +226,11 @@ class PageController extends Controller
             'hasReal' => $realWallet !== null,
             'filter' => $group,
             'wallet' => WalletSummary::of($wallet),
+            'demoReset' => $isReal ? null : [
+                'options_cents' => config('platform.demo.reset_options_cents'),
+                'min_cents' => min(config('platform.demo.reset_options_cents')),
+                'max_cents' => max(config('platform.demo.reset_options_cents')),
+            ],
             'totals' => $isReal ? [
                 'deposited_cents' => (int) $user->deposits()->where('status', DepositStatus::Completed)->sum('amount_cents'),
                 'withdrawn_cents' => (int) $user->withdrawals()->where('status', WithdrawalStatus::Completed)->sum('amount_cents'),

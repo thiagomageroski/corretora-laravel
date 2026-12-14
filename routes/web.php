@@ -22,7 +22,6 @@ use App\Http\Controllers\Api\PixKeyController;
 use App\Http\Controllers\Api\PositionController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\QuoteController;
-use App\Http\Controllers\Api\RealAccountController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\WalletController;
 use App\Http\Controllers\Api\WithdrawalController;
@@ -78,7 +77,6 @@ Route::middleware('auth')->group(function (): void {
         Route::put('wallet/environment', [WalletController::class, 'select'])->middleware('throttle:30,1,wallet.environment:')->name('wallet.environment');
         Route::post('wallet/demo/reset', [DemoWalletController::class, 'reset'])->middleware('throttle:6,1,wallet.reset:')->name('wallet.reset');
 
-        Route::post('real-account', [RealAccountController::class, 'store'])->middleware('throttle:6,1,real-account.store:')->name('real-account.store');
         Route::get('deposits', [DepositController::class, 'index'])->name('deposits.index');
         Route::post('deposits', [DepositController::class, 'store'])->middleware('throttle:10,1,deposits.store:')->name('deposits.store');
         Route::get('deposits/{deposit}', [DepositController::class, 'show'])->middleware('throttle:60,1,deposits.show:')->name('deposits.show');

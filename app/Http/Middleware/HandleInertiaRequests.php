@@ -81,7 +81,9 @@ class HandleInertiaRequests extends Middleware
                 return [
                     'enabled' => (bool) config('platform.real_money_enabled'),
                     'payments_configured' => app(AmploPayClient::class)->isConfigured(),
-                    'opened' => $wallet !== null,
+                    // The PIX provider needs the holder's CPF and phone; both are tied on the first deposit.
+                    'has_document' => $user->document_hash !== null,
+                    'has_phone' => filled($user->phone),
                     'status' => $wallet?->account->status,
                     'wallet' => WalletSummary::of($wallet),
                     // Without a public address the provider cannot confirm payments, so deposits are refused.

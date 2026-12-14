@@ -16,7 +16,7 @@ final class TradeRejected extends RuntimeException
         'duration_not_allowed' => 'Prazo não disponível.',
         'too_many_open_positions' => 'Você atingiu o limite de operações abertas.',
         'insufficient_funds' => 'Saldo insuficiente para esta operação.',
-        'real_account_missing' => 'Abra sua conta real para operar com dinheiro real.',
+        'real_account_missing' => 'Conta real indisponível. Fale com o suporte.',
         'real_money_disabled' => 'As operações com dinheiro real estão temporariamente suspensas.',
     ];
 

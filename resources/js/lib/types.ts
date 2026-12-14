@@ -116,7 +116,21 @@ export type Preferences = {
 };
 
 export type AccountOverview = {
-    profile: { first_name: string; last_name: string; email: string; phone: string | null; member_since: string | null; profile_id: string; avatar_url: string | null; real_account: boolean; deletion_requested_at: string | null };
+    profile: {
+        first_name: string;
+        last_name: string;
+        email: string;
+        phone: string | null;
+        phone_required: boolean;
+        cpf: string | null;
+        cpf_locked: boolean;
+        birth_date: string | null;
+        member_since: string | null;
+        profile_id: string;
+        avatar_url: string | null;
+        real_account: boolean;
+        deletion_requested_at: string | null;
+    };
     pix_keys: SavedPixKey[];
     two_factor: { enabled: boolean; confirmed: boolean };
     preferences: Preferences;
@@ -168,7 +182,9 @@ export type Tick = { asset_id: number; price: string; open_24h: string | null; s
 export type RealAccountState = {
     enabled: boolean;
     payments_configured: boolean;
-    opened: boolean;
+    /** The holder's CPF and phone, tied to the account on the first deposit. */
+    has_document: boolean;
+    has_phone: boolean;
     status: string | null;
     wallet: WalletSummary | null;
     webhook_ready: boolean;

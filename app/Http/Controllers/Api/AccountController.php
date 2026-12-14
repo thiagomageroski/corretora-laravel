@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Domain\Account\AccountClosure;
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Payments\WithdrawalService;
+use App\Domain\Wallet\RealAccountManager;
 use App\Enums\CandleInterval;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdatePreferencesRequest;
@@ -22,7 +23,7 @@ class AccountController extends Controller
 {
     private const LOGIN_HISTORY_SIZE = 20;
 
-    public function show(Request $request): JsonResponse
+    public function show(Request $request, RealAccountManager $accounts): JsonResponse
     {
         $user = $request->user();
         $trading = config('platform.trading');
@@ -33,6 +34,11 @@ class AccountController extends Controller
                 'last_name' => $user->last_name,
                 'email' => $user->email,
                 'phone' => $user->phone,
+                'phone_required' => $user->document_hash !== null,
+                // The holder's own CPF, shown only to them; it locks once money moved under it.
+                'cpf' => $user->document_number,
+                'cpf_locked' => $accounts->holderLocked($user),
+                'birth_date' => $user->birth_date?->toDateString(),
                 'member_since' => $user->created_at?->toIso8601ZuluString(),
                 'profile_id' => self::profileId($user),
                 'avatar_url' => $user->avatarUrl(),

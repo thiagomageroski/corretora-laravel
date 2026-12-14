@@ -47,6 +47,8 @@ class TransactionsPageTest extends TestCase
             ->where('account', 'demo')
             ->where('hasReal', true)
             ->where('totals', null)
+            ->where('demoReset.min_cents', 100_000)
+            ->where('demoReset.max_cents', 1_000_000)
             ->where('deposits', [])
             ->where('entries.data', fn ($entries): bool => collect($entries)->every(fn (array $entry): bool => $entry['type'] !== 'deposit_credit')));
     }

@@ -36,7 +36,7 @@ class AccountTest extends TestCase
     }
 
     #[Test]
-    public function registering_creates_a_user_with_a_funded_demo_wallet_only(): void
+    public function registering_creates_a_funded_demo_wallet_and_an_empty_real_one(): void
     {
         $this->post('/register', $this->registration())->assertRedirect();
 
@@ -44,7 +44,10 @@ class AccountTest extends TestCase
 
         $this->assertSame('Ana Silva', $user->name);
         $this->assertSame(1_000_000, $user->demoWallet()->balance()->availableCents);
-        $this->assertSame(['demo'], $user->accounts()->pluck('environment')->map->value->all());
+        $this->assertSame(['demo', 'real'], $user->accounts()->orderBy('id')->pluck('environment')->map->value->all());
+        $this->assertSame(0, $user->findRealWallet()->balance()->availableCents);
+        $this->assertNull($user->document_number);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'account.real_opened']);
         $this->assertDatabaseHas('audit_logs', ['action' => 'user.registered', 'subject_id' => $user->id]);
     }
 

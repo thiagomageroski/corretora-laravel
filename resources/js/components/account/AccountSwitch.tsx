@@ -2,7 +2,6 @@ import { FlaskConical, Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import type { Environment, RealAccountState } from '@/lib/types';
-import { openDeposit } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 
@@ -14,22 +13,18 @@ export function AccountSwitch({ environment, realAccount, compact = false }: { e
     const select = useWallet((state) => state.select);
     const push = useToasts((state) => state.push);
     const [switching, setSwitching] = useState(false);
-    const realAvailable = realAccount?.opened || realAccount?.enabled;
+    const realAvailable = realAccount?.wallet != null;
 
     const choose = async (target: Environment) => {
         if (target === environment || switching) return;
-
-        if (target === 'real' && !realAccount?.opened) {
-            // The deposit card opens the real account first.
-            openDeposit();
-
-            return;
-        }
 
         setSwitching(true);
 
         try {
             await select(target);
+            push(
+                target === 'real' ? { tone: 'up', title: 'Você está na conta real', detail: 'Operações e saldo com dinheiro de verdade.' } : { tone: 'up', title: 'Você está na conta demo', detail: 'Saldo virtual para treinar, sem risco.' },
+            );
         } catch (exception) {
             push({
                 tone: 'down',
@@ -51,7 +46,7 @@ export function AccountSwitch({ environment, realAccount, compact = false }: { e
                 type="button"
                 aria-pressed={active}
                 disabled={switching || (isReal && !realAvailable)}
-                title={isReal ? (realAccount?.opened ? 'Conta real: dinheiro de verdade' : realAvailable ? 'Abrir conta real' : 'Conta real indisponível') : 'Conta demo: dinheiro virtual'}
+                title={isReal ? (realAvailable ? 'Conta real: dinheiro de verdade' : 'Conta real indisponível') : 'Conta demo: dinheiro virtual'}
                 onClick={() => void choose(target)}
                 className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? tone : 'border-transparent text-text-3 hover:text-text-1'}`}
             >

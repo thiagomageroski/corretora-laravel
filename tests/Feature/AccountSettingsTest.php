@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Domain\Market\CandleService;
 use App\Domain\Market\Providers\TwelveDataProvider;
 use App\Domain\Market\ProviderUnavailable;
+use App\Domain\Wallet\RealAccountManager;
 use App\Enums\CandleInterval;
+use App\Enums\DepositStatus;
 use App\Models\Asset;
 use App\Models\LoginEvent;
 use App\Models\User;
@@ -14,6 +16,7 @@ use App\Support\UserAgentLabel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -149,6 +152,72 @@ class AccountSettingsTest extends TestCase
     }
 
     #[Test]
+    public function the_personal_data_takes_a_birth_date_and_the_cpf(): void
+    {
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->actingAs($user)->putJson('/user/profile-information', [
+            'first_name' => 'Ana',
+            'last_name' => 'Souza',
+            'email' => $user->email,
+            'phone' => '(11) 98888-7777',
+            'birth_date' => '1990-05-20',
+            'cpf' => '529.982.247-25',
+        ])->assertOk();
+
+        $user->refresh();
+        $this->assertSame('1990-05-20', $user->birth_date->toDateString());
+        $this->assertSame('52998224725', $user->document_number);
+        $this->assertSame(RealAccountManager::documentHash('52998224725'), $user->document_hash);
+        $this->assertNull($user->real_terms_accepted_at);
+        $this->actingAs($user)->getJson('/api/v1/account')
+            ->assertJsonPath('profile.cpf', '52998224725')
+            ->assertJsonPath('profile.cpf_locked', false)
+            ->assertJsonPath('profile.birth_date', '1990-05-20');
+    }
+
+    #[Test]
+    public function the_personal_data_refuses_minors_invalid_cpfs_and_cpfs_of_other_accounts(): void
+    {
+        $other = User::factory()->withRealAccount()->create();
+        $user = User::factory()->withDemoWallet()->create();
+        $profile = ['first_name' => 'Ana', 'last_name' => 'Souza', 'email' => $user->email];
+
+        $this->actingAs($user)->putJson('/user/profile-information', [...$profile, 'birth_date' => now()->subYears(17)->toDateString(), 'cpf' => '111.111.111-11'])
+            ->assertJsonValidationErrors(['birth_date' => 'É preciso ter pelo menos 18 anos.', 'cpf']);
+
+        $this->actingAs($user)->putJson('/user/profile-information', [...$profile, 'cpf' => $other->document_number])
+            ->assertJsonValidationErrors(['cpf' => 'Este CPF já está vinculado a outra conta.']);
+        $this->assertNull($user->refresh()->document_hash);
+    }
+
+    #[Test]
+    public function the_cpf_cannot_change_once_money_moved_under_it(): void
+    {
+        $user = User::factory()->withRealAccount()->create();
+        $holder = $user->document_number;
+        $profile = ['first_name' => 'Ana', 'last_name' => 'Souza', 'email' => $user->email, 'phone' => '(11) 99999-9999'];
+
+        $this->actingAs($user)->putJson('/user/profile-information', [...$profile, 'cpf' => '529.982.247-25'])->assertOk();
+        $this->assertSame('52998224725', $user->refresh()->document_number);
+
+        $user->forceFill(['document_number' => $holder, 'document_hash' => RealAccountManager::documentHash($holder)])->save();
+        $user->deposits()->create([
+            'wallet_id' => $user->findRealWallet()->id,
+            'amount_cents' => 5_000,
+            'currency' => 'BRL',
+            'status' => DepositStatus::Completed,
+            'provider' => 'amplopay',
+            'idempotency_key' => (string) Str::uuid(),
+        ]);
+
+        $this->actingAs($user)->putJson('/user/profile-information', [...$profile, 'cpf' => '529.982.247-25'])->assertJsonValidationErrors('cpf');
+        $this->actingAs($user)->putJson('/user/profile-information', $profile)->assertOk();
+        $this->assertSame($holder, $user->refresh()->document_number);
+        $this->actingAs($user)->getJson('/api/v1/account')->assertJsonPath('profile.cpf_locked', true);
+    }
+
+    #[Test]
     public function logins_logouts_and_failures_are_recorded_for_the_owner(): void
     {
         $user = User::factory()->create();
@@ -246,16 +315,20 @@ class AccountSettingsTest extends TestCase
     }
 
     #[Test]
-    public function the_demo_balance_can_be_reset_only_to_offered_amounts(): void
+    public function the_demo_balance_can_be_reset_to_any_amount_within_the_offered_range(): void
     {
         $user = User::factory()->withDemoWallet()->create();
 
-        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 5_000_000])
-            ->assertOk()->assertJsonPath('available_cents', 5_000_000);
-        $this->assertSame(5_000_000, $user->demoWallet()->balance()->availableCents);
+        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 500_000])
+            ->assertOk()->assertJsonPath('available_cents', 500_000);
+        $this->assertSame(500_000, $user->demoWallet()->balance()->availableCents);
 
-        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 999_999_999])->assertUnprocessable();
-        $this->assertSame(5_000_000, $user->demoWallet()->balance()->availableCents);
+        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 734_500])->assertOk()->assertJsonPath('available_cents', 734_500);
+
+        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 1_000_001])->assertUnprocessable();
+        $this->actingAs($user)->postJson('/api/v1/wallet/demo/reset', ['amount_cents' => 50_000])
+            ->assertJsonValidationErrors(['amount_cents' => 'Escolha um valor entre R$']);
+        $this->assertSame(734_500, $user->demoWallet()->balance()->availableCents);
 
         $this->artisan('wallet:reconcile')->assertSuccessful();
     }

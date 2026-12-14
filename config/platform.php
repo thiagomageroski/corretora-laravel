@@ -11,7 +11,10 @@ return [
     'demo' => [
         'currency' => 'BRL',
         'initial_balance_cents' => (int) env('DEMO_INITIAL_BALANCE_CENTS', 1_000_000),
-        'reset_options_cents' => [100_000, 1_000_000, 5_000_000, 10_000_000],
+        // A reset sets the balance to any amount between the smallest and the largest of these.
+        'reset_options_cents' => [100_000, 250_000, 500_000, 1_000_000],
+        // The demo balance (free plus in open trades) never goes above this: winnings stop at it.
+        'max_balance_cents' => (int) env('DEMO_MAX_BALANCE_CENTS', 10_000_000),
     ],
 
     'real' => [

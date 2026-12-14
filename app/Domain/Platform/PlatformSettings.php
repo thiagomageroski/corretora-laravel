@@ -36,7 +36,7 @@ class PlatformSettings
         'max_open_positions' => ['path' => 'trading.max_open_positions', 'type' => 'int', 'min' => 1, 'max' => 100],
         'default_payout_bps' => ['path' => 'trading.default_payout_bps', 'type' => 'int', 'min' => 1_000, 'max' => 9_500],
         'durations_seconds' => ['path' => 'trading.durations_seconds', 'type' => 'durations'],
-        'demo_initial_balance_cents' => ['path' => 'demo.initial_balance_cents', 'type' => 'cents', 'min' => 100, 'max' => 100_000_000],
+        'demo_initial_balance_cents' => ['path' => 'demo.initial_balance_cents', 'type' => 'cents', 'min' => 100, 'max' => 10_000_000],
         'legal_company_name' => ['path' => 'legal.company_name', 'type' => 'text', 'max' => 120],
         'legal_company_document' => ['path' => 'legal.company_document', 'type' => 'text', 'max' => 32],
         'legal_address' => ['path' => 'legal.address', 'type' => 'text', 'max' => 240],

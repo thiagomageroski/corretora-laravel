@@ -8,8 +8,7 @@ use App\Models\User;
 
 /**
  * The "first steps" checklist, computed from what the user actually did.
- * A later step proves the ones it depends on: whoever traded chose an asset,
- * and whoever deposited opened the real account.
+ * A later step proves the ones it depends on: whoever traded chose an asset.
  */
 class Onboarding
 {
@@ -25,7 +24,6 @@ class Onboarding
             ['key' => 'account', 'title' => 'Crie sua conta', 'done' => true],
             ['key' => 'asset', 'title' => 'Escolha um ativo', 'done' => $traded || AssetViews::any($user)],
             ['key' => 'trade', 'title' => 'Faça sua primeira operação', 'done' => $traded],
-            ['key' => 'real', 'title' => 'Abra sua conta real', 'done' => $deposited || $user->findRealWallet() !== null],
             ['key' => 'deposit', 'title' => 'Faça seu primeiro depósito', 'done' => $deposited],
         ];
 

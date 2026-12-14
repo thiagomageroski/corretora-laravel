@@ -5,12 +5,11 @@ import { Money } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { Deposit, SharedProps } from '@/lib/types';
 import { DepositPanel, depositBlockedReason } from './DepositPanel';
-import { OpenRealAccount } from './OpenRealAccount';
 import { WalletDialog } from './WalletDialog';
 
 /**
  * PIX deposit in a card over the current page. The money always goes to the
- * real account; without one, the card opens it first.
+ * real account, which every user has from registration.
  */
 export function DepositDialog({ open, onClose, coupon = null }: { open: boolean; onClose: () => void; coupon?: string | null }) {
     const { props } = usePage<SharedProps>();
@@ -18,7 +17,7 @@ export function DepositDialog({ open, onClose, coupon = null }: { open: boolean;
     const [pending, setPending] = useState<Deposit | null | undefined>(undefined);
 
     useEffect(() => {
-        if (!open || !realAccount?.opened) return;
+        if (!open) return;
 
         let active = true;
         setPending(undefined);
@@ -29,26 +28,20 @@ export function DepositDialog({ open, onClose, coupon = null }: { open: boolean;
         return () => {
             active = false;
         };
-    }, [open, realAccount?.opened]);
-
-    const opened = realAccount?.opened ?? false;
+    }, [open]);
 
     return (
         <WalletDialog
             open={open}
             onClose={onClose}
-            label={opened ? 'Depositar' : 'Abrir conta real'}
+            label="Depositar"
             icon={<Landmark size={19} aria-hidden="true" />}
-            title={opened ? 'Depositar' : 'Abrir conta real'}
+            title="Depositar"
             subtitle={
-                opened ? (
-                    <>
-                        Conta real{realAccount?.wallet ? ' · saldo ' : ''}
-                        {realAccount?.wallet && <Money cents={realAccount.wallet.available_cents} />}
-                    </>
-                ) : (
-                    'Leva menos de um minuto'
-                )
+                <>
+                    Conta real{realAccount?.wallet ? ' · saldo ' : ''}
+                    {realAccount?.wallet && <Money cents={realAccount.wallet.available_cents} />}
+                </>
             }
             footer={
                 <>
@@ -57,13 +50,7 @@ export function DepositDialog({ open, onClose, coupon = null }: { open: boolean;
                 </>
             }
         >
-            {!opened ? (
-                realAccount?.enabled ? (
-                    <OpenRealAccount />
-                ) : (
-                    <p className="text-center text-[13px] leading-relaxed text-text-2">A abertura de contas reais está suspensa no momento. Você pode continuar treinando na conta demo.</p>
-                )
-            ) : pending === undefined ? (
+            {!realAccount ? null : pending === undefined ? (
                 <div className="flex flex-col gap-3" aria-busy="true">
                     <div className="skeleton h-10 rounded-xl" />
                     <div className="skeleton h-8 rounded-xl" />
@@ -74,8 +61,10 @@ export function DepositDialog({ open, onClose, coupon = null }: { open: boolean;
                     embedded
                     initial={pending}
                     disabledReason={depositBlockedReason(realAccount)}
-                    limits={{ min: realAccount!.deposit_limits.min_cents, max: realAccount!.deposit_limits.max_cents }}
-                    expiryMinutes={realAccount!.deposit_limits.expiry_minutes}
+                    limits={{ min: realAccount.deposit_limits.min_cents, max: realAccount.deposit_limits.max_cents }}
+                    expiryMinutes={realAccount.deposit_limits.expiry_minutes}
+                    askPhone={!realAccount.has_phone}
+                    firstDeposit={!realAccount.has_document}
                     initialCoupon={coupon}
                 />
             )}

@@ -1,7 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
-import { Bell, BellRing, ChevronLeft, ChevronRight, CircleUserRound, CreditCard, FlaskConical, Laptop, LogIn, LogOut, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { Bell, BellRing, ChevronLeft, ChevronRight, CircleUserRound, CreditCard, FlaskConical, Laptop, Lock, LogIn, LogOut, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
-import { EmailInput, EmptyState, Modal, Money, Segmented, SettingsGroup, Switch, TextField } from '@/components/ui';
+import { EmailInput, EmptyState, FieldError, Modal, Money, Segmented, SettingsGroup, Switch, TextField } from '@/components/ui';
 import { ApiError, api, request } from '@/lib/api';
 import { formatCents, formatDateTime, formatDuration } from '@/lib/format';
 import type { AccountOverview, SharedProps, WalletSummary } from '@/lib/types';
@@ -12,6 +12,7 @@ import { usePreferences } from '@/stores/preferences';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 import { formatPhone } from '@/lib/phone';
+import { isValidCpf, maskCpf } from '@/lib/cpf';
 
 export const ACCOUNT_TABS: {
     value: AccountTab;
@@ -85,16 +86,83 @@ function errorMessage(error: unknown, fallback: string): string {
     return error instanceof ApiError ? error.message : fallback;
 }
 
+/** Brazilian zones first, by the city people know them by. */
+const BRAZIL_TIMEZONES: [string, string][] = [
+    ['America/Sao_Paulo', 'São Paulo, Brasília'],
+    ['America/Bahia', 'Salvador'],
+    ['America/Fortaleza', 'Fortaleza'],
+    ['America/Recife', 'Recife'],
+    ['America/Belem', 'Belém'],
+    ['America/Manaus', 'Manaus'],
+    ['America/Cuiaba', 'Cuiabá'],
+    ['America/Campo_Grande', 'Campo Grande'],
+    ['America/Porto_Velho', 'Porto Velho'],
+    ['America/Boa_Vista', 'Boa Vista'],
+    ['America/Rio_Branco', 'Rio Branco'],
+    ['America/Noronha', 'Fernando de Noronha'],
+];
+
+/** "GMT-3" for a zone, as it stands today. */
+function zoneOffset(zone: string): string {
+    try {
+        return new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value ?? '';
+    } catch {
+        return '';
+    }
+}
+
+function useTimezoneOptions() {
+    return useMemo(() => {
+        let all: string[];
+
+        try {
+            all = Intl.supportedValuesOf('timeZone');
+        } catch {
+            all = ['America/Sao_Paulo', 'UTC'];
+        }
+
+        const brazil = new Set(BRAZIL_TIMEZONES.map(([zone]) => zone));
+
+        return {
+            brazil: BRAZIL_TIMEZONES.map(([zone, city]) => ({ value: zone, label: `Brasil - ${city} (${zoneOffset(zone)})` })),
+            others: all.filter((zone) => !brazil.has(zone)).map((zone) => ({ value: zone, label: `${zone.replaceAll('_', ' ')} (${zoneOffset(zone)})` })),
+        };
+    }, []);
+}
+
+function BrazilFlag() {
+    return (
+        <svg viewBox="0 0 20 14" width="20" height="14" className="shrink-0 rounded-[3px]" aria-hidden="true">
+            <rect width="20" height="14" fill="#009b3a" />
+            <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" fill="#fedf00" />
+            <circle cx="10" cy="7" r="3.1" fill="#002776" />
+        </svg>
+    );
+}
+
 function ProfileTab({ account, onChanged }: { account: AccountOverview; onChanged: () => void }) {
     const push = useToasts((state) => state.push);
+    const timezone = usePreferences((state) => state.preferences.timezone);
+    const savePreferences = usePreferences((state) => state.save);
+    const timezones = useTimezoneOptions();
+    const { profile } = account;
     const [form, setForm] = useState({
-        first_name: account.profile.first_name,
-        last_name: account.profile.last_name,
-        email: account.profile.email,
-        phone: formatPhone(account.profile.phone ?? ''),
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        birth_date: profile.birth_date ?? '',
+        cpf: maskCpf(profile.cpf ?? ''),
+        email: profile.email,
+        phone: formatPhone(profile.phone ?? ''),
     });
+    const [zone, setZone] = useState(timezone);
     const [errors, setErrors] = useState<Record<string, string[]>>({});
     const [saving, setSaving] = useState(false);
+    const cpfDigits = form.cpf.replace(/\D/g, '');
+    const cpfInvalid = cpfDigits.length === 11 && !isValidCpf(form.cpf);
+    const field = (key: keyof typeof form) => (value: string) => {
+        setForm((current) => ({ ...current, [key]: value }));
+        setErrors((current) => ({ ...current, [key]: [] }));
+    };
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -104,16 +172,19 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
         try {
             await request('/user/profile-information', {
                 method: 'PUT',
-                body: form,
+                body: profile.cpf_locked ? { ...form, cpf: profile.cpf } : form,
             });
-            push({ tone: 'up', title: 'Perfil atualizado' });
+
+            if (zone !== timezone) await savePreferences({ timezone: zone });
+
+            push({ tone: 'up', title: 'Dados pessoais atualizados' });
             onChanged();
-            router.reload({ only: ['auth'] });
+            router.reload({ only: ['auth', 'realAccount'] });
         } catch (error) {
             if (error instanceof ApiError) setErrors(error.errors);
             push({
                 tone: 'down',
-                title: errorMessage(error, 'Não foi possível salvar o perfil.'),
+                title: errorMessage(error, 'Não foi possível salvar os dados.'),
             });
         } finally {
             setSaving(false);
@@ -121,31 +192,96 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
     };
 
     return (
-        <SettingsGroup title="Dados pessoais" description={account.profile.member_since ? `Conta criada em ${formatDateTime(account.profile.member_since)}.` : undefined}>
+        <SettingsGroup title="Dados pessoais" description={profile.member_since ? `Conta criada em ${formatDateTime(profile.member_since)}.` : undefined}>
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <TextField id="account-first-name" label="Nome" autoComplete="given-name" value={form.first_name} error={errors.first_name?.[0]} onChange={(event) => setForm({ ...form, first_name: event.target.value })} />
-                    <TextField id="account-last-name" label="Sobrenome" autoComplete="family-name" value={form.last_name} error={errors.last_name?.[0]} onChange={(event) => setForm({ ...form, last_name: event.target.value })} />
+                    <TextField id="account-first-name" label="Nome" autoComplete="given-name" required value={form.first_name} error={errors.first_name?.[0]} onChange={(event) => field('first_name')(event.target.value)} />
+                    <TextField id="account-last-name" label="Sobrenome" autoComplete="family-name" required value={form.last_name} error={errors.last_name?.[0]} onChange={(event) => field('last_name')(event.target.value)} />
+                    <TextField
+                        id="account-birth-date"
+                        label="Data de nascimento"
+                        type="date"
+                        autoComplete="bday"
+                        max={new Date().toISOString().slice(0, 10)}
+                        className="[color-scheme:dark]"
+                        value={form.birth_date}
+                        error={errors.birth_date?.[0]}
+                        onChange={(event) => field('birth_date')(event.target.value)}
+                    />
+                    <TextField
+                        id="account-cpf"
+                        label="CPF"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder="000.000.000-00"
+                        className={profile.cpf_locked ? 'cursor-not-allowed text-text-2' : undefined}
+                        readOnly={profile.cpf_locked}
+                        trailing={profile.cpf_locked ? <Lock size={12} className="text-text-3" aria-label="Bloqueado" /> : undefined}
+                        hint={profile.cpf_locked ? 'Confirmado pelos seus pagamentos. Para alterar, fale com o suporte.' : 'Usado nos depósitos e saques PIX. Fica fixo depois do primeiro depósito.'}
+                        value={form.cpf}
+                        error={errors.cpf?.[0] ?? (cpfInvalid ? 'CPF inválido. Confira os números.' : undefined)}
+                        onChange={(event) => field('cpf')(maskCpf(event.target.value))}
+                    />
+                    <div className="sm:col-span-2">
+                        <label className="label" htmlFor="account-email">
+                            E-mail
+                        </label>
+                        <EmailInput id="account-email" className="mt-1.5" autoComplete="email" value={form.email} error={errors.email?.[0]} onChange={field('email')} />
+                    </div>
                 </div>
+
                 <div>
-                    <label className="label" htmlFor="account-email">
-                        E-mail
+                    <label className="label" htmlFor="account-phone">
+                        {profile.phone_required ? 'Telefone' : 'Telefone (opcional)'}
                     </label>
-                    <EmailInput id="account-email" className="mt-1.5" autoComplete="email" value={form.email} error={errors.email?.[0]} onChange={(email) => setForm({ ...form, email })} />
+                    <div className="relative mt-1.5">
+                        <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center gap-2 text-[14px] font-semibold text-text-1">
+                            <BrazilFlag />
+                            +55
+                            <span className="h-5 w-px bg-ink-700" />
+                        </span>
+                        <input
+                            id="account-phone"
+                            className="field !pl-[5.75rem]"
+                            type="tel"
+                            inputMode="numeric"
+                            autoComplete="tel-national"
+                            placeholder="(11) 99999-9999"
+                            maxLength={15}
+                            value={form.phone}
+                            aria-invalid={errors.phone?.[0] ? true : undefined}
+                            onChange={(event) => field('phone')(formatPhone(event.target.value))}
+                        />
+                    </div>
+                    <FieldError message={errors.phone?.[0]} />
                 </div>
-                <TextField
-                    id="account-phone"
-                    label={account.profile.real_account ? 'Celular' : 'Celular (opcional)'}
-                    type="tel"
-                    autoComplete="tel"
-                    value={form.phone}
-                    error={errors.phone?.[0]}
-                    placeholder="(11) 99999-9999"
-                    maxLength={15}
-                    onChange={(event) => setForm({ ...form, phone: formatPhone(event.target.value) })}
-                />
+
                 <div>
-                    <button type="submit" className="btn btn-primary" disabled={saving}>
+                    <label className="label" htmlFor="account-timezone">
+                        Zona horária
+                    </label>
+                    <select id="account-timezone" className="field mt-1.5" value={zone} onChange={(event) => setZone(event.target.value)}>
+                        <option value="auto">Automático (deste dispositivo)</option>
+                        <optgroup label="Brasil">
+                            {timezones.brazil.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                        <optgroup label="Outros países">
+                            {timezones.others.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </optgroup>
+                    </select>
+                    <p className="mt-1.5 text-xs text-text-3">A zona horária afeta apenas a exibição de horários na plataforma.</p>
+                </div>
+
+                <div>
+                    <button type="submit" className="btn btn-primary" disabled={saving || cpfInvalid}>
                         {saving ? 'Salvando…' : 'Salvar alterações'}
                     </button>
                 </div>
@@ -162,14 +298,6 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
     const [stake, setStake] = useState((preferences.default_stake_cents / 100).toString());
     const [stakeError, setStakeError] = useState<string>();
     const { options } = account;
-
-    const timezones = useMemo(() => {
-        try {
-            return Intl.supportedValuesOf('timeZone');
-        } catch {
-            return ['America/Sao_Paulo', 'UTC'];
-        }
-    }, []);
 
     const update = (changes: Parameters<typeof save>[0]) => {
         save(changes).catch((error) =>
@@ -304,20 +432,6 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
             <SettingsGroup title="Exibição">
                 <div className="divide-y divide-ink-800">
                     <Switch label="Ocultar saldo" description="Esconde os valores da carteira na tela, para usar em público ou em apresentações." checked={preferences.hide_balance} onChange={(hide_balance) => update({ hide_balance })} />
-                </div>
-                <div className="mt-3">
-                    <label className="label" htmlFor="timezone">
-                        Fuso horário
-                    </label>
-                    <select id="timezone" className="field mt-1.5" value={preferences.timezone} onChange={(event) => update({ timezone: event.target.value })}>
-                        <option value="auto">Automático (deste dispositivo)</option>
-                        {timezones.map((zone) => (
-                            <option key={zone} value={zone}>
-                                {zone.replaceAll('_', ' ')}
-                            </option>
-                        ))}
-                    </select>
-                    <p className="mt-1.5 text-xs text-text-3">Vale para os horários do site e do gráfico. Gráficos já abertos atualizam ao recarregar.</p>
                 </div>
             </SettingsGroup>
         </div>

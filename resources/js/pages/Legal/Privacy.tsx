@@ -31,8 +31,8 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                 <LegalTable
                     head={['Categoria', 'Dados', 'Quando']}
                     rows={[
-                        ['Cadastro', 'Nome, sobrenome, apelido (opcional), e-mail, telefone, senha (guardada apenas como hash) e foto de perfil (opcional).', 'Ao criar a conta e ao editar os dados pessoais.'],
-                        ['Conta real', 'CPF, data de nascimento e a data em que você aceitou as regras da conta real.', 'Ao abrir a conta real.'],
+                        ['Cadastro', 'Nome, sobrenome, e-mail, telefone, data de nascimento (opcional), fuso horário, senha (guardada apenas como hash) e foto de perfil (opcional).', 'Ao criar a conta e ao editar os dados pessoais.'],
+                        ['Conta real', 'CPF e a data em que você aceitou os termos de depósito.', 'Nos dados pessoais ou no primeiro depósito.'],
                         ['Pagamentos', 'Depósitos e saques, valores, situação, chaves PIX cadastradas e dados do pagador informados pela instituição de pagamento.', 'A cada depósito ou saque.'],
                         ['Operações', 'Ativo, direção, valor, prazo, preços de entrada e de encerramento, resultado e extrato da conta.', 'A cada operação.'],
                         ['Acesso e segurança', 'Endereço IP, navegador e dispositivo, data e hora de acessos e tentativas de acesso, sessões ativas e configuração da verificação em duas etapas.', 'A cada acesso e ação sensível.'],

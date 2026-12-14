@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Api;
 use App\Domain\Payments\AmploPayClient;
 use App\Domain\Payments\DepositService;
 use App\Domain\Payments\PaymentProviderError;
+use App\Domain\Payments\PaymentRejected;
 use App\Domain\Wallet\RealAccountManager;
 use App\Enums\DepositStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DepositResource;
 use App\Models\Deposit;
+use App\Models\User;
+use App\Rules\BrazilianPhone;
 use App\Rules\Cpf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,30 +32,55 @@ class DepositController extends Controller
         return DepositResource::collection($request->user()->deposits()->orderByDesc('id')->limit(20)->get());
     }
 
-    public function store(Request $request, DepositService $deposits): JsonResponse
+    public function store(Request $request, DepositService $deposits, RealAccountManager $accounts): JsonResponse
     {
+        $user = $request->user();
         $validated = $request->validate([
             'amount_cents' => ['required', 'integer', 'min:1'],
             'idempotency_key' => ['required', 'string', 'uuid'],
             'cpf' => ['required', 'string', 'max:14', new Cpf],
+            'phone' => [blank($user->phone) ? 'required' : 'nullable', 'string', 'max:20', new BrazilianPhone],
             'accept_terms' => ['accepted'],
             'coupon' => ['nullable', 'string', 'max:32'],
         ], [
             'cpf.required' => 'Informe o CPF do titular que vai pagar o PIX.',
+            'phone.required' => 'Informe seu celular: ele é exigido nos pagamentos PIX.',
             'accept_terms.accepted' => 'Aceite os termos de depósito para continuar.',
         ]);
 
-        // The PIX must come from the account holder: the CPF typed here has to be the one of the real account.
-        $user = $request->user();
-        $typed = RealAccountManager::documentHash((string) preg_replace('/\D+/', '', $validated['cpf']));
-
-        if ($user->document_hash !== null && ! hash_equals($user->document_hash, $typed)) {
-            throw ValidationException::withMessages(['cpf' => 'Use o CPF do titular da conta: o PIX precisa sair de uma conta bancária no seu CPF.']);
-        }
+        $this->bindHolder($user, $accounts, $validated['cpf'], blank($user->phone) ? $validated['phone'] : null);
 
         $deposit = $deposits->create($user, (int) $validated['amount_cents'], $validated['idempotency_key'], $validated['coupon'] ?? null);
 
         return DepositResource::make($deposit)->response()->setStatusCode(201);
+    }
+
+    /**
+     * The PIX must come from the account holder. The first deposit ties the
+     * CPF typed to the account; until a deposit is credited or a withdrawal
+     * asked for, a typo can still be corrected by typing another CPF. After
+     * that, it has to match.
+     *
+     * @throws ValidationException
+     */
+    private function bindHolder(User $user, RealAccountManager $accounts, string $cpf, ?string $phone): void
+    {
+        $typed = RealAccountManager::documentHash((string) preg_replace('/\D+/', '', $cpf));
+        $matches = $user->document_hash !== null && hash_equals($user->document_hash, $typed);
+
+        if ($matches && $phone === null && $user->real_terms_accepted_at !== null) {
+            return;
+        }
+
+        if (! $matches && $accounts->holderLocked($user)) {
+            throw ValidationException::withMessages(['cpf' => 'Use o CPF do titular da conta: o PIX precisa sair de uma conta bancária no seu CPF.']);
+        }
+
+        try {
+            $accounts->bindHolder($user, $cpf, $phone, acceptedTerms: true);
+        } catch (PaymentRejected $rejected) {
+            throw ValidationException::withMessages(['cpf' => $rejected->getMessage()]);
+        }
     }
 
     /**

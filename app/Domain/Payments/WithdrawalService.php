@@ -49,6 +49,12 @@ class WithdrawalService
         }
 
         $wallet = $this->guardedWallet($user);
+
+        // The provider pays out only to the holder's CPF, tied to the account on the first deposit.
+        if (blank($user->document_number)) {
+            throw new PaymentRejected('document_missing');
+        }
+
         $limits = config('platform.real');
         $pixKey = self::normalizedKey($pixKeyType, $pixKey);
 

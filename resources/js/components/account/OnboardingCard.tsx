@@ -28,7 +28,6 @@ export function OnboardingCard() {
     const actions: Record<string, { label: string; run: () => void }> = {
         asset: { label: 'Escolher ativo', run: go(() => router.visit('/negociar')) },
         trade: { label: 'Negociar', run: go(() => router.visit('/negociar')) },
-        real: { label: 'Abrir conta', run: go(requestDeposit) },
         deposit: { label: 'Depositar', run: go(requestDeposit) },
     };
     const next = onboarding.steps.find((step) => !step.done);

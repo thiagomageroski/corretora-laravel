@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { PanelHeader } from '@/components/ui';
 import { ApiError, api, newIdempotencyKey } from '@/lib/api';
 import { isValidCpf, maskCpf } from '@/lib/cpf';
+import { formatPhone, phoneDigits } from '@/lib/phone';
 import { formatCents, formatCountdown } from '@/lib/format';
 import { maskAmount, parseCents, typedAmount } from '@/lib/money';
 import type { Deposit, RealAccountState } from '@/lib/types';
@@ -22,7 +23,7 @@ type Step = 'method' | 'details';
  * Why a deposit cannot be made now, or null when it can.
  */
 export function depositBlockedReason(realAccount: RealAccountState | null): string | null {
-    if (!realAccount?.opened) return 'Abra sua conta real para depositar.';
+    if (!realAccount?.wallet) return 'Conta real indisponível no momento. Fale com o suporte.';
     if (realAccount.status === 'frozen') return 'Sua conta real está bloqueada. Fale com o suporte.';
     if (!realAccount.enabled) return 'Depósitos suspensos no momento. Saques continuam disponíveis.';
     if (!realAccount.payments_configured) return 'Pagamentos ainda não configurados no servidor.';
@@ -55,6 +56,8 @@ export function DepositPanel({
     embedded = false,
     expiryMinutes = DEFAULT_EXPIRY_MINUTES,
     initialCoupon = null,
+    askPhone = false,
+    firstDeposit = false,
 }: {
     limits: { min: number; max: number };
     initial: Deposit | null;
@@ -63,12 +66,18 @@ export function DepositPanel({
     expiryMinutes?: number;
     /** A coupon chosen in the promotions panel, applied as the form opens. */
     initialCoupon?: string | null;
+    /** No phone on file yet: the PIX provider requires one, so the form asks for it. */
+    askPhone?: boolean;
+    /** No CPF tied to the account yet: the one typed here becomes the holder's. */
+    firstDeposit?: boolean;
 }) {
     const push = useToasts((state) => state.push);
     const refreshWallet = useWallet((state) => state.refresh);
     const [step, setStep] = useState<Step>(initialCoupon && disabledReason === null ? 'details' : 'method');
     const [amount, setAmount] = useState(() => typedAmount(Math.max(limits.min, 10_000)));
     const [cpf, setCpf] = useState('');
+    const [phone, setPhone] = useState('');
+    const [phoneError, setPhoneError] = useState<string | null>(null);
     const [accepted, setAccepted] = useState(false);
     const [deposit, setDeposit] = useState<Deposit | null>(initial);
     const [error, setError] = useState<string | null>(null);
@@ -82,6 +91,7 @@ export function DepositPanel({
     const amountError = amountCents < limits.min ? `Mínimo de ${formatCents(limits.min)}.` : amountCents > limits.max ? `Máximo de ${formatCents(limits.max)}.` : null;
     const cpfComplete = cpf.replace(/\D/g, '').length === 11;
     const cpfInvalid = cpfComplete && !isValidCpf(cpf);
+    const phoneComplete = !askPhone || phoneDigits(phone).length >= 10;
     const quickAmounts = QUICK_AMOUNTS.filter((cents) => cents >= limits.min && cents <= limits.max);
 
     const check = useCallback(
@@ -117,17 +127,19 @@ export function DepositPanel({
         setSubmitting(true);
         setError(null);
         setCpfError(null);
+        setPhoneError(null);
 
         try {
             const { data } = await api<{ data: Deposit }>('/deposits', {
                 method: 'POST',
-                body: { amount_cents: amountCents, cpf, accept_terms: accepted, idempotency_key: newIdempotencyKey(), coupon: coupon.applied?.code ?? null },
+                body: { amount_cents: amountCents, cpf, phone: askPhone ? phone : null, accept_terms: accepted, idempotency_key: newIdempotencyKey(), coupon: coupon.applied?.code ?? null },
             });
             setDeposit(data);
             router.reload({ only: ['deposits', 'couponsWaiting'] });
         } catch (exception) {
-            if (exception instanceof ApiError && exception.errors?.cpf) {
-                setCpfError(exception.errors.cpf[0]);
+            if (exception instanceof ApiError && (exception.errors?.cpf || exception.errors?.phone)) {
+                setCpfError(exception.errors.cpf?.[0] ?? null);
+                setPhoneError(exception.errors.phone?.[0] ?? null);
             } else {
                 setError(exception instanceof ApiError ? exception.message : 'Não foi possível gerar a cobrança.');
             }
@@ -322,16 +334,47 @@ export function DepositPanel({
                             {cpfError ?? 'CPF inválido. Confira os números.'}
                         </p>
                     ) : (
-                        <p className="mt-1.5 text-xs text-text-3">O PIX precisa sair de uma conta bancária no seu CPF, o mesmo da sua conta real.</p>
+                        <p className="mt-1.5 text-xs text-text-3">
+                            {firstDeposit ? 'Este CPF fica vinculado à sua conta. O PIX precisa sair de uma conta bancária nele.' : 'O PIX precisa sair de uma conta bancária no seu CPF, o mesmo da sua conta real.'}
+                        </p>
                     )}
                 </div>
+
+                {askPhone && (
+                    <div>
+                        <label className="label" htmlFor="deposit-phone">
+                            Celular
+                        </label>
+                        <input
+                            id="deposit-phone"
+                            className="field numeric mt-1.5"
+                            type="tel"
+                            inputMode="numeric"
+                            autoComplete="tel-national"
+                            placeholder="(11) 99999-9999"
+                            value={phone}
+                            aria-invalid={phoneError !== null ? true : undefined}
+                            onChange={(event) => {
+                                setPhone(formatPhone(event.target.value));
+                                setPhoneError(null);
+                            }}
+                        />
+                        {phoneError ? (
+                            <p className="mt-1.5 text-xs text-down" role="alert">
+                                {phoneError}
+                            </p>
+                        ) : (
+                            <p className="mt-1.5 text-xs text-text-3">Exigido pelo PIX. Fica salvo nos seus dados pessoais.</p>
+                        )}
+                    </div>
+                )}
 
                 <CouponField coupon={coupon} amountCents={amountCents} />
 
                 <div className="rounded-2xl border border-ink-800 p-3.5">
                     <label className="flex items-start gap-2.5 text-xs leading-relaxed text-text-2">
                         <input type="checkbox" className="mt-0.5 accent-[var(--color-accent)]" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-                        <span>Li e aceito os termos de depósito e confirmo que o pagamento será feito de uma conta no meu CPF.</span>
+                        <span>Tenho mais de 18 anos, li e aceito os termos de depósito, entendo que opções binárias têm alto risco e confirmo que o pagamento será feito de uma conta no meu CPF.</span>
                     </label>
                     <a href="/termos#depositos" target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
                         Ler os termos de depósito
@@ -348,7 +391,7 @@ export function DepositPanel({
                 <button
                     type="submit"
                     className="btn btn-primary h-12 text-[15px]"
-                    disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !accepted || disabledReason !== null || (coupon.applied !== null && amountCents < coupon.applied.min_deposit_cents)}
+                    disabled={submitting || amountError !== null || !cpfComplete || cpfInvalid || !phoneComplete || !accepted || disabledReason !== null || (coupon.applied !== null && amountCents < coupon.applied.min_deposit_cents)}
                 >
                     <QrCode size={17} aria-hidden="true" />
                     {submitting ? 'Gerando QR Code…' : `Gerar QR Code de ${amountError ? 'PIX' : formatCents(amountCents)}`}

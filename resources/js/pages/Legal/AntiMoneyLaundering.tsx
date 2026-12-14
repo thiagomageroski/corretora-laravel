@@ -26,8 +26,8 @@ export default function AntiMoneyLaundering({ real, company }: { real: RealLimit
             body: (
                 <Bullets
                     items={[
-                        `Para abrir a conta real é preciso ter mais de ${real.minimum_age} anos e informar nome completo, CPF válido e data de nascimento.`,
-                        'Cada CPF pode estar vinculado a uma única conta. Tentativas de abrir contas com dados de outra pessoa ou de manter várias contas levam ao bloqueio.',
+                        `Para depositar é preciso ter mais de ${real.minimum_age} anos e informar nome completo, CPF válido e celular. O CPF informado no primeiro depósito fica vinculado à conta.`,
+                        'Cada CPF pode estar vinculado a uma única conta. Tentativas de usar dados de outra pessoa ou de manter várias contas levam ao bloqueio.',
                         'Podemos pedir, a qualquer momento, documentos que comprovem identidade, endereço ou a origem dos recursos, e suspender a conta real até o envio.',
                     ]}
                 />

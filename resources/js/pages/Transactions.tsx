@@ -1,7 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowDownLeft, ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift, Landmark, Lock, ReceiptText, RotateCcw, SlidersHorizontal, Sparkles, Trophy, Undo2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { EmptyState, Money, Page, PageHeader, PanelHeader, Segmented, Stat } from '@/components/ui';
+import { DemoResetDialog, type DemoResetLimits } from '@/components/wallet/DemoResetDialog';
 import { PaymentHistory } from '@/components/wallet/PaymentHistory';
 import AppLayout from '@/layouts/AppLayout';
 import { ENTRY_LABELS, formatCents, formatDateTime, formatSignedCents } from '@/lib/format';
@@ -19,6 +20,8 @@ type Props = {
     hasReal: boolean;
     filter: Filter | null;
     wallet: WalletSummary;
+    /** Limits of the demo balance reset; only on the demo account. */
+    demoReset: DemoResetLimits | null;
     totals: { deposited_cents: number; withdrawn_cents: number } | null;
     deposits: Collection<Deposit>;
     withdrawals: Collection<Withdrawal>;
@@ -139,12 +142,13 @@ function Ledger({ entries, filtered }: { entries: PaginatedEntries; filtered: bo
  * Everything that moved a balance, newest first: the PIX deposits and
  * withdrawals of the real account with their status, and every ledger entry.
  */
-export default function Transactions({ account, hasReal, filter, wallet: initialWallet, totals, deposits, withdrawals, entries }: Props) {
+export default function Transactions({ account, hasReal, filter, wallet: initialWallet, demoReset, totals, deposits, withdrawals, entries }: Props) {
     const shown = useWallet((state) => state.summary);
     // The live summary only describes this page when it is the same account.
     const wallet = shown?.environment === account ? shown : initialWallet;
     const isReal = account === 'real';
     const filters = isReal ? REAL_FILTERS : DEMO_FILTERS;
+    const [resetOpen, setResetOpen] = useState(false);
 
     const visit = (next: { conta?: Environment; tipo?: Filter | 'todas' }) => {
         const conta = next.conta ?? account;
@@ -161,7 +165,7 @@ export default function Transactions({ account, hasReal, filter, wallet: initial
                     title="Histórico de transações"
                     description="Tudo o que entrou e saiu do seu saldo, do mais recente ao mais antigo. Cada movimentação fica registrada e não pode ser alterada."
                     actions={
-                        isReal && (
+                        isReal ? (
                             <>
                                 <button type="button" className="btn btn-ghost btn-sm border border-ink-700" onClick={openWithdraw}>
                                     <ArrowUpFromLine size={15} aria-hidden="true" />
@@ -172,9 +176,18 @@ export default function Transactions({ account, hasReal, filter, wallet: initial
                                     Depositar
                                 </button>
                             </>
+                        ) : (
+                            demoReset && (
+                                <button type="button" className="btn btn-primary btn-sm" onClick={() => setResetOpen(true)}>
+                                    <RotateCcw size={15} aria-hidden="true" />
+                                    Reiniciar saldo
+                                </button>
+                            )
                         )
                     }
                 />
+
+                {demoReset && <DemoResetDialog open={resetOpen} onClose={() => setResetOpen(false)} limits={demoReset} />}
 
                 {hasReal && (
                     <Segmented<Environment>

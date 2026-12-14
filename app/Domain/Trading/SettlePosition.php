@@ -8,12 +8,14 @@ use App\Domain\Market\ProviderRegistry;
 use App\Domain\Market\ProviderUnavailable;
 use App\Domain\Promotions\BonusService;
 use App\Domain\Wallet\LedgerService;
+use App\Enums\Environment;
 use App\Enums\LedgerEntryType;
 use App\Enums\TradeDirection;
 use App\Enums\TradeResult;
 use App\Events\PositionChanged;
 use App\Models\TradingExecution;
 use App\Models\TradingPosition;
+use App\Models\Wallet;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -73,6 +75,11 @@ class SettlePosition
     {
         $result = $close === null ? TradeResult::Voided : $this->resultFor($position, $close->price);
         $returnedCents = $this->returnedCents($position, $result);
+        $fullReturnCents = $returnedCents;
+
+        if ($result === TradeResult::Won && $position->wallet->account->environment === Environment::Demo) {
+            $returnedCents = $this->withinDemoLimit($position, $returnedCents);
+        }
 
         $position->update([
             'close_price' => $close?->price,
@@ -105,6 +112,7 @@ class SettlePosition
                 'close_source' => $close?->source,
                 'close_source_at' => $close?->at->toIso8601ZuluString('millisecond'),
                 'returned_cents' => $returnedCents,
+                ...($returnedCents < $fullReturnCents ? ['demo_limit_cents' => (int) config('platform.demo.max_balance_cents'), 'uncapped_returned_cents' => $fullReturnCents] : []),
             ],
             'created_at' => $now,
         ]);
@@ -123,6 +131,19 @@ class SettlePosition
             $position->direction === TradeDirection::Call => $comparison > 0 ? TradeResult::Won : TradeResult::Lost,
             default => $comparison < 0 ? TradeResult::Won : TradeResult::Lost,
         };
+    }
+
+    /**
+     * The demo balance stops at its ceiling: a win pays only up to it, and
+     * never less than the stake back, so a winning trade cannot lose money.
+     */
+    private function withinDemoLimit(TradingPosition $position, int $returnedCents): int
+    {
+        Wallet::query()->whereKey($position->wallet_id)->lockForUpdate()->firstOrFail();
+        $balance = $position->wallet->balance();
+        $roomCents = (int) config('platform.demo.max_balance_cents') - ($balance->availableCents + $balance->reservedCents - $position->stake_cents);
+
+        return max($position->stake_cents, min($returnedCents, $roomCents));
     }
 
     private function returnedCents(TradingPosition $position, TradeResult $result): int

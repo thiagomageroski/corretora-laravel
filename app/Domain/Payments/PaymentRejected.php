@@ -5,7 +5,7 @@ namespace App\Domain\Payments;
 use RuntimeException;
 
 /**
- * A deposit, withdrawal or real-account request refused by a platform rule or
+ * A deposit or withdrawal request refused by a platform rule or
  * by the provider. The code is stable for the client; the message is for people.
  */
 final class PaymentRejected extends RuntimeException
@@ -14,12 +14,11 @@ final class PaymentRejected extends RuntimeException
         'real_money_disabled' => 'A conta real está temporariamente indisponível.',
         'payments_not_configured' => 'Os pagamentos ainda não foram configurados.',
         'webhook_unavailable' => 'Depósitos e saques indisponíveis no momento.',
-        'real_account_missing' => 'Abra sua conta real antes de continuar.',
-        'real_account_exists' => 'Sua conta real já está aberta.',
+        'real_account_missing' => 'Conta real indisponível. Fale com o suporte.',
         'account_inactive' => 'Sua conta real está bloqueada. Fale com o suporte.',
-        'payer_data_missing' => 'Cadastre seu celular em Conta > Dados pessoais para depositar.',
+        'payer_data_missing' => 'Informe seu CPF e seu celular para depositar.',
+        'document_missing' => 'Informe seu CPF em Minha conta > Dados pessoais (ou faça um depósito) para sacar: os saques vão só para chaves PIX nesse CPF.',
         'document_in_use' => 'Este CPF já está vinculado a outra conta.',
-        'underage' => 'A conta real é exclusiva para maiores de idade.',
         'amount_out_of_range' => 'O valor está fora dos limites permitidos.',
         'too_many_pending_deposits' => 'Você já tem cobranças PIX em aberto. Pague ou aguarde que expirem.',
         'daily_limit_reached' => 'Este saque ultrapassa o limite diário.',

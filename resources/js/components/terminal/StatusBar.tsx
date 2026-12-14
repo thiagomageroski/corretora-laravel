@@ -45,7 +45,7 @@ export function StatusBar({ supportEmail }: { supportEmail: string | null }) {
             {/* Not wired yet: support will be connected later. */}
             <button type="button" className="flex h-6 cursor-default items-center gap-1.5 rounded-md bg-down px-2.5 text-[11px] font-bold tracking-wide text-white uppercase">
                 <MessageSquareText size={14} aria-hidden="true" />
-                Suporte
+                FAQ
             </button>
 
             {supportEmail && (

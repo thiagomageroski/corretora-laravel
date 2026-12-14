@@ -102,6 +102,19 @@ class WithdrawalTest extends TestCase
     }
 
     #[Test]
+    public function withdrawals_wait_for_the_cpf_tied_by_the_first_deposit(): void
+    {
+        $this->fakeProvider();
+        $user = User::factory()->withRealAccount(50_000)->create();
+        $user->forceFill(['document_number' => null, 'document_hash' => null])->save();
+
+        $this->requestWithdrawal($user)->assertUnprocessable()->assertJsonPath('code', 'document_missing');
+
+        $this->assertSame(0, Withdrawal::query()->count());
+        $this->assertSame(50_000, $user->findRealWallet()->balance()->availableCents);
+    }
+
+    #[Test]
     public function a_request_reserves_the_amount_and_waits_for_an_operator(): void
     {
         $user = User::factory()->withRealAccount(self::BALANCE)->create();

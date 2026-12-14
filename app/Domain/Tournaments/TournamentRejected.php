@@ -13,7 +13,7 @@ final class TournamentRejected extends RuntimeException
     private const MESSAGES = [
         'registration_closed' => 'As inscrições deste torneio estão encerradas.',
         'tournament_full' => 'Este torneio atingiu o limite de participantes.',
-        'real_account_missing' => 'Abra sua conta real para participar: o torneio conta as operações com dinheiro real.',
+        'real_account_missing' => 'Conta real indisponível. Fale com o suporte: o torneio conta as operações com dinheiro real.',
         'account_inactive' => 'Sua conta real está bloqueada. Fale com o suporte.',
         'real_money_disabled' => 'Os torneios estão temporariamente indisponíveis.',
         'below_min_balance' => 'Seu saldo real está abaixo do mínimo exigido para participar deste torneio.',

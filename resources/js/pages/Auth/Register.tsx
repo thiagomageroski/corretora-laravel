@@ -13,7 +13,7 @@ export default function Register() {
     };
 
     return (
-        <GuestLayout title="Criar conta" subtitle="Cadastro grátis. Você começa com uma conta demo para treinar e abre a conta real quando quiser.">
+        <GuestLayout title="Criar conta" subtitle="Cadastro grátis. Sua conta já vem com a conta demo para treinar e a conta real para operar com dinheiro.">
             <form onSubmit={submit} noValidate className="flex flex-col gap-4">
                 <div className="grid grid-cols-2 gap-3">
                     <div>

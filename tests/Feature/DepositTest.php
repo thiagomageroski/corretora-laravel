@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Wallet\LedgerService;
+use App\Domain\Wallet\RealAccountManager;
 use App\Enums\DepositStatus;
 use App\Enums\LedgerEntryType;
 use App\Models\Deposit;
@@ -212,7 +213,7 @@ class DepositTest extends TestCase
         Http::preventStrayRequests();
         $withoutAccount = User::factory()->withDemoWallet()->create();
 
-        $this->actingAs($withoutAccount)->postJson('/api/v1/deposits', $this->withPayer($withoutAccount, ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid()]))
+        $this->actingAs($withoutAccount)->postJson('/api/v1/deposits', $this->withPayer($withoutAccount, ['amount_cents' => 5_000, 'phone' => '(11) 98888-7777', 'idempotency_key' => (string) Str::uuid()]))
             ->assertJsonPath('code', 'real_account_missing');
 
         config(['services.amplopay.secret_key' => null]);
@@ -260,7 +261,7 @@ class DepositTest extends TestCase
     }
 
     #[Test]
-    public function without_a_phone_no_charge_is_requested(): void
+    public function without_a_phone_on_file_the_deposit_asks_for_it_and_keeps_it(): void
     {
         $user = User::factory()->withRealAccount()->create();
         $user->forceFill(['phone' => null])->save();
@@ -268,9 +269,14 @@ class DepositTest extends TestCase
 
         $this->actingAs($user)->postJson('/api/v1/deposits', $this->withPayer($user, ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid()]))
             ->assertUnprocessable()
-            ->assertJsonPath('code', 'payer_data_missing');
-
+            ->assertJsonValidationErrors(['phone' => 'Informe seu celular']);
         $this->assertSame(0, Deposit::query()->count());
+
+        $this->fakeCharge();
+        $this->actingAs($user)->postJson('/api/v1/deposits', $this->withPayer($user, ['amount_cents' => 5_000, 'phone' => '(11) 98888-7777', 'idempotency_key' => (string) Str::uuid()]))->assertCreated();
+
+        $this->assertSame('(11) 98888-7777', $user->refresh()->phone);
+        Http::assertSent(fn (Request $request) => $request['client']['phone'] === '11988887777');
     }
 
     #[Test]
@@ -503,16 +509,62 @@ class DepositTest extends TestCase
     }
 
     #[Test]
-    public function the_cpf_typed_must_be_the_account_holders(): void
+    public function the_first_deposit_ties_the_cpf_to_the_account(): void
+    {
+        $user = User::factory()->withDemoWallet()->create(['phone' => '(11) 99999-9999']);
+        app(RealAccountManager::class)->provisionFor($user);
+        $this->fakeCharge();
+
+        $this->actingAs($user)->postJson('/api/v1/deposits', ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid(), 'cpf' => '529.982.247-25', 'accept_terms' => true])->assertCreated();
+
+        $user->refresh();
+        $this->assertSame('52998224725', $user->document_number);
+        $this->assertSame(RealAccountManager::documentHash('52998224725'), $user->document_hash);
+        $this->assertNotNull($user->real_terms_accepted_at);
+        Http::assertSent(fn (Request $request) => $request['client']['document'] === '52998224725');
+    }
+
+    #[Test]
+    public function a_cpf_already_tied_to_another_account_is_refused(): void
+    {
+        $holder = User::factory()->withRealAccount()->create();
+        $user = User::factory()->withDemoWallet()->create(['phone' => '(11) 99999-9999']);
+        app(RealAccountManager::class)->provisionFor($user);
+        Http::preventStrayRequests();
+
+        $this->actingAs($user)->postJson('/api/v1/deposits', ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid(), 'cpf' => $holder->document_number, 'accept_terms' => true])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cpf' => 'Este CPF já está vinculado a outra conta.']);
+
+        $this->assertNull($user->refresh()->document_hash);
+        $this->assertSame(0, Deposit::query()->count());
+    }
+
+    #[Test]
+    public function before_any_credit_a_mistyped_cpf_can_be_corrected(): void
     {
         $user = User::factory()->withRealAccount()->create();
+        $this->fakeCharge();
+
+        $this->actingAs($user)->postJson('/api/v1/deposits', ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid(), 'cpf' => '529.982.247-25', 'accept_terms' => true])->assertCreated();
+
+        $this->assertSame('52998224725', $user->refresh()->document_number);
+    }
+
+    #[Test]
+    public function after_a_credited_deposit_the_cpf_typed_must_be_the_account_holders(): void
+    {
+        $user = User::factory()->withRealAccount()->create();
+        $this->createDeposit($user)->update(['status' => DepositStatus::Completed]);
+        $holder = $user->refresh()->document_number;
         Http::preventStrayRequests();
 
         $this->actingAs($user)->postJson('/api/v1/deposits', ['amount_cents' => 5_000, 'idempotency_key' => (string) Str::uuid(), 'cpf' => '529.982.247-25', 'accept_terms' => true])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['cpf' => 'Use o CPF do titular da conta']);
 
-        $this->assertSame(0, Deposit::query()->count());
+        $this->assertSame($holder, $user->refresh()->document_number);
+        $this->assertSame(1, Deposit::query()->count());
     }
 
     #[Test]

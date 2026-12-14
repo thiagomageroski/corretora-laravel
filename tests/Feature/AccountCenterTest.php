@@ -182,8 +182,8 @@ class AccountCenterTest extends TestCase
         $user = User::factory()->withDemoWallet()->create();
 
         $this->actingAs($user)->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('onboarding.progress', 20)
-            ->has('onboarding.steps', 5)
+            ->where('onboarding.progress', 25)
+            ->has('onboarding.steps', 4)
             ->where('onboarding.steps.0.done', true)
             ->where('onboarding.steps.2.key', 'trade')
             ->where('onboarding.steps.2.done', false)
@@ -211,8 +211,8 @@ class AccountCenterTest extends TestCase
             ->where('onboarding.steps.1.done', true)
             ->where('onboarding.steps.2.done', true)
             ->where('onboarding.done', 3)
-            ->where('onboarding.total', 5)
-            ->where('onboarding.progress', 60));
+            ->where('onboarding.total', 4)
+            ->where('onboarding.progress', 75));
     }
 
     #[Test]
@@ -224,7 +224,7 @@ class AccountCenterTest extends TestCase
         $fromTradeLink = User::factory()->withDemoWallet()->create();
 
         $this->actingAs($fromAssetList)->postJson("/api/v1/assets/{$asset->id}/view")->assertSuccessful();
-        $this->actingAs($fromAssetList)->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true)->where('onboarding.progress', 40));
+        $this->actingAs($fromAssetList)->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true)->where('onboarding.progress', 50));
 
         $this->actingAs($fromTradeLink)->get("/negociar?asset={$asset->id}")->assertOk();
         $this->actingAs($fromTradeLink)->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('onboarding.steps.1.done', true));

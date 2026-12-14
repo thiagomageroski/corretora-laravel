@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Bullets, Callout, CompanyCard, DocLink, LegalDocument, type LegalSection } from '@/components/legal/LegalDocument';
+import { Bullets, CompanyCard, DocLink, LegalDocument, type LegalSection } from '@/components/legal/LegalDocument';
 import { breakEvenRate, formatCents, formatDuration } from '@/lib/format';
 import type { LegalEntity } from '@/lib/legal';
 import type { SharedProps, TradingRules } from '@/lib/types';
@@ -107,7 +107,7 @@ export default function Risks({ trading, company }: { trading: TradingRules; com
             title: 'Jurisdição',
             body: (
                 <p>
-                    Opções binárias são proibidas ou restritas em diversos países. É responsabilidade de cada usuário verificar se a legislação do lugar onde está permite operar este tipo de produto antes de abrir a conta real. Os demais
+                    Opções binárias são proibidas ou restritas em diversos países. É responsabilidade de cada usuário verificar se a legislação do lugar onde está permite operar este tipo de produto antes de operar na conta real. Os demais
                     compromissos estão nos <DocLink href="/termos">termos de uso</DocLink>.
                 </p>
             ),
@@ -119,18 +119,5 @@ export default function Risks({ trading, company }: { trading: TradingRules; com
         },
     ];
 
-    return (
-        <LegalDocument
-            title="Divulgação de riscos"
-            summary={
-                <>
-                    <p>O que você precisa saber antes de operar na {appName}: como cada operação funciona, por que ela é arriscada e como operar com responsabilidade.</p>
-                    <div className="mt-4">
-                        <Callout tone="risk">Opções binárias são produtos de alto risco. Você pode perder todo o valor investido em cada operação. Opere apenas com dinheiro que pode perder.</Callout>
-                    </div>
-                </>
-            }
-            sections={sections}
-        />
-    );
+    return <LegalDocument title="Divulgação de riscos" summary={<p>O que você precisa saber antes de operar na {appName}: como cada operação funciona, por que ela é arriscada e como operar com responsabilidade.</p>} sections={sections} />;
 }

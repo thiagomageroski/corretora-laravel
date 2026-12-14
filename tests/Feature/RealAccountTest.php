@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Trading\OpenPosition;
 use App\Domain\Trading\SettlePosition;
+use App\Domain\Wallet\RealAccountManager;
 use App\Enums\Environment;
 use App\Enums\TradeDirection;
 use App\Enums\TradeResult;
@@ -34,21 +35,6 @@ class RealAccountTest extends TestCase
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
-    private function opening(array $overrides = []): array
-    {
-        return [
-            'cpf' => '529.982.247-25',
-            'birth_date' => now()->subYears(25)->toDateString(),
-            'phone' => '(11) 98888-7777',
-            'accept_real_terms' => true,
-            ...$overrides,
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $overrides
-     * @return array<string, mixed>
-     */
     private function order(Asset $asset, array $overrides = []): array
     {
         return [
@@ -63,63 +49,45 @@ class RealAccountTest extends TestCase
     }
 
     #[Test]
-    public function opening_creates_a_separate_real_wallet_and_selects_it(): void
+    public function the_real_account_is_provisioned_once_without_any_holder_data(): void
     {
         $user = User::factory()->withDemoWallet()->create();
+        $accounts = app(RealAccountManager::class);
 
-        $this->actingAs($user)->postJson('/api/v1/real-account', $this->opening())->assertCreated();
+        $wallet = $accounts->provisionFor($user);
 
-        $user->refresh();
-        $this->assertSame('52998224725', $user->document_number);
-        $this->assertNotSame('52998224725', $user->getRawOriginal('document_number'));
-        $this->assertSame(0, $user->findRealWallet()->balance()->availableCents);
+        $this->assertSame($wallet->id, $accounts->provisionFor($user)->id);
+        $this->assertSame(1, $user->accounts()->where('environment', 'real')->count());
+        $this->assertSame(0, $wallet->balance()->availableCents);
         $this->assertSame(1_000_000, $user->demoWallet()->balance()->availableCents);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'account.real_opened']);
-        $this->actingAs($user)->getJson('/api/v1/wallet')->assertJsonPath('environment', 'real');
+        $this->assertNull($user->refresh()->document_number);
+        $this->actingAs($user)->putJson('/api/v1/wallet/environment', ['environment' => 'real'])->assertOk();
     }
 
     #[Test]
-    public function opening_validates_the_cpf_and_the_risk_acceptance(): void
+    public function the_migration_opens_the_real_account_of_users_who_never_had_one(): void
     {
-        $user = User::factory()->withDemoWallet()->create();
+        $without = User::factory()->withDemoWallet()->create();
+        $with = User::factory()->withDemoWallet()->withRealAccount(self::REAL_BALANCE)->create();
+        $migration = require database_path('migrations/2026_12_13_161824_open_real_accounts_for_every_user.php');
 
-        $this->actingAs($user)->postJson('/api/v1/real-account', $this->opening(['cpf' => '529.982.247-24', 'accept_real_terms' => false]))
-            ->assertJsonValidationErrors([
-                'cpf' => 'Informe um CPF válido.',
-                'accept_real_terms' => 'Confirme que leu e aceita os riscos da conta real.',
-            ]);
-        $this->assertNull($user->findRealWallet());
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(0, $without->findRealWallet()->balance()->availableCents);
+        $this->assertSame(1, $without->accounts()->where('environment', 'real')->count());
+        $this->assertSame(self::REAL_BALANCE, $with->findRealWallet()->balance()->availableCents);
+        $this->assertSame(1, $with->accounts()->where('environment', 'real')->count());
     }
 
     #[Test]
-    public function minors_cannot_open_a_real_account(): void
+    public function there_is_no_real_account_opening_form_anymore(): void
     {
-        $user = User::factory()->withDemoWallet()->create();
-
-        $this->actingAs($user)->postJson('/api/v1/real-account', $this->opening(['birth_date' => now()->subYears(17)->toDateString()]))
-            ->assertJsonPath('code', 'underage');
+        $this->actingAs(User::factory()->withDemoWallet()->create())->postJson('/api/v1/real-account', ['cpf' => '529.982.247-25'])->assertNotFound();
     }
 
     #[Test]
-    public function one_cpf_opens_one_account(): void
-    {
-        $this->actingAs(User::factory()->withDemoWallet()->create())->postJson('/api/v1/real-account', $this->opening())->assertCreated();
-
-        $this->actingAs(User::factory()->withDemoWallet()->create())->postJson('/api/v1/real-account', $this->opening(['cpf' => '52998224725']))
-            ->assertJsonPath('code', 'document_in_use');
-    }
-
-    #[Test]
-    public function the_real_account_cannot_be_opened_while_real_mode_is_off(): void
-    {
-        config(['platform.real_money_enabled' => false]);
-
-        $this->actingAs(User::factory()->withDemoWallet()->create())->postJson('/api/v1/real-account', $this->opening())
-            ->assertJsonPath('code', 'real_money_disabled');
-    }
-
-    #[Test]
-    public function the_real_account_can_only_be_selected_once_opened(): void
+    public function a_user_without_a_real_account_cannot_select_it(): void
     {
         $this->actingAs(User::factory()->withDemoWallet()->create())->putJson('/api/v1/wallet/environment', ['environment' => 'real'])
             ->assertUnprocessable()

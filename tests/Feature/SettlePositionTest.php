@@ -93,6 +93,36 @@ class SettlePositionTest extends TestCase
     }
 
     #[Test]
+    public function a_demo_win_stops_at_the_demo_balance_ceiling(): void
+    {
+        config(['platform.demo.max_balance_cents' => self::INITIAL + 1_000]);
+        $user = User::factory()->withDemoWallet()->create();
+        $position = $this->open($user, TradeDirection::Call);
+        $this->fakeClose('101', $position);
+
+        app(SettlePosition::class)->handle($position, $position->expires_at->addSecond());
+
+        $this->assertSame(TradeResult::Won, $position->refresh()->result);
+        $this->assertSame(self::STAKE + 1_000, $position->returned_cents);
+        $this->assertSame(self::INITIAL + 1_000, $user->demoWallet()->balance()->availableCents);
+        $this->assertDatabaseHas('trading_executions', ['position_id' => $position->id, 'event' => 'settled', 'payload->demo_limit_cents' => self::INITIAL + 1_000]);
+    }
+
+    #[Test]
+    public function above_the_ceiling_a_demo_win_still_returns_the_stake(): void
+    {
+        config(['platform.demo.max_balance_cents' => self::INITIAL - 50_000]);
+        $user = User::factory()->withDemoWallet()->create();
+        $position = $this->open($user, TradeDirection::Call);
+        $this->fakeClose('101', $position);
+
+        app(SettlePosition::class)->handle($position, $position->expires_at->addSecond());
+
+        $this->assertSame(self::STAKE, $position->refresh()->returned_cents);
+        $this->assertSame(self::INITIAL, $user->demoWallet()->balance()->availableCents);
+    }
+
+    #[Test]
     public function the_close_price_comes_from_the_second_right_before_expiry(): void
     {
         $user = User::factory()->withDemoWallet()->create();

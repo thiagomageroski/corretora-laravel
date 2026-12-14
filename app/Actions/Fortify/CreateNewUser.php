@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Promotions\LoyaltyCoupons;
 use App\Domain\Wallet\DemoWalletManager;
+use App\Domain\Wallet\RealAccountManager;
 use App\Models\User;
 use App\Rules\BrazilianPhone;
 use App\Rules\PlainAsciiEmail;
@@ -19,13 +20,14 @@ class CreateNewUser implements CreatesNewUsers
 
     public function __construct(
         private DemoWalletManager $demoWallets,
+        private RealAccountManager $realAccounts,
         private AuditLogger $audit,
         private LoyaltyCoupons $coupons,
     ) {}
 
     /**
-     * Validate and create a newly registered user with their demo wallet and
-     * welcome bonus coupon.
+     * Validate and create a newly registered user with their demo and real
+     * accounts and the welcome bonus coupon.
      *
      * @param  array<string, string>  $input
      */
@@ -50,6 +52,7 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $this->demoWallets->provisionFor($user);
+            $this->realAccounts->provisionFor($user);
             $this->coupons->issueEarned($user);
             $this->audit->record('user.registered', $user, $user->id);
 
