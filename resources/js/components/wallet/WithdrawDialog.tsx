@@ -10,6 +10,7 @@ import { formatPhone, phoneDigits } from '@/lib/phone';
 import type { PromotionsOverview, RealAccountState, SavedPixKey, SharedProps, Withdrawal } from '@/lib/types';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
+import { PixMark } from './DepositPanel';
 import { WITHDRAWAL_STATUS } from './PaymentHistory';
 import { WalletDialog } from './WalletDialog';
 
@@ -452,7 +453,7 @@ export function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () =
             open={open}
             onClose={onClose}
             label="Sacar"
-            icon={<ArrowUpFromLine size={19} aria-hidden="true" />}
+            icon={<PixMark size={22} />}
             title="Sacar via PIX"
             subtitle="Para uma chave PIX no seu CPF"
             footer={
