@@ -1,8 +1,13 @@
 import { router } from '@inertiajs/react';
-import { Check, ChevronDown, Globe } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import { LOCALES, localeInfo, useTranslation, type Locale } from '@/lib/i18n';
+import { LOCALES, localeInfo, useTranslation, type Locale, type LocaleInfo } from '@/lib/i18n';
 import { Popover } from './overlay';
+
+/** The country flag of a language, round like the currency flags of the asset icons. Decorative: the name is beside it. */
+function LanguageFlag({ locale, size }: { locale: LocaleInfo; size: number }) {
+    return <img src={`/asset-icons/flags/${locale.flag}.svg`} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover ring-1 ring-white/10" style={{ width: size, height: size }} />;
+}
 
 /**
  * Picks the site language. The server keeps the choice in a cookie and the
@@ -35,7 +40,7 @@ export function LanguageSwitcher() {
                     disabled={saving}
                     onClick={toggle}
                 >
-                    <Globe size={15} aria-hidden="true" />
+                    <LanguageFlag locale={current} size={18} />
                     <span className="text-[12px] font-semibold tracking-wide">{current.short}</span>
                     <ChevronDown size={13} className={`hidden text-text-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
@@ -56,7 +61,7 @@ export function LanguageSwitcher() {
                                 className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-ink-800 ${selected ? 'text-text-1' : 'text-text-2'}`}
                                 onClick={() => choose(option.code, close)}
                             >
-                                <span className="numeric w-6 text-[11px] font-semibold text-text-3">{option.short}</span>
+                                <LanguageFlag locale={option} size={20} />
                                 <span className="flex-1 font-medium">{option.label}</span>
                                 {selected && <Check size={15} className="text-accent" aria-hidden="true" />}
                             </button>

@@ -6,11 +6,14 @@ import ptBR, { type MessageKey } from './pt_BR';
 
 export type { MessageKey } from './pt_BR';
 
-/** The languages offered in the header, in the order they are listed. Codes match the server's locales. */
+/**
+ * The languages offered in the header, in the order they are listed. Codes match the server's
+ * locales; `flag` names a file in public/asset-icons/flags.
+ */
 export const LOCALES = [
-    { code: 'pt_BR', label: 'Português', short: 'PT', intl: 'pt-BR' },
-    { code: 'en', label: 'English', short: 'EN', intl: 'en-US' },
-    { code: 'es', label: 'Español', short: 'ES', intl: 'es-ES' },
+    { code: 'pt_BR', label: 'Português', short: 'PT', intl: 'pt-BR', flag: 'br' },
+    { code: 'en', label: 'English', short: 'EN', intl: 'en-US', flag: 'us' },
+    { code: 'es', label: 'Español', short: 'ES', intl: 'es-ES', flag: 'es' },
 ] as const;
 
 export type Locale = (typeof LOCALES)[number]['code'];
