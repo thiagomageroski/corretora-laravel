@@ -21,7 +21,7 @@ class BrazilianPhone implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || preg_match('/^[0-9()+.\s-]+$/', $value) !== 1) {
-            $fail(self::MESSAGE);
+            $fail(self::MESSAGE)->translate();
 
             return;
         }
@@ -29,7 +29,7 @@ class BrazilianPhone implements ValidationRule
         $length = strlen(self::digits($value));
 
         if ($length < 10 || $length > 11) {
-            $fail(self::MESSAGE);
+            $fail(self::MESSAGE)->translate();
         }
     }
 

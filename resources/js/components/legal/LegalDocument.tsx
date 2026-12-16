@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Building2, CalendarDays, Info, Mail, Scale, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import PublicLayout from '@/layouts/PublicLayout';
+import { useTranslation } from '@/lib/i18n';
 import { LEGAL_DOCUMENTS, LEGAL_UPDATED_AT, type LegalEntity } from '@/lib/legal';
 import type { SharedProps } from '@/lib/types';
 
@@ -43,6 +44,7 @@ function useActiveSection(ids: string[]): string | null {
  */
 export function LegalDocument({ title, summary, sections, children }: { title: string; summary: ReactNode; sections: LegalSection[]; children?: ReactNode }) {
     const { url } = usePage<SharedProps>();
+    const { locale, intl, t } = useTranslation();
     const [ids] = useState(() => sections.map((section) => section.id));
     const active = useActiveSection(ids);
     const path = url.split(/[?#]/)[0];
@@ -63,6 +65,12 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
                         <CalendarDays size={13} aria-hidden="true" />
                         Última atualização: {LEGAL_UPDATED_AT}
                     </p>
+                    {locale !== 'pt_BR' && (
+                        <p className="mt-4 flex max-w-3xl items-start gap-2 rounded-xl border border-ink-700 bg-ink-900 px-3.5 py-2.5 text-[13px] text-text-2" lang={intl}>
+                            <Info size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                            {t('legal.onlyPortuguese')}
+                        </p>
+                    )}
 
                     <nav aria-label="Documentos jurídicos" className="thin-scroll -mx-4 mt-8 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
                         {LEGAL_DOCUMENTS.map((document) => {
@@ -75,7 +83,7 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
                                     aria-current={current ? 'page' : undefined}
                                     className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${current ? 'border-accent/50 bg-accent/10 text-text-1' : 'border-ink-800 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
                                 >
-                                    {document.label}
+                                    {t(document.labelKey)}
                                 </Link>
                             );
                         })}

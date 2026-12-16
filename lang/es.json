@@ -1,0 +1,9 @@
+{
+    "The provided password does not match your current password.": "La contraseña actual es incorrecta.",
+    "The provided two factor authentication code was invalid.": "El código de verificación no es válido.",
+    "The provided two factor recovery code was invalid.": "El código de recuperación no es válido.",
+    "The provided password was incorrect.": "La contraseña es incorrecta.",
+    "Informe o telefone com DDD, como (11) 99999-9999.": "Introduce el teléfono con el código de área, como (11) 99999-9999.",
+    "O e-mail não pode ter acentos, ç ou espaços.": "El correo electrónico no puede tener tildes, ç ni espacios.",
+    "O e-mail não pode ter acentos, ç ou espaços. Você quis dizer :suggestion?": "El correo electrónico no puede tener tildes, ç ni espacios. ¿Quisiste decir :suggestion?"
+}

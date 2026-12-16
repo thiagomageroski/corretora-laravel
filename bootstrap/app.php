@@ -6,6 +6,7 @@ use App\Domain\Tournaments\TournamentRejected;
 use App\Domain\Trading\TradeRejected;
 use App\Domain\Wallet\OpenPositionsBlockReset;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,11 +24,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            SetLocale::class,
             HandleInertiaRequests::class,
         ]);
 
+        // The chosen language is not secret, and error pages for unknown addresses read it without the web middleware.
+        $middleware->encryptCookies(except: [SetLocale::COOKIE]);
+
         // Payment notifications carry no CSRF token; they are verified by token and provider lookup.
-        $middleware->preventRequestForgery(except: ['webhooks/*']);
+        // Picking a language only changes how pages read, and the error page for an unknown
+        // address (no web middleware, so no token yet) must be able to do it too.
+        $middleware->preventRequestForgery(except: ['webhooks/*', 'locale']);
 
         // In production the app sits behind the local nginx/Varnish chain: trust it
         // for the client IP and scheme, so rate limits and links use the real values.
@@ -77,6 +84,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
-            return Inertia::render('ErrorPage', ['status' => $status])->toResponse($request)->setStatusCode($status);
+            $locale = SetLocale::fromRequest($request);
+            app()->setLocale($locale);
+
+            return Inertia::render('ErrorPage', ['status' => $status, 'locale' => $locale])->toResponse($request)->setStatusCode($status);
         });
     })->create();

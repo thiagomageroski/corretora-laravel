@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\WalletController;
 use App\Http\Controllers\Api\WithdrawalController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StatementController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,7 @@ Route::get('/riscos', [PageController::class, 'risks'])->name('risks');
 Route::get('/privacidade', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/cookies', [PageController::class, 'cookies'])->name('cookies');
 Route::get('/pld', [PageController::class, 'antiMoneyLaundering'])->name('anti-money-laundering');
+Route::post('/locale', LocaleController::class)->middleware('throttle:30,1,locale:')->name('locale.update');
 
 Route::middleware('auth')->group(function (): void {
     // The account dashboard is gone; old links and bookmarks land on the terminal.

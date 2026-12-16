@@ -54,6 +54,7 @@ export default function Cookies({ cookies, company }: { cookies: CookieFacts; co
                                 `Até ${cookies.remember_days} dias.`,
                                 'Essencial, próprio',
                             ],
+                            [<Code key="locale">locale</Code>, 'Lembra o idioma que você escolheu no topo do site. Só é criado se você trocar o idioma.', 'Até 1 ano.', 'Essencial, próprio'],
                         ]}
                     />
                     <p>Todos trafegam apenas pela conexão segura do site (HTTPS) e não são enviados a outros sites. Os cookies de sessão e de manter conectado também não podem ser lidos por scripts da página.</p>

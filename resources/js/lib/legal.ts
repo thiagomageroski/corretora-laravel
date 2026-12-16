@@ -9,15 +9,15 @@ export type LegalEntity = {
 
 /** Every policy, in the order they are listed in the footer and in the document tabs. */
 export const LEGAL_DOCUMENTS = [
-    { href: '/termos', label: 'Termos de uso' },
-    { href: '/privacidade', label: 'Política de privacidade' },
-    { href: '/cookies', label: 'Política de cookies' },
-    { href: '/riscos', label: 'Divulgação de riscos' },
-    { href: '/pld', label: 'Prevenção à lavagem de dinheiro' },
+    { href: '/termos', label: 'Termos de uso', labelKey: 'legal.terms' },
+    { href: '/privacidade', label: 'Política de privacidade', labelKey: 'legal.privacy' },
+    { href: '/cookies', label: 'Política de cookies', labelKey: 'legal.cookies' },
+    { href: '/riscos', label: 'Divulgação de riscos', labelKey: 'legal.risks' },
+    { href: '/pld', label: 'Prevenção à lavagem de dinheiro', labelKey: 'legal.aml' },
 ] as const;
 
 /** When the current texts took effect. Change it whenever a policy changes. */
-export const LEGAL_UPDATED_AT = '12 de dezembro de 2026';
+export const LEGAL_UPDATED_AT = '15 de dezembro de 2026';
 
 /** The address for privacy requests, falling back to the general contact. */
 export function privacyContact(company: LegalEntity): string | null {

@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
+import { DEFAULT_LOCALE, isLocale, localeInfo } from '@/lib/i18n';
 import type { SharedProps } from '@/lib/types';
 import { usePreferences } from '@/stores/preferences';
 
@@ -24,6 +25,8 @@ createInertiaApp({
                     /* Applied before the page renders, because pages format dates while rendering. */
                     const shared = pageProps as unknown as SharedProps;
                     usePreferences.getState().seed(shared.preferences, shared.auth?.user?.id);
+                    /* The server sets it on the first load; a language switch only reloads the page props. */
+                    document.documentElement.lang = localeInfo(isLocale(shared.locale) ? shared.locale : DEFAULT_LOCALE).intl;
 
                     return <Component key={key} {...pageProps} />;
                 }}

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Cookie } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 
 const DISMISSED_KEY = 'cookie-notice-dismissed';
 
@@ -9,6 +10,7 @@ const DISMISSED_KEY = 'cookie-notice-dismissed';
  * to accept or refuse, so it informs and goes away once read.
  */
 export function CookieNotice() {
+    const { t } = useTranslation();
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
@@ -32,19 +34,19 @@ export function CookieNotice() {
     };
 
     return (
-        <div role="region" aria-label="Aviso de cookies" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl animate-rise sm:bottom-5">
+        <div role="region" aria-label={t('cookies.region')}className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl animate-rise sm:bottom-5">
             <div className="flex flex-col gap-3 rounded-2xl border border-ink-700 bg-ink-900/95 p-4 shadow-[var(--shadow-float)] backdrop-blur sm:flex-row sm:items-center">
                 <div className="flex flex-1 gap-3">
                     <Cookie size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                     <p className="text-[13px] leading-relaxed text-text-2">
-                        Usamos apenas cookies essenciais, para manter você conectado e proteger sua conta. Nada de publicidade ou rastreamento.{' '}
+                        {t('cookies.text')}{' '}
                         <Link href="/cookies" className="font-medium text-text-1 underline underline-offset-2">
-                            Política de cookies
+                            {t('legal.cookies')}
                         </Link>
                     </p>
                 </div>
                 <button type="button" className="btn btn-primary btn-sm shrink-0" onClick={dismiss}>
-                    Entendi
+                    {t('cookies.dismiss')}
                 </button>
             </div>
         </div>

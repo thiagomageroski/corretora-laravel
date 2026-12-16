@@ -2,20 +2,22 @@ import { Link, usePage } from '@inertiajs/react';
 import { LogIn } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CookieNotice } from '@/components/legal/CookieNotice';
-import { Logo } from '@/components/ui';
+import { LanguageSwitcher, Logo } from '@/components/ui';
+import { rich, useTranslation, type MessageKey } from '@/lib/i18n';
 import { LEGAL_DOCUMENTS } from '@/lib/legal';
 import { samePageSection, scrollToSection } from '@/lib/smoothScroll';
 import type { SharedProps } from '@/lib/types';
 
-const SECTIONS = [
-    { href: '/#mercados', label: 'Mercados' },
-    { href: '/#como-funciona', label: 'Como funciona' },
-    { href: '/#plataforma', label: 'Plataforma' },
-    { href: '/#pix', label: 'Depósitos' },
+const SECTIONS: { href: string; labelKey: MessageKey }[] = [
+    { href: '/#mercados', labelKey: 'nav.markets' },
+    { href: '/#como-funciona', labelKey: 'nav.howItWorks' },
+    { href: '/#plataforma', labelKey: 'nav.platform' },
+    { href: '/#pix', labelKey: 'nav.deposits' },
 ];
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
     const { auth, appName } = usePage<SharedProps>().props;
+    const { t } = useTranslation();
     const [scrolled, setScrolled] = useState(false);
 
     // Solid header once the page moves, so content never shows through it.
@@ -45,35 +47,42 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         return () => document.removeEventListener('click', onClick);
     }, []);
 
+    const footerLink = (href: string) => (chunk: string) => (
+        <Link href={href} className="underline hover:text-text-1">
+            {chunk}
+        </Link>
+    );
+
     return (
         <div className="min-h-dvh bg-ink-950">
             <header
                 className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? 'border-ink-800 bg-ink-950/95 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
                 <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6">
-                    <Link href="/" aria-label={`${appName}, página inicial`}>
+                    <Link href="/" aria-label={t('nav.home', { app: appName })}>
                         <Logo />
                     </Link>
-                    <nav className="hidden items-center justify-center gap-1 text-[14px] font-medium text-text-2 md:flex" aria-label="Seções">
+                    <nav className="hidden items-center justify-center gap-1 text-[14px] font-medium text-text-2 md:flex" aria-label={t('nav.sections')}>
                         {SECTIONS.map((section) => (
                             <a key={section.href} href={section.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-white/[0.05] hover:text-text-1">
-                                {section.label}
+                                {t(section.labelKey)}
                             </a>
                         ))}
                     </nav>
-                    <nav className="col-start-3 flex items-center gap-2" aria-label="Conta">
+                    <nav className="col-start-3 flex items-center gap-1.5 sm:gap-2" aria-label={t('nav.account')}>
+                        <LanguageSwitcher />
                         {auth.user ? (
                             <Link href="/negociar" className="btn btn-primary btn-sm">
-                                Negociar
+                                {t('nav.trade')}
                             </Link>
                         ) : (
                             <>
                                 <Link href="/login" className="btn btn-ghost btn-sm">
-                                    <LogIn size={15} aria-hidden="true" />
-                                    Entrar
+                                    <LogIn size={15} className="hidden sm:block" aria-hidden="true" />
+                                    {t('nav.login')}
                                 </Link>
                                 <Link href="/register" className="btn btn-primary btn-sm">
-                                    Criar conta
+                                    {t('nav.register')}
                                 </Link>
                             </>
                         )}
@@ -88,64 +97,48 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
                         <div>
                             <Logo />
-                            <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-text-2">
-                                Cada segundo, <span className="text-accent">uma nova oportunidade.</span>
-                            </p>
+                            <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-text-2">{rich(t('footer.slogan'), { accent: (chunk) => <span className="text-accent">{chunk}</span> })}</p>
                         </div>
-                        <nav aria-label="Plataforma" className="flex flex-col gap-3 text-[13px] text-text-2">
-                            <span className="font-bold text-text-1">Plataforma</span>
+                        <nav aria-label={t('footer.platform')} className="flex flex-col gap-3 text-[13px] text-text-2">
+                            <span className="font-bold text-text-1">{t('footer.platform')}</span>
                             {SECTIONS.map((section) => (
                                 <a key={section.href} href={section.href} className="hover:text-text-1">
-                                    {section.label}
+                                    {t(section.labelKey)}
                                 </a>
                             ))}
                         </nav>
-                        <nav aria-label="Políticas" className="flex flex-col gap-3 text-[13px] text-text-2">
-                            <span className="font-bold text-text-1">Políticas</span>
+                        <nav aria-label={t('footer.policies')} className="flex flex-col gap-3 text-[13px] text-text-2">
+                            <span className="font-bold text-text-1">{t('footer.policies')}</span>
                             {LEGAL_DOCUMENTS.map((document) => (
                                 <Link key={document.href} href={document.href} className="hover:text-text-1">
-                                    {document.label}
+                                    {t(document.labelKey)}
                                 </Link>
                             ))}
                         </nav>
-                        <nav aria-label="Sua conta" className="flex flex-col gap-3 text-[13px] text-text-2">
-                            <span className="font-bold text-text-1">Sua conta</span>
+                        <nav aria-label={t('footer.account')} className="flex flex-col gap-3 text-[13px] text-text-2">
+                            <span className="font-bold text-text-1">{t('footer.account')}</span>
                             <Link href="/login" className="hover:text-text-1">
-                                Acessar
+                                {t('footer.signIn')}
                             </Link>
                             <Link href="/register" className="text-accent hover:text-accent-strong">
-                                Criar conta
+                                {t('nav.register')}
                             </Link>
                         </nav>
                     </div>
 
                     <div className="mt-12 border-t border-ink-800 pt-8 text-[12px] leading-relaxed text-text-3">
-                        <p className="font-semibold text-text-2">AVISO DE RISCO</p>
-                        <p className="mt-2">
-                            Operações com opções binárias envolvem alto risco e podem resultar na perda total do valor investido em cada operação. Antes de operar, avalie seus objetivos e sua tolerância a risco. Resultados passados não
-                            garantem resultados futuros. Leia a{' '}
-                            <Link href="/riscos" className="underline hover:text-text-1">
-                                divulgação de riscos
-                            </Link>{' '}
-                            e os{' '}
-                            <Link href="/termos" className="underline hover:text-text-1">
-                                termos de uso
-                            </Link>
-                            . Seus dados são tratados conforme a{' '}
-                            <Link href="/privacidade" className="underline hover:text-text-1">
-                                política de privacidade
-                            </Link>
-                            .
-                        </p>
+                        <p className="font-semibold text-text-2">{t('footer.riskTitle')}</p>
+                        <p className="mt-2">{rich(t('footer.riskText'), { risks: footerLink('/riscos'), terms: footerLink('/termos'), privacy: footerLink('/privacidade') })}</p>
                         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <span>{t('footer.rights', { year: new Date().getFullYear(), app: appName })}</span>
                             <span>
-                                © {new Date().getFullYear()} {appName}. Todos os direitos reservados.
-                            </span>
-                            <span>
-                                Gráficos por{' '}
-                                <a href="https://www.tradingview.com/" className="underline hover:text-text-1" rel="noreferrer" target="_blank">
-                                    TradingView Lightweight Charts
-                                </a>
+                                {rich(t('footer.charts'), {
+                                    link: (chunk) => (
+                                        <a href="https://www.tradingview.com/" className="underline hover:text-text-1" rel="noreferrer" target="_blank">
+                                            {chunk}
+                                        </a>
+                                    ),
+                                })}
                             </span>
                         </div>
                     </div>

@@ -52,6 +52,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
+            'locale' => app()->getLocale(),
             'supportEmail' => fn () => config('platform.legal.contact_email') ?: null,
             'auth' => [
                 'user' => $user === null ? null : [

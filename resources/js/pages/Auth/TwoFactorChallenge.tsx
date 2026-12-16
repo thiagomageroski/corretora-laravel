@@ -2,8 +2,10 @@ import { useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import { FieldError } from '@/components/ui';
 import GuestLayout from '@/layouts/GuestLayout';
+import { useTranslation } from '@/lib/i18n';
 
 export default function TwoFactorChallenge() {
+    const { t } = useTranslation();
     const [useRecovery, setUseRecovery] = useState(false);
     const form = useForm({ code: '', recovery_code: '' });
 
@@ -13,12 +15,12 @@ export default function TwoFactorChallenge() {
     };
 
     return (
-        <GuestLayout title="Verificação em duas etapas" subtitle={useRecovery ? 'Informe um dos seus códigos de recuperação.' : 'Informe o código do seu aplicativo autenticador.'}>
+        <GuestLayout title={t('auth.twoFactor.title')} subtitle={useRecovery ? t('auth.twoFactor.subtitleRecovery') : t('auth.twoFactor.subtitleApp')}>
             <form onSubmit={submit} className="flex flex-col gap-4">
                 {useRecovery ? (
                     <div>
                         <label className="label" htmlFor="recovery_code">
-                            Código de recuperação
+                            {t('auth.twoFactor.recoveryCode')}
                         </label>
                         <input id="recovery_code" className="field numeric mt-1" autoComplete="one-time-code" autoFocus value={form.data.recovery_code} onChange={(event) => form.setData('recovery_code', event.target.value)} />
                         <FieldError message={form.errors.recovery_code} />
@@ -26,14 +28,14 @@ export default function TwoFactorChallenge() {
                 ) : (
                     <div>
                         <label className="label" htmlFor="code">
-                            Código
+                            {t('auth.twoFactor.code')}
                         </label>
                         <input id="code" className="field numeric mt-1" inputMode="numeric" autoComplete="one-time-code" autoFocus value={form.data.code} onChange={(event) => form.setData('code', event.target.value)} />
                         <FieldError message={form.errors.code} />
                     </div>
                 )}
                 <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                    Confirmar
+                    {t('auth.confirm')}
                 </button>
                 <button
                     type="button"
@@ -43,7 +45,7 @@ export default function TwoFactorChallenge() {
                         setUseRecovery(!useRecovery);
                     }}
                 >
-                    {useRecovery ? 'Usar o código do aplicativo' : 'Usar um código de recuperação'}
+                    {useRecovery ? t('auth.twoFactor.useApp') : t('auth.twoFactor.useRecovery')}
                 </button>
             </form>
         </GuestLayout>

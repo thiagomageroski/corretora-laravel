@@ -25,8 +25,12 @@ class PlainAsciiEmail implements ValidationRule
 
         $suggestion = Str::lower(preg_replace('/\s+/', '', Str::ascii($value)) ?? '');
 
-        $fail($suggestion !== '' && preg_match('/^[\x21-\x7E]+$/', $suggestion) === 1
-            ? "O e-mail não pode ter acentos, ç ou espaços. Você quis dizer {$suggestion}?"
-            : 'O e-mail não pode ter acentos, ç ou espaços.');
+        if ($suggestion !== '' && preg_match('/^[\x21-\x7E]+$/', $suggestion) === 1) {
+            $fail('O e-mail não pode ter acentos, ç ou espaços. Você quis dizer :suggestion?')->translate(['suggestion' => $suggestion]);
+
+            return;
+        }
+
+        $fail('O e-mail não pode ter acentos, ç ou espaços.')->translate();
     }
 }

@@ -1,5 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cleanEmailInput, emailSuggestion } from '@/lib/email';
+import { useTranslation } from '@/lib/i18n';
 
 export function FieldError({ message }: { message?: string }) {
     return message ? (
@@ -88,6 +89,7 @@ export function EmailInput({
     className = '',
     ...input
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & { id: string; value: string; onChange: (value: string) => void; error?: string }) {
+    const { t } = useTranslation();
     const suggestion = emailSuggestion(value);
 
     return (
@@ -107,9 +109,9 @@ export function EmailInput({
             />
             {suggestion ? (
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-demo" role="alert">
-                    E-mail não pode ter acentos ou ç.
+                    {t('email.noAccents')}
                     <button type="button" className="font-semibold text-text-1 underline underline-offset-2" onClick={() => onChange(suggestion)}>
-                        Usar {suggestion}
+                        {t('email.useSuggestion', { email: suggestion })}
                     </button>
                 </p>
             ) : (

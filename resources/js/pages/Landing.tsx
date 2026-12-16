@@ -34,6 +34,7 @@ import { CountUp, Odometer, Reveal } from '@/components/landing/motion';
 import { AssetIcon, Change, LiveDot, LivePrice } from '@/components/ui';
 import PublicLayout from '@/layouts/PublicLayout';
 import { changePercent, formatCents, formatDuration, formatPrice, potentialProfitCents, providerName } from '@/lib/format';
+import { isMessageKey, rich, useTranslation, type MessageKey } from '@/lib/i18n';
 import type { Candle, CandleResponse, Category } from '@/lib/types';
 import { startMarketFeed, useMarket } from '@/stores/market';
 
@@ -76,6 +77,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 /* ------------------------------------------------------------------ */
 
 function HeroChart({ candles }: { candles: Candle[] }) {
+    const { t } = useTranslation();
     const container = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -101,7 +103,7 @@ function HeroChart({ candles }: { candles: Candle[] }) {
         return () => chart.remove();
     }, [candles]);
 
-    return <div ref={container} className="absolute inset-0" role="img" aria-label="Gráfico do Bitcoin nos últimos 4 dias" />;
+    return <div ref={container} className="absolute inset-0" role="img" aria-label={t('landing.heroChart')} />;
 }
 
 function TicketField({ label, value, icon: Icon }: { label: string; value: string; icon?: LucideIcon }) {
@@ -118,6 +120,7 @@ function TicketField({ label, value, icon: Icon }: { label: string; value: strin
 
 /** A live price card floating beside the product shot. */
 function QuoteCard({ item, payout, className = '' }: { item: SnapshotItem; payout: number; className?: string }) {
+    const { t } = useTranslation();
     const tick = useMarket((state) => state.ticks[item.id]);
     const price = tick?.price ?? item.price;
 
@@ -137,7 +140,7 @@ function QuoteCard({ item, payout, className = '' }: { item: SnapshotItem; payou
                 </span>
             </div>
             <div className="mt-3 flex items-center justify-between rounded-lg bg-up/10 px-2.5 py-1.5 text-[11px]">
-                <span className="text-text-2">Retorno</span>
+                <span className="text-text-2">{t('landing.return')}</span>
                 <span className="numeric font-semibold text-up">{payout}%</span>
             </div>
         </div>
@@ -149,6 +152,7 @@ function QuoteCard({ item, payout, className = '' }: { item: SnapshotItem; payou
  * ticket whose figures come from the platform's own settings.
  */
 function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem[]; heroChart?: CandleResponse | null; figures: Figures }) {
+    const { t } = useTranslation();
     const first = snapshot[0];
     const tick = useMarket((state) => (first ? state.ticks[first.id] : undefined));
     const price = tick?.price ?? first?.price;
@@ -179,7 +183,7 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
                             )}
                         </div>
                         <span className="flex items-center gap-2 rounded-lg border border-demo/25 bg-demo/10 px-2.5 py-1 text-[11px] font-semibold text-demo">
-                            <span className="hidden sm:inline">Conta demo</span>
+                            <span className="hidden sm:inline">{t('landing.demoAccount')}</span>
                             <span className="numeric">{formatCents(figures.demo_balance_cents)}</span>
                         </span>
                     </div>
@@ -204,17 +208,17 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
                                 {heroChart && heroChart.candles.length > 0 ? (
                                     <HeroChart candles={heroChart.candles} />
                                 ) : (
-                                    <div className="grid h-full place-items-center p-6 text-center text-xs text-text-3">Gráfico indisponível no momento.</div>
+                                    <div className="grid h-full place-items-center p-6 text-center text-xs text-text-3">{t('landing.chartUnavailable')}</div>
                                 )}
                             </Deferred>
                         </div>
 
                         {/* Order ticket, as on the trading screen; figures from the platform's settings. */}
                         <div className="grid grid-cols-2 gap-2 border-t border-ink-800/80 bg-ink-950/40 p-3 sm:p-4 lg:flex lg:flex-col lg:border-t-0 lg:border-l" aria-hidden="true">
-                            <TicketField label="Valor" value={formatCents(stake)} />
-                            <TicketField label="Prazo" value={formatDuration(duration)} icon={Clock} />
+                            <TicketField label={t('landing.ticket.amount')} value={formatCents(stake)} />
+                            <TicketField label={t('landing.ticket.duration')} value={formatDuration(duration)} icon={Clock} />
                             <div className="col-span-2 hidden py-2 text-center lg:block">
-                                <div className="text-[10px] font-semibold tracking-wider text-text-3 uppercase">Lucro</div>
+                                <div className="text-[10px] font-semibold tracking-wider text-text-3 uppercase">{t('landing.ticket.profit')}</div>
                                 <div className="numeric text-[30px] leading-tight font-light text-up">+{figures.payout_percent}%</div>
                                 <div className="numeric text-[13px] font-semibold text-up">+{formatCents(profit)}</div>
                             </div>
@@ -232,11 +236,9 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
                     <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink-800/80 px-4 py-2.5 text-[11px] text-text-3 sm:px-5">
                         <span className="flex items-center gap-2">
                             <LiveDot />
-                            {first ? `Cotação em tempo real · ${providerName(first.source)}` : 'Conectando às cotações…'}
+                            {first ? t('landing.liveQuote', { provider: providerName(first.source) }) : t('landing.connecting')}
                         </span>
-                        <span>
-                            Se acertar, recebe <span className="numeric font-semibold text-up">{formatCents(stake + profit)}</span>
-                        </span>
+                        <span>{rich(t('landing.ifRight', { amount: formatCents(stake + profit) }), { amount: (chunk) => <span className="numeric font-semibold text-up">{chunk}</span> })}</span>
                     </div>
                 </div>
             </div>
@@ -248,8 +250,8 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
                     <CircleCheckBig size={18} />
                 </span>
                 <span>
-                    <span className="block text-[13px] font-bold">PIX confirmado</span>
-                    <span className="block text-[11px] text-text-3">Saldo disponível para operar</span>
+                    <span className="block text-[13px] font-bold">{t('landing.pixConfirmed')}</span>
+                    <span className="block text-[11px] text-text-3">{t('landing.pixConfirmedText')}</span>
                 </span>
             </div>
         </div>
@@ -329,6 +331,7 @@ function MarketRow({ item, payout, href }: { item: SnapshotItem; payout: number;
 }
 
 function MarketTable({ snapshot, payout, href, tradable }: { snapshot: SnapshotItem[]; payout: number; href: string; tradable: number }) {
+    const { t } = useTranslation();
     const rows = snapshot.slice(0, 8);
 
     return (
@@ -336,18 +339,18 @@ function MarketTable({ snapshot, payout, href, tradable }: { snapshot: SnapshotI
             <div className="flex items-center justify-between gap-3 border-b border-ink-800 px-5 py-4">
                 <div className="flex items-center gap-2.5">
                     <LiveDot />
-                    <span className="text-[14px] font-bold">Cotações agora</span>
+                    <span className="text-[14px] font-bold">{t('landing.table.title')}</span>
                 </div>
-                <span className="text-[12px] text-text-3">Atualizado a cada negócio</span>
+                <span className="text-[12px] text-text-3">{t('landing.table.updated')}</span>
             </div>
             <div
                 className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)] gap-3 border-b border-ink-800/70 bg-ink-950/30 px-5 py-2.5 text-[10px] font-semibold tracking-wider text-text-3 uppercase sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.7fr)_28px]"
                 aria-hidden="true"
             >
-                <span>Ativo</span>
-                <span className="text-right">Preço</span>
+                <span>{t('landing.table.asset')}</span>
+                <span className="text-right">{t('landing.table.price')}</span>
                 <span className="text-right">24 h</span>
-                <span className="hidden text-right sm:block">Retorno</span>
+                <span className="hidden text-right sm:block">{t('landing.return')}</span>
                 <span className="hidden sm:block" />
             </div>
             {rows.length > 0 ? (
@@ -357,13 +360,13 @@ function MarketTable({ snapshot, payout, href, tradable }: { snapshot: SnapshotI
                     ))}
                 </ul>
             ) : (
-                <p className="px-5 py-12 text-center text-[13px] text-text-3">As cotações aparecem aqui assim que a conexão com o mercado é estabelecida.</p>
+                <p className="px-5 py-12 text-center text-[13px] text-text-3">{t('landing.table.empty')}</p>
             )}
             {tradable > rows.length && (
                 <div className="border-t border-ink-800 px-5 py-3.5 text-[12px] text-text-3">
-                    Mostrando {rows.length} de {tradable} criptomoedas negociáveis.{' '}
+                    {t('landing.table.showing', { shown: rows.length, total: tradable })}{' '}
                     <Link href={href} className="font-semibold text-accent hover:text-accent-strong">
-                        Ver todas
+                        {t('landing.table.seeAll')}
                     </Link>
                 </div>
             )}
@@ -372,18 +375,23 @@ function MarketTable({ snapshot, payout, href, tradable }: { snapshot: SnapshotI
 }
 
 function CatalogPanel({ categories, total, tradable }: { categories: LandingCategory[]; total: number; tradable: number }) {
+    const { t } = useTranslation();
+    const categoryName = (category: LandingCategory) => {
+        const key = `category.${category.code}`;
+
+        return isMessageKey(key) ? t(key) : category.name;
+    };
+
     return (
         <div className="panel flex h-full flex-col p-6">
-            <div className="label">Catálogo da plataforma</div>
+            <div className="label">{t('landing.catalog.label')}</div>
             <div className="mt-3 flex items-baseline gap-2">
                 <span className="numeric text-5xl font-bold tracking-tight">
                     <CountUp value={total} />
                 </span>
-                <span className="text-text-2">ativos</span>
+                <span className="text-text-2">{t('landing.catalog.assets')}</span>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-text-2">
-                <span className="font-semibold text-up">{tradable} negociáveis agora</span>, 24 horas por dia. Os demais ficam disponíveis para acompanhamento.
-            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-text-2">{rich(t('landing.catalog.text', { count: tradable }), { strong: (chunk) => <span className="font-semibold text-up">{chunk}</span> })}</p>
 
             <ul className="mt-6 flex flex-1 flex-col gap-1">
                 {/* Markets open for trading first, then the rest in catalog order. */}
@@ -399,13 +407,13 @@ function CatalogPanel({ categories, total, tradable }: { categories: LandingCate
                                     <Icon size={16} aria-hidden="true" />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-[14px] font-semibold">{category.name}</span>
-                                    <span className="numeric block text-[11px] text-text-3">{category.assets_count ?? 0} ativos</span>
+                                    <span className="block text-[14px] font-semibold">{categoryName(category)}</span>
+                                    <span className="numeric block text-[11px] text-text-3">{t('landing.catalog.assetCount', { count: category.assets_count ?? 0 })}</span>
                                 </span>
                                 {tradableHere > 0 ? (
-                                    <span className="rounded-full bg-up/12 px-2.5 py-1 text-[11px] font-semibold text-up">Negociável</span>
+                                    <span className="rounded-full bg-up/12 px-2.5 py-1 text-[11px] font-semibold text-up">{t('landing.catalog.tradable')}</span>
                                 ) : (
-                                    <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-text-3">Acompanhamento</span>
+                                    <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-text-3">{t('landing.catalog.watchOnly')}</span>
                                 )}
                             </li>
                         );
@@ -414,7 +422,7 @@ function CatalogPanel({ categories, total, tradable }: { categories: LandingCate
 
             <div className="mt-5 flex items-center gap-2.5 rounded-xl border border-ink-800 bg-ink-950/50 px-3.5 py-3 text-[12px] text-text-2">
                 <LiveDot />
-                Criptomoedas abertas para negociar inclusive à noite e no fim de semana.
+                {t('landing.catalog.allDay')}
             </div>
         </div>
     );
@@ -429,6 +437,7 @@ function CatalogPanel({ categories, total, tradable }: { categories: LandingCate
  * with. Purely a calculation: it opens nothing.
  */
 function ReturnCalculator({ figures }: { figures: Figures }) {
+    const { t } = useTranslation();
     const min = figures.min_stake_cents;
     const max = Math.max(min + 100, Math.min(figures.max_stake_cents, 100_000));
     const presets = [1_000, 5_000, 10_000, 50_000].filter((cents) => cents >= min && cents <= max);
@@ -442,15 +451,15 @@ function ReturnCalculator({ figures }: { figures: Figures }) {
             <div className="relative">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <div className="text-[15px] font-bold">Simulador de retorno</div>
-                        <div className="text-[12px] text-text-3">Veja quanto uma operação pode render</div>
+                        <div className="text-[15px] font-bold">{t('landing.calc.title')}</div>
+                        <div className="text-[12px] text-text-3">{t('landing.calc.subtitle')}</div>
                     </div>
                     <span className="numeric rounded-full border border-up/30 bg-up/10 px-3 py-1 text-[12px] font-semibold text-up">{figures.payout_percent}%</span>
                 </div>
 
                 <div className="mt-7">
                     <label htmlFor="simulated-stake" className="label">
-                        Valor da operação
+                        {t('landing.calc.amount')}
                     </label>
                     <output htmlFor="simulated-stake" className="numeric mt-1 block text-[40px] leading-tight font-semibold tracking-tight">
                         {formatCents(stake)}
@@ -461,7 +470,7 @@ function ReturnCalculator({ figures }: { figures: Figures }) {
                         <span>{wholeMoney(max)}</span>
                     </div>
                     {presets.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Valores rápidos">
+                        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label={t('landing.calc.presets')}>
                             {presets.map((cents) => (
                                 <button key={cents} type="button" className="chip numeric border border-ink-800" aria-pressed={stake === cents} onClick={() => setStake(cents)}>
                                     {wholeMoney(cents)}
@@ -475,22 +484,22 @@ function ReturnCalculator({ figures }: { figures: Figures }) {
                     <div className="rounded-2xl border border-up/25 bg-up/[0.07] p-4">
                         <div className="flex items-center gap-1.5 text-[12px] font-semibold text-up">
                             <ArrowUpRight size={14} aria-hidden="true" />
-                            Se acertar, você recebe
+                            {t('landing.calc.win')}
                         </div>
                         <div className="numeric mt-1.5 text-2xl font-semibold">{formatCents(stake + profit)}</div>
-                        <div className="numeric mt-0.5 text-[12px] text-up">+{formatCents(profit)} de lucro</div>
+                        <div className="numeric mt-0.5 text-[12px] text-up">{t('landing.calc.profit', { amount: formatCents(profit) })}</div>
                     </div>
                     <div className="rounded-2xl border border-down/25 bg-down/[0.06] p-4">
                         <div className="flex items-center gap-1.5 text-[12px] font-semibold text-down">
                             <ArrowDownRight size={14} aria-hidden="true" />
-                            Se errar, você perde
+                            {t('landing.calc.lose')}
                         </div>
                         <div className="numeric mt-1.5 text-2xl font-semibold">{formatCents(stake)}</div>
-                        <div className="mt-0.5 text-[12px] text-text-3">o valor da operação</div>
+                        <div className="mt-0.5 text-[12px] text-text-3">{t('landing.calc.stake')}</div>
                     </div>
                 </div>
 
-                <p className="mt-5 text-[12px] leading-relaxed text-text-3">Preço igual no vencimento devolve o valor investido. O retorno de cada ativo aparece na tela antes de você confirmar a operação.</p>
+                <p className="mt-5 text-[12px] leading-relaxed text-text-3">{t('landing.calc.note')}</p>
             </div>
         </div>
     );
@@ -652,6 +661,7 @@ function QrPattern() {
 }
 
 function PixVisual({ figures }: { figures: Figures }) {
+    const { t } = useTranslation();
     const amount = Math.max(figures.min_deposit_cents, 10_000);
 
     return (
@@ -661,15 +671,15 @@ function PixVisual({ figures }: { figures: Figures }) {
                 <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <div className="flex items-center gap-2 text-[13px] font-bold">
                         <Lock size={14} className="text-up" />
-                        Depósito via PIX
+                        {t('landing.pix.card.title')}
                     </div>
                     <span className="flex items-center gap-1.5 rounded-full bg-demo/12 px-2.5 py-1 text-[11px] font-semibold text-demo">
                         <span className="size-1.5 rounded-full bg-demo" />
-                        Aguardando pagamento
+                        {t('landing.pix.card.waiting')}
                     </span>
                 </div>
                 <div className="relative mt-5 text-center">
-                    <div className="text-[11px] tracking-wider text-text-3 uppercase">Valor</div>
+                    <div className="text-[11px] tracking-wider text-text-3 uppercase">{t('landing.ticket.amount')}</div>
                     <div className="numeric mt-1 text-[32px] font-semibold tracking-tight">{formatCents(amount)}</div>
                 </div>
                 <div className="relative mx-auto mt-5 size-[188px] rounded-2xl bg-[#f4f6f8] p-3.5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.9)]">
@@ -680,10 +690,10 @@ function PixVisual({ figures }: { figures: Figures }) {
                     <span className="numeric min-w-0 flex-1 truncate text-[12px] text-text-3">00020126580014BR.GOV.BCB.PIX0136…</span>
                     <span className="btn btn-sm h-8 border border-ink-700 bg-ink-800 text-[12px] text-text-1">
                         <Copy size={13} />
-                        Copiar
+                        {t('landing.pix.card.copy')}
                     </span>
                 </div>
-                <p className="relative mt-4 text-center text-[11px] text-text-3">Pague pelo aplicativo do seu banco</p>
+                <p className="relative mt-4 text-center text-[11px] text-text-3">{t('landing.pix.card.payInApp')}</p>
             </div>
 
             <div className="absolute right-3 -bottom-12 flex items-center gap-3 rounded-2xl border border-up/25 bg-ink-850 py-3 pr-5 pl-3 shadow-[var(--shadow-float)] sm:-right-10">
@@ -691,8 +701,8 @@ function PixVisual({ figures }: { figures: Figures }) {
                     <Check size={18} strokeWidth={3} />
                 </span>
                 <span>
-                    <span className="block text-[13px] font-bold">Pagamento confirmado</span>
-                    <span className="block text-[11px] text-text-3">Saldo creditado na sua conta</span>
+                    <span className="block text-[13px] font-bold">{t('landing.pix.card.confirmed')}</span>
+                    <span className="block text-[11px] text-text-3">{t('landing.pix.card.credited')}</span>
                 </span>
             </div>
         </div>
@@ -730,56 +740,62 @@ function SectionTitle({ eyebrow, title, text, align = 'left' }: { eyebrow: strin
 }
 
 export default function Landing({ categories, canRegister, snapshot, figures, heroChart }: Props) {
+    const { t, intl } = useTranslation();
     const total = categories.reduce((sum, category) => sum + (category.assets_count ?? 0), 0);
     const tradable = categories.reduce((sum, category) => sum + (category.tradable_count ?? 0), 0);
     const primaryHref = canRegister ? '/register' : '/negociar';
-    const primaryLabel = canRegister ? 'Criar conta grátis' : 'Negociar agora';
+    const primaryLabel = canRegister ? t('landing.cta.register') : t('landing.cta.trade');
+    const platformLabel = canRegister ? t('landing.cta.experienceDemo') : t('landing.cta.goToPlatform');
     const breakEven = (100 / (100 + figures.payout_percent)) * 100;
     const shortestDuration = formatDuration(figures.durations_seconds[0] ?? 60);
     const longestDuration = formatDuration(figures.durations_seconds[figures.durations_seconds.length - 1] ?? 3600);
+    const demoBalance = formatCents(figures.demo_balance_cents);
 
     useEffect(() => startMarketFeed({ polling: false }), []);
 
     const steps = [
-        { title: 'Crie sua conta grátis', text: `O cadastro leva poucos minutos, e você já começa com ${formatCents(figures.demo_balance_cents)} na conta demo para treinar sem arriscar nada.` },
-        { title: 'Escolha o ativo, o valor e o prazo', text: `Opere a partir de ${formatCents(figures.min_stake_cents)}, com prazos de ${shortestDuration} a ${longestDuration}. O retorno aparece antes de você confirmar.` },
-        { title: 'CALL ou PUT, e pronto', text: 'Acha que o preço vai subir? CALL. Que vai cair? PUT. No vencimento, o resultado entra direto no seu saldo.' },
+        { title: t('landing.step1.title'), text: t('landing.step1.text', { amount: demoBalance }) },
+        { title: t('landing.step2.title'), text: t('landing.step2.text', { min: formatCents(figures.min_stake_cents), shortest: shortestDuration, longest: longestDuration }) },
+        { title: t('landing.step3.title'), text: t('landing.step3.text') },
     ];
 
     const security = [
-        { icon: KeyRound, title: 'Verificação em duas etapas', text: 'Proteja o acesso com um código do seu aplicativo autenticador.' },
-        { icon: Lock, title: 'Dados criptografados', text: 'CPF e chaves PIX guardados com criptografia, em conexão sempre segura.' },
-        { icon: FileCheck2, title: 'Resultados auditáveis', text: 'Entrada e encerramento registrados no servidor, com a fonte e o horário de cada preço.' },
-        { icon: Smartphone, title: 'Em qualquer tela', text: 'Opere pelo navegador do computador, do tablet ou do celular, sem instalar nada.' },
+        { icon: KeyRound, title: t('landing.security.twoFactor.title'), text: t('landing.security.twoFactor.text') },
+        { icon: Lock, title: t('landing.security.encrypted.title'), text: t('landing.security.encrypted.text') },
+        { icon: FileCheck2, title: t('landing.security.audit.title'), text: t('landing.security.audit.text') },
+        { icon: Smartphone, title: t('landing.security.anyScreen.title'), text: t('landing.security.anyScreen.text') },
     ];
 
     const faq = [
         {
-            question: 'Quais são os valores mínimos de depósito e de saque?',
-            answer: `O depósito mínimo é de ${formatCents(figures.min_deposit_cents)} e o saque mínimo é de ${formatCents(figures.min_withdrawal_cents)}, ambos por PIX. Cada operação pode começar em ${formatCents(figures.min_stake_cents)}.`,
+            question: t('landing.faq.limits.question'),
+            answer: t('landing.faq.limits.answer', { deposit: formatCents(figures.min_deposit_cents), withdrawal: formatCents(figures.min_withdrawal_cents), stake: formatCents(figures.min_stake_cents) }),
         },
+        { question: t('landing.faq.withdraw.question'), answer: t('landing.faq.withdraw.answer', { limit: formatCents(figures.daily_withdrawal_limit_cents) }) },
+        { question: t('landing.faq.mobile.question'), answer: t('landing.faq.mobile.answer') },
+        { question: t('landing.faq.assets.question'), answer: t('landing.faq.assets.answer') },
+        { question: t('landing.faq.result.question'), answer: t('landing.faq.result.answer') },
         {
-            question: 'Posso sacar meu dinheiro quando quiser?',
-            answer: `Sim. O saque é feito por PIX para uma chave registrada no seu CPF, com limite de ${formatCents(figures.daily_withdrawal_limit_cents)} por dia. Para sua segurança, cada pedido passa por uma verificação antes do envio, e o saque só aparece como concluído quando a transferência é confirmada.`,
-        },
-        { question: 'Posso operar pelo celular?', answer: 'Sim. A plataforma funciona no navegador do celular, do tablet e do computador, com telas adaptadas a cada tamanho. Não é preciso instalar nada.' },
-        {
-            question: 'Quais ativos posso negociar?',
-            answer: 'As criptomoedas podem ser negociadas 24 horas por dia, com cotação em tempo real. Ações, forex e outros ativos do catálogo aparecem para acompanhamento e são liberados para negociação conforme a cobertura de cotações.',
-        },
-        {
-            question: 'Como o resultado de uma operação é definido?',
-            answer: 'Na abertura, o servidor registra o preço de entrada. No vencimento, usa o preço de fechamento do último segundo antes do prazo. Em CALL você ganha se o preço fechar acima da entrada; em PUT, se fechar abaixo. Preço igual devolve o valor investido.',
-        },
-        {
-            question: 'Quais são os riscos?',
-            answer: `Com retorno de ${figures.payout_percent}%, cada acerto rende menos do que cada erro custa: é preciso acertar mais de ${breakEven.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% das operações só para empatar. Você pode perder todo o valor de cada operação. Opere apenas com dinheiro que pode perder.`,
+            question: t('landing.faq.risks.question'),
+            answer: t('landing.faq.risks.answer', { percent: figures.payout_percent, breakEven: breakEven.toLocaleString(intl, { maximumFractionDigits: 2 }) }),
         },
     ];
 
+    const indicators: string[] = [
+        t('landing.platform.indicators.movingAverages'),
+        'Bollinger',
+        'RSI',
+        'MACD',
+        t('landing.platform.indicators.stochastic'),
+        t('landing.platform.indicators.volume'),
+        t('landing.platform.indicators.trendLines'),
+    ];
+
+    const checklist = (keys: MessageKey[]) => keys.map((key) => t(key));
+
     return (
         <PublicLayout>
-            <Head title="Cada segundo, uma nova oportunidade" />
+            <Head title={t('landing.title')} />
 
             {/* Hero */}
             <section id="inicio" className="relative -mt-16 scroll-mt-16 overflow-clip pt-16">
@@ -794,18 +810,18 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                     <h1 className="mx-auto mt-8 max-w-5xl text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[68px] lg:text-[84px]">
                         <span className="line-mask">
                             <span className="display-gradient" style={{ '--line-delay': '60ms' } as CSSProperties}>
-                                Cada segundo,
+                                {t('landing.hero.line1')}
                             </span>
                         </span>
                         <span className="line-mask">
                             <span style={{ '--line-delay': '180ms' } as CSSProperties}>
-                                <span className="display-gradient">uma nova</span> <span className="text-gradient">oportunidade.</span>
+                                <span className="display-gradient">{t('landing.hero.line2a')}</span> <span className="text-gradient">{t('landing.hero.line2b')}</span>
                             </span>
                         </span>
                     </h1>
 
                     <p className="mx-auto mt-7 max-w-2xl animate-rise text-[17px] leading-relaxed text-text-2 [animation-delay:320ms] sm:text-lg">
-                        Opere criptomoedas em tempo real, 24 horas por dia. Treine com {wholeMoney(figures.demo_balance_cents)} na conta demo e movimente seu saldo por PIX.
+                        {t('landing.hero.lead', { amount: wholeMoney(figures.demo_balance_cents) })}
                     </p>
 
                     <div className="mt-10 flex animate-rise flex-wrap items-center justify-center gap-3 [animation-delay:400ms]">
@@ -815,17 +831,21 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                         </Link>
                         {canRegister ? (
                             <Link href={primaryHref} className="btn btn-ghost !h-[56px] !px-8 text-[15px]">
-                                Testar a conta demo
+                                {t('landing.cta.tryDemo')}
                             </Link>
                         ) : (
                             <a href="#mercados" className="btn btn-ghost !h-[56px] !px-8 text-[15px]">
-                                Ver mercados
+                                {t('landing.cta.seeMarkets')}
                             </a>
                         )}
                     </div>
 
                     <ul className="mt-8 flex animate-rise flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-text-3 [animation-delay:460ms]">
-                        {[`Retorno de até ${figures.payout_percent}%`, `Depósito por PIX a partir de ${wholeMoney(figures.min_deposit_cents)}`, `Prazos a partir de ${shortestDuration}`].map((item) => (
+                        {[
+                            t('landing.hero.payout', { percent: figures.payout_percent }),
+                            t('landing.hero.minDeposit', { amount: wholeMoney(figures.min_deposit_cents) }),
+                            t('landing.hero.durations', { duration: shortestDuration }),
+                        ].map((item) => (
                             <li key={item} className="flex items-center gap-1.5">
                                 <Check size={14} strokeWidth={3} className="text-up" aria-hidden="true" />
                                 {item}
@@ -841,7 +861,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
 
             {/* Live ticker */}
             {snapshot.length > 0 && (
-                <section aria-label="Cotações" className="overflow-hidden border-y border-ink-800/80 bg-ink-900/50 py-3.5 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
+                <section aria-label={t('landing.ticker')} className="overflow-hidden border-y border-ink-800/80 bg-ink-900/50 py-3.5 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
                     <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
                         {[...snapshot, ...snapshot].map((item, index) => (
                             <TickerItem key={`${item.id}-${index}`} item={item} />
@@ -860,14 +880,14 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                                 <CountUp value={tradable} />
                             </div>
                             <div className="max-w-md">
-                                <p className="eyebrow">Mercados</p>
+                                <p className="eyebrow">{t('nav.markets')}</p>
                                 <h2 className="mt-3 text-[30px] leading-[1.08] font-bold tracking-[-0.028em] sm:text-[38px]">
-                                    Criptomoedas para negociar <span className="text-text-3">24 horas por dia.</span>
+                                    {rich(t('landing.markets.title'), { muted: (chunk) => <span className="text-text-3">{chunk}</span> })}
                                 </h2>
                             </div>
                         </Reveal>
                         <Reveal delay={100} className="max-w-sm leading-relaxed text-text-2 lg:pb-2">
-                            Preços atualizados a cada negócio e operações abertas em poucos cliques, inclusive à noite e no fim de semana.
+                            {t('landing.markets.text')}
                         </Reveal>
                     </div>
 
@@ -887,7 +907,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                 <div className="grid-backdrop absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_60%_70%_at_80%_50%,black,transparent)]" aria-hidden="true" />
                 <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.02fr] lg:gap-16">
                     <div>
-                        <SectionTitle eyebrow="Como funciona" title="Da conta criada à primeira operação em minutos." text="Sem jargão e sem etapas escondidas. Você sabe quanto pode ganhar e quanto pode perder antes de cada operação." />
+                        <SectionTitle eyebrow={t('nav.howItWorks')} title={t('landing.how.title')} text={t('landing.how.text')} />
                         <ol className="mt-10 flex flex-col">
                             {steps.map((step, index) => (
                                 <Reveal as="li" key={step.title} delay={index * 120} className="relative flex gap-5 pb-8 last:pb-0">
@@ -912,19 +932,19 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                 <div className="light-leak inset-x-0 top-0 h-[520px] opacity-70" aria-hidden="true" />
                 <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
                     <Reveal>
-                        <p className="eyebrow justify-center">Conta demo</p>
+                        <p className="eyebrow justify-center">{t('landing.demoAccount')}</p>
                         <h2 id="demo-titulo" className="mx-auto mt-4 max-w-3xl text-[34px] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-[52px]">
-                            <span className="display-gradient">Treine com dinheiro virtual.</span> <span className="text-text-3">Opere de verdade quando quiser.</span>
+                            <span className="display-gradient">{t('landing.demo.titleA')}</span> <span className="text-text-3">{t('landing.demo.titleB')}</span>
                         </h2>
                     </Reveal>
 
                     <div className="numeric mt-12 text-[52px] font-semibold tracking-[-0.04em] text-text-1 sm:mt-14 sm:text-[112px] lg:text-[132px]">
-                        <Odometer value={formatCents(figures.demo_balance_cents)} />
+                        <Odometer value={demoBalance} />
                     </div>
 
                     <Reveal delay={150}>
                         <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 text-[14px] text-text-2">
-                            {[`${formatCents(figures.demo_balance_cents)} na sua conta demo`, 'Reinicie o saldo quando quiser', 'Os mesmos gráficos e ativos da conta real'].map((item) => (
+                            {[t('landing.demo.balance', { amount: demoBalance }), t('landing.demo.reset'), t('landing.demo.same')].map((item) => (
                                 <li key={item} className="flex items-center gap-2">
                                     <span className="grid size-5 place-items-center rounded-full bg-up/15 text-up">
                                         <Check size={12} strokeWidth={3} aria-hidden="true" />
@@ -934,7 +954,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             ))}
                         </ul>
                         <Link href={primaryHref} className="btn btn-primary mt-10 !h-[54px] !px-9 text-[15px]">
-                            {canRegister ? 'Experimentar a conta demo' : 'Ir para a plataforma'}
+                            {platformLabel}
                             <ArrowRight size={17} aria-hidden="true" />
                         </Link>
                     </Reveal>
@@ -944,23 +964,18 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             {/* Platform */}
             <section id="plataforma" className="scroll-mt-20 border-t border-ink-800/70 py-24 sm:py-28">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                    <SectionTitle
-                        align="center"
-                        eyebrow="Plataforma"
-                        title="Tudo o que você precisa para operar, na mesma tela."
-                        text="Ferramentas de análise completas, cotações ao vivo e um histórico que mostra cada detalhe das suas operações."
-                    />
+                    <SectionTitle align="center" eyebrow={t('nav.platform')} title={t('landing.platform.title')} text={t('landing.platform.text')} />
 
                     <div className="mt-14 grid gap-4 lg:grid-cols-3">
                         <Reveal variant="drop" className="lg:col-span-2">
-                            <BentoCard icon={ChartCandlestick} title="Gráfico profissional" text="Velas, barras, linha e área, com períodos de 1 segundo a 1 dia, zoom e arraste fluidos e histórico que carrega conforme você volta no tempo.">
+                            <BentoCard icon={ChartCandlestick} title={t('landing.platform.chart.title')} text={t('landing.platform.chart.text')}>
                                 <div className="relative h-[170px] border-t border-ink-800/70 bg-gradient-to-b from-ink-950/0 to-ink-950/60 px-4 pt-4">
                                     <CandleArt />
                                 </div>
                             </BentoCard>
                         </Reveal>
                         <Reveal variant="drop" delay={100}>
-                            <BentoCard icon={Radio} title="Cotações em tempo real" text="Preços atualizados a cada negócio, com a fonte e o horário de cada cotação à vista.">
+                            <BentoCard icon={Radio} title={t('landing.platform.live.title')} text={t('landing.platform.live.text')}>
                                 {snapshot.length > 0 && (
                                     <ul className="flex flex-col gap-2 px-6 pb-6 sm:px-7 sm:pb-7">
                                         {snapshot.slice(0, 3).map((item) => (
@@ -971,9 +986,9 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             </BentoCard>
                         </Reveal>
                         <Reveal variant="drop">
-                            <BentoCard icon={Sigma} title="Indicadores técnicos" text="Os indicadores que os especialistas usam, direto no gráfico, com um clique.">
+                            <BentoCard icon={Sigma} title={t('landing.platform.indicators.title')} text={t('landing.platform.indicators.text')}>
                                 <div className="flex flex-wrap gap-1.5 px-6 pb-6 sm:px-7 sm:pb-7">
-                                    {['Médias móveis', 'Bollinger', 'RSI', 'MACD', 'Estocástico', 'Volume', 'Linhas de tendência'].map((name) => (
+                                    {indicators.map((name) => (
                                         <span key={name} className="rounded-full border border-ink-700 bg-ink-950/60 px-3 py-1 text-[12px] font-medium text-text-2">
                                             {name}
                                         </span>
@@ -982,9 +997,9 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             </BentoCard>
                         </Reveal>
                         <Reveal variant="drop" delay={100}>
-                            <BentoCard icon={SlidersHorizontal} title="Do seu jeito" text="Ajuste a plataforma ao seu ritmo de operação, e as escolhas ficam salvas na sua conta.">
+                            <BentoCard icon={SlidersHorizontal} title={t('landing.platform.custom.title')} text={t('landing.platform.custom.text')}>
                                 <ul className="flex flex-col gap-2 px-6 pb-6 text-[13px] text-text-2 sm:px-7 sm:pb-7">
-                                    {['Atalhos de teclado', 'Confirmação antes de operar', 'Valor e prazo padrão', 'Escala da interface'].map((item) => (
+                                    {checklist(['landing.platform.custom.shortcuts', 'landing.platform.custom.confirm', 'landing.platform.custom.defaults', 'landing.platform.custom.scale']).map((item) => (
                                         <li key={item} className="flex items-center gap-2.5">
                                             <span className="grid size-5 place-items-center rounded-full bg-accent/15 text-accent">
                                                 <Check size={12} strokeWidth={3} aria-hidden="true" />
@@ -996,9 +1011,9 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             </BentoCard>
                         </Reveal>
                         <Reveal variant="drop" delay={200}>
-                            <BentoCard icon={FileCheck2} title="Histórico transparente" text="Cada operação guarda tudo o que definiu o resultado, sem possibilidade de alteração.">
+                            <BentoCard icon={FileCheck2} title={t('landing.platform.history.title')} text={t('landing.platform.history.text')}>
                                 <ul className="flex flex-col gap-2 px-6 pb-6 text-[13px] text-text-2 sm:px-7 sm:pb-7">
-                                    {['Preço de entrada', 'Preço de encerramento', 'Fonte da cotação', 'Horário ao segundo'].map((item) => (
+                                    {checklist(['landing.platform.history.entry', 'landing.platform.history.close', 'landing.platform.history.source', 'landing.platform.history.time']).map((item) => (
                                         <li key={item} className="flex items-center gap-2.5">
                                             <span className="grid size-5 place-items-center rounded-full bg-up/15 text-up">
                                                 <Check size={12} strokeWidth={3} aria-hidden="true" />
@@ -1020,19 +1035,19 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                         <PixVisual figures={figures} />
                     </Reveal>
                     <div className="order-1 min-w-0 lg:order-2">
-                        <SectionTitle eyebrow="Depósitos e saques" title="Seu dinheiro entra e sai por PIX." text="Sem boleto, sem espera de dias úteis. O saldo é creditado assim que o pagamento é confirmado pelo banco." />
+                        <SectionTitle eyebrow={t('landing.pix.eyebrow')} title={t('landing.pix.title')} text={t('landing.pix.text')} />
                         <Reveal delay={120}>
                             <ul className="mt-9 flex flex-col gap-6">
-                                <Feature icon={Zap} title={`Depósito a partir de ${formatCents(figures.min_deposit_cents)}`} text="Gere o QR Code, pague pelo app do seu banco e o valor aparece no seu saldo." />
+                                <Feature icon={Zap} title={t('landing.pix.depositTitle', { amount: formatCents(figures.min_deposit_cents) })} text={t('landing.pix.depositText')} />
                                 <Feature
                                     icon={Wallet}
-                                    title={`Saque a partir de ${formatCents(figures.min_withdrawal_cents)}`}
-                                    text={`Direto para uma chave PIX no seu CPF, até ${formatCents(figures.daily_withdrawal_limit_cents)} por dia.`}
+                                    title={t('landing.pix.withdrawTitle', { amount: formatCents(figures.min_withdrawal_cents) })}
+                                    text={t('landing.pix.withdrawText', { limit: formatCents(figures.daily_withdrawal_limit_cents) })}
                                 />
-                                <Feature icon={ShieldCheck} title="Sempre no seu nome" text="Depósitos e saques ficam vinculados ao seu CPF, para proteger a sua conta contra fraudes." />
+                                <Feature icon={ShieldCheck} title={t('landing.pix.ownerTitle')} text={t('landing.pix.ownerText')} />
                             </ul>
                             <Link href={primaryHref} className="btn btn-primary mt-10 !h-[52px] !px-8 text-[15px]">
-                                {canRegister ? 'Abrir minha conta' : 'Ir para a plataforma'}
+                                {canRegister ? t('landing.cta.openAccount') : t('landing.cta.goToPlatform')}
                                 <ArrowRight size={17} aria-hidden="true" />
                             </Link>
                         </Reveal>
@@ -1043,7 +1058,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             {/* Security */}
             <section aria-labelledby="seguranca-titulo" className="py-24 sm:py-28">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                    <SectionTitle align="center" eyebrow="Segurança" title="Proteção em cada etapa." text="Da sua senha ao encerramento de cada operação, tudo pensado para um ambiente de negociação confiável." />
+                    <SectionTitle align="center" eyebrow={t('landing.security.eyebrow')} title={t('landing.security.title')} text={t('landing.security.text')} />
                     <Reveal variant="drop" className="mt-12 grid overflow-hidden rounded-[22px] border border-ink-800 bg-ink-900/50 sm:grid-cols-2 lg:grid-cols-4">
                         {security.map((item) => (
                             <div key={item.title} className="group border-ink-800 p-7 transition-colors not-last:border-b hover:bg-ink-850/60 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:not-last:border-r">
@@ -1062,11 +1077,11 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             <section className="py-24 sm:py-28">
                 <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
                     <div className="lg:sticky lg:top-28 lg:self-start">
-                        <SectionTitle eyebrow="Dúvidas" title="Perguntas frequentes" text="O essencial para começar com segurança. As regras completas estão nos documentos abaixo." />
+                        <SectionTitle eyebrow={t('landing.faq.eyebrow')} title={t('landing.faq.title')} text={t('landing.faq.text')} />
                         <Reveal delay={100} className="mt-7 flex flex-col gap-2 text-[14px]">
                             {[
-                                { href: '/riscos', label: 'Divulgação de riscos' },
-                                { href: '/termos', label: 'Termos de uso' },
+                                { href: '/riscos', label: t('legal.risks') },
+                                { href: '/termos', label: t('legal.terms') },
                             ].map((link) => (
                                 <Link key={link.href} href={link.href} className="group inline-flex w-fit items-center gap-2 font-semibold text-text-1 hover:text-accent">
                                     {link.label}
@@ -1101,17 +1116,17 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                     <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.35fr_1fr] lg:p-16">
                         <div>
                             <h2 className="text-[32px] leading-[1.06] font-bold tracking-[-0.03em] sm:text-5xl">
-                                Sua próxima oportunidade <span className="text-gradient">começa agora.</span>
+                                {t('landing.final.titleA')} <span className="text-gradient">{t('landing.final.titleB')}</span>
                             </h2>
-                            <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-text-2">Crie sua conta em minutos e receba {formatCents(figures.demo_balance_cents)} virtuais na conta demo para conhecer a plataforma.</p>
+                            <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-text-2">{t('landing.final.text', { amount: demoBalance })}</p>
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
                             <Link href={primaryHref} className="btn btn-primary !h-[56px] !px-9 text-[15px] lg:w-[260px]">
-                                {canRegister ? 'Criar conta grátis' : 'Negociar agora'}
+                                {primaryLabel}
                                 <ArrowRight size={17} aria-hidden="true" />
                             </Link>
                             <Link href="/riscos" className="btn btn-ghost !h-[56px] !px-9 text-[15px] lg:w-[260px]">
-                                Regras e riscos
+                                {t('landing.cta.rulesAndRisks')}
                             </Link>
                         </div>
                     </div>

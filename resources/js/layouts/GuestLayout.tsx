@@ -2,15 +2,19 @@ import { Head, Link } from '@inertiajs/react';
 import { CandlestickChart, FlaskConical, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CookieNotice } from '@/components/legal/CookieNotice';
-import { Logo } from '@/components/ui';
+import { LanguageSwitcher, Logo } from '@/components/ui';
+import { rich, useTranslation, type MessageKey } from '@/lib/i18n';
 
-const POINTS = [
-    { icon: CandlestickChart, title: 'Plataforma completa', text: 'Gráficos em tempo real, indicadores e desenhos no mesmo lugar.' },
-    { icon: FlaskConical, title: 'Conta demo grátis', text: 'Treine com saldo virtual antes de negociar com dinheiro real.' },
-    { icon: ShieldCheck, title: 'Depósito e saque por PIX', text: 'Saldo creditado na confirmação do pagamento e saque para chave no seu CPF.' },
+const POINTS: { icon: typeof CandlestickChart; title: MessageKey; text: MessageKey }[] = [
+    { icon: CandlestickChart, title: 'guest.point1.title', text: 'guest.point1.text' },
+    { icon: FlaskConical, title: 'guest.point2.title', text: 'guest.point2.text' },
+    { icon: ShieldCheck, title: 'guest.point3.title', text: 'guest.point3.text' },
 ];
 
 export default function GuestLayout({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+    const { t } = useTranslation();
+    const home = t('nav.home', { app: 'Nivora' });
+
     return (
         <div className="grid min-h-dvh bg-ink-950 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <Head title={title} />
@@ -18,13 +22,11 @@ export default function GuestLayout({ title, subtitle, children }: { title: stri
             <aside className="relative hidden overflow-hidden border-r border-ink-800 bg-ink-900 p-12 lg:flex lg:flex-col">
                 <div className="glow-backdrop absolute inset-0" aria-hidden="true" />
                 <div className="grid-backdrop absolute inset-0" aria-hidden="true" />
-                <Link href="/" className="relative" aria-label="Nivora, página inicial">
+                <Link href="/" className="relative" aria-label={home}>
                     <Logo />
                 </Link>
                 <div className="relative my-auto max-w-md">
-                    <h2 className="text-4xl leading-[1.1] font-bold tracking-tight">
-                        Cada segundo, uma nova <span className="text-gradient">oportunidade.</span>
-                    </h2>
+                    <h2 className="text-4xl leading-[1.1] font-bold tracking-tight">{rich(t('guest.headline'), { accent: (chunk) => <span className="text-gradient">{chunk}</span> })}</h2>
                     <ul className="stagger mt-10 flex flex-col gap-6">
                         {POINTS.map((point) => (
                             <li key={point.title} className="flex gap-4">
@@ -32,18 +34,21 @@ export default function GuestLayout({ title, subtitle, children }: { title: stri
                                     <point.icon size={18} aria-hidden="true" />
                                 </span>
                                 <span>
-                                    <span className="block font-semibold">{point.title}</span>
-                                    <span className="mt-0.5 block text-[13px] text-text-2">{point.text}</span>
+                                    <span className="block font-semibold">{t(point.title)}</span>
+                                    <span className="mt-0.5 block text-[13px] text-text-2">{t(point.text)}</span>
                                 </span>
                             </li>
                         ))}
                     </ul>
                 </div>
-                <p className="relative text-xs text-text-3">Opções binárias envolvem alto risco. Você pode perder todo o valor de cada operação.</p>
+                <p className="relative text-xs text-text-3">{t('guest.risk')}</p>
             </aside>
 
-            <main className="flex flex-col items-center justify-center px-4 py-10 sm:px-8">
-                <Link href="/" className="mb-8 lg:hidden" aria-label="Nivora, página inicial">
+            <main className="relative flex flex-col items-center justify-center px-4 py-10 sm:px-8">
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+                    <LanguageSwitcher />
+                </div>
+                <Link href="/" className="mb-8 lg:hidden" aria-label={home}>
                     <Logo />
                 </Link>
                 <div className="w-full max-w-[420px] animate-rise">
@@ -51,16 +56,16 @@ export default function GuestLayout({ title, subtitle, children }: { title: stri
                     {subtitle && <p className="mt-1.5 text-[13px] leading-relaxed text-text-2">{subtitle}</p>}
                     <div className="mt-7">{children}</div>
                 </div>
-                <p className="mt-8 max-w-[420px] text-center text-xs text-text-3 lg:hidden">Opções binárias envolvem alto risco. Você pode perder todo o valor de cada operação.</p>
-                <nav aria-label="Políticas" className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-text-3">
+                <p className="mt-8 max-w-[420px] text-center text-xs text-text-3 lg:hidden">{t('guest.risk')}</p>
+                <nav aria-label={t('footer.policies')} className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-text-3">
                     <Link href="/termos" className="hover:text-text-1">
-                        Termos de uso
+                        {t('legal.terms')}
                     </Link>
                     <Link href="/privacidade" className="hover:text-text-1">
-                        Privacidade
+                        {t('guest.privacy')}
                     </Link>
                     <Link href="/cookies" className="hover:text-text-1">
-                        Cookies
+                        {t('guest.cookies')}
                     </Link>
                 </nav>
             </main>

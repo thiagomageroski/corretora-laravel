@@ -1,15 +1,16 @@
 import { Head } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Logo } from '@/components/ui';
+import { LanguageSwitcher, Logo } from '@/components/ui';
+import { useTranslation, type MessageKey } from '@/lib/i18n';
 
 type Status = 403 | 404 | 500 | 503;
 
-const MESSAGES: Record<Status, { title: string; description: string }> = {
-    404: { title: 'Página não encontrada', description: 'O endereço que você tentou acessar não existe ou mudou de lugar. Confira o link ou volte para a corretora.' },
-    403: { title: 'Acesso não permitido', description: 'Você não tem permissão para ver esta página. Se acha que é um engano, fale com o suporte.' },
-    500: { title: 'Algo deu errado do nosso lado', description: 'Tivemos um problema ao abrir esta página. Seu saldo e suas operações estão seguros; tente de novo em instantes.' },
-    503: { title: 'Estamos em manutenção', description: 'A plataforma volta em poucos minutos. Seu saldo e suas operações estão seguros.' },
+const MESSAGES: Record<Status, { title: MessageKey; description: MessageKey }> = {
+    404: { title: 'error.404.title', description: 'error.404.description' },
+    403: { title: 'error.403.title', description: 'error.403.description' },
+    500: { title: 'error.500.title', description: 'error.500.description' },
+    503: { title: 'error.503.title', description: 'error.503.description' },
 };
 
 /** Candles that climb and then fall off the chart: the "lost" page, in a broker's terms. */
@@ -48,7 +49,9 @@ function FallingChart() {
 }
 
 export default function ErrorPage({ status }: { status: Status }) {
-    const message = MESSAGES[status] ?? MESSAGES[404];
+    const { t } = useTranslation();
+    const keys = MESSAGES[status] ?? MESSAGES[404];
+    const message = { title: t(keys.title), description: t(keys.description) };
     const [path, setPath] = useState<string | null>(null);
 
     // Read in the browser only: the server renders this page for any address.
@@ -64,10 +67,11 @@ export default function ErrorPage({ status }: { status: Status }) {
                     <FallingChart />
                 </div>
 
-                <header className="relative mx-auto flex w-full max-w-6xl items-center px-4 py-5 sm:px-6">
-                    <a href="/" aria-label="Nivora, página inicial">
+                <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+                    <a href="/" aria-label={t('nav.home', { app: 'Nivora' })}>
                         <Logo />
                     </a>
+                    <LanguageSwitcher />
                 </header>
 
                 <section className="stagger relative mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 pb-24 text-center">
@@ -77,7 +81,7 @@ export default function ErrorPage({ status }: { status: Status }) {
                     {status === 404 && path && path !== '/' && <p className="mt-4 max-w-full truncate rounded-lg border border-ink-800 bg-ink-900/80 px-3 py-1.5 font-mono text-xs text-text-3">{path}</p>}
                     <a href="/" className="btn btn-primary mt-8 h-12 px-6 text-[15px]">
                         <ArrowLeft size={18} aria-hidden="true" />
-                        Voltar para a corretora
+                        {t('error.back')}
                     </a>
                 </section>
             </main>

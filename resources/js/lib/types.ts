@@ -163,6 +163,8 @@ export type Performance = {
 
 export type SharedProps = {
     appName: string;
+    /** The language picked in the header, as the server's locale code ("pt_BR", "en", "es"). */
+    locale: string;
     auth: { user: { id: number; name: string; first_name: string; email: string; avatar_url: string | null; profile_id: string; member_since: string | null; is_admin?: boolean } | null };
     onboarding: Onboarding | null;
     preferences: Preferences | null;

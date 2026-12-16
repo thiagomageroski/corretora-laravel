@@ -78,9 +78,16 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'pt_BR'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+
+    /*
+    | Languages a visitor can pick in the site header. The first one is used
+    | when the configured locale above is not in this list.
+    */
+
+    'supported_locales' => ['pt_BR', 'en', 'es'],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
