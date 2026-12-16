@@ -16,6 +16,7 @@ import { usePreferences } from '@/stores/preferences';
 import { useSidePanel } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
+import { defineMessages, translator } from '@/lib/i18n';
 
 type Props = {
     assets: { data: Asset[] };
@@ -26,6 +27,22 @@ type Props = {
     closedPositions: { data: Position[] };
     rules: TradingRules;
 };
+
+const MESSAGES = defineMessages({
+    closed: ['Encerrada', 'Closed', 'Cerrada'],
+    entryClose: ['Entrada {entry} · Encerramento {close}', 'Entry {entry} · Close {close}', 'Entrada {entry} · Cierre {close}'],
+    refunded: ['Sem preço de referência no vencimento; valor devolvido.', 'No reference price at expiry; amount refunded.', 'Sin precio de referencia al vencimiento; monto devuelto.'],
+    opened: ['{direction} aberto em {symbol}', '{direction} opened on {symbol}', '{direction} abierto en {symbol}'],
+    entry: ['Entrada {price}', 'Entry {price}', 'Entrada {price}'],
+    trade: ['Negociar', 'Trade', 'Operar'],
+    sections: ['Seções do terminal', 'Terminal sections', 'Secciones del terminal'],
+    chart: ['Gráfico', 'Chart', 'Gráfico'],
+    assets: ['Ativos', 'Assets', 'Activos'],
+    positions: ['Posições ({count})', 'Positions ({count})', 'Posiciones ({count})'],
+    trades: ['Operações', 'Trades', 'Operaciones'],
+    ticket: ['Painel de operação', 'Trade panel', 'Panel de operación'],
+});
+const t = translator(MESSAGES);
 
 const QUOTE_FRESH_MS = 5000;
 type MobileTab = 'chart' | 'assets' | 'positions';
@@ -175,8 +192,8 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                 if (usePreferences.getState().preferences.notify_settlement_toast) {
                     push({
                         tone,
-                        title: `${position.symbol}: ${RESULT_LABELS[position.result ?? ''] ?? 'Encerrada'} ${formatSignedCents(cents)}`,
-                        detail: position.close_price ? `Entrada ${formatPrice(position.entry_price)} · Encerramento ${formatPrice(position.close_price)}` : 'Sem preço de referência no vencimento; valor devolvido.',
+                        title: `${position.symbol}: ${RESULT_LABELS[position.result ?? ''] ?? t('closed')} ${formatSignedCents(cents)}`,
+                        detail: position.close_price ? t('entryClose', { entry: formatPrice(position.entry_price), close: formatPrice(position.close_price) }) : t('refunded'),
                     });
                 }
 
@@ -277,8 +294,8 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
             setOpen((current) => [...current.filter((item) => item.id !== position.id), position]);
             push({
                 tone: 'info',
-                title: `${position.direction === 'call' ? 'CALL' : 'PUT'} aberto em ${position.symbol}`,
-                detail: `Entrada ${formatPrice(position.entry_price)}`,
+                title: t('opened', { direction: position.direction === 'call' ? 'CALL' : 'PUT', symbol: position.symbol }),
+                detail: t('entry', { price: formatPrice(position.entry_price) }),
             });
             void refresh();
         },
@@ -301,14 +318,14 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
 
     return (
         <AppLayout fullHeight>
-            <Head title="Negociar" />
+            <Head title={t('trade')} />
             <div className="flex h-full min-h-0 flex-col lg:flex-row">
-                <div className="flex shrink-0 gap-1 border-b border-ink-800 bg-ink-900 p-2 lg:hidden" role="group" aria-label="Seções do terminal">
+                <div className="flex shrink-0 gap-1 border-b border-ink-800 bg-ink-900 p-2 lg:hidden" role="group" aria-label={t('sections')}>
                     {(
                         [
-                            ['chart', 'Gráfico'],
-                            ['assets', 'Ativos'],
-                            ['positions', `Posições (${open.length})`],
+                            ['chart', t('chart')],
+                            ['assets', t('assets')],
+                            ['positions', t('positions', { count: open.length })],
                         ] as const
                     ).map(([tab, label]) => (
                         <button key={tab} type="button" className="chip h-8 flex-1" aria-pressed={mobileTab === tab} onClick={() => setMobileTab(tab)}>
@@ -319,7 +336,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
 
                 <aside
                     className={`${panelVisibility('assets')} min-h-0 flex-1 flex-col border-ink-800 bg-ink-900 lg:flex lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out ${assetsOpen ? 'lg:w-[264px] lg:border-r' : 'lg:w-0'}`}
-                    aria-label="Ativos"
+                    aria-label={t('assets')}
                     inert={!assetsOpen && mobileTab !== 'assets' ? true : undefined}
                 >
                     <div className="flex min-h-0 w-full flex-1 flex-col lg:w-[264px]">
@@ -328,7 +345,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                 </aside>
 
                 <div className={`${mobileTab === 'assets' ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col lg:flex`}>
-                    <section className={`${panelVisibility('chart')} min-h-0 min-w-0 flex-1 flex-col bg-ink-900 lg:flex`} aria-label="Gráfico">
+                    <section className={`${panelVisibility('chart')} min-h-0 min-w-0 flex-1 flex-col bg-ink-900 lg:flex`} aria-label={t('chart')}>
                         {selected && (
                             <>
                                 <div className="min-h-0 flex-1">
@@ -343,13 +360,13 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
 
                     <section
                         className={`${panelVisibility('positions')} min-h-0 min-w-0 flex-1 flex-col border-ink-800 bg-ink-900 overflow-hidden lg:flex lg:flex-none lg:border-t lg:transition-[height] lg:duration-300 lg:ease-out motion-reduce:transition-none ${positionsOpen ? 'lg:h-[220px]' : 'lg:h-[41px]'}`}
-                        aria-label="Operações"
+                        aria-label={t('trades')}
                     >
                         <PositionsPanel open={open} closed={closed} collapsed={!positionsOpen} onToggleCollapsed={togglePositions} />
                     </section>
                 </div>
 
-                <aside className="thin-scroll hidden min-h-0 w-[196px] shrink-0 flex-col overflow-y-auto border-l border-ink-800 bg-ink-900 lg:flex" aria-label="Painel de operação">
+                <aside className="thin-scroll hidden min-h-0 w-[196px] shrink-0 flex-col overflow-y-auto border-l border-ink-800 bg-ink-900 lg:flex" aria-label={t('ticket')}>
                     {selected && <TicketArea key={selected.id} asset={selected} wallet={wallet} rules={rules} hasFreshQuote={hasFreshQuote} onOpened={onOpened} variant="full" />}
                 </aside>
             </div>

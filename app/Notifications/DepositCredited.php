@@ -29,11 +29,11 @@ class DepositCredited extends Notification
         $amount = 'R$ '.number_format($this->deposit->amount_cents / 100, 2, ',', '.');
 
         return (new MailMessage)
-            ->subject("Depósito de {$amount} confirmado")
-            ->greeting("Olá, {$notifiable->first_name}!")
-            ->line("Seu depósito por PIX de {$amount} foi confirmado e já está disponível na sua conta real.")
-            ->line('Identificador: '.$this->deposit->public_id)
-            ->action('Negociar agora', route('negociar'))
-            ->line('Opções binárias envolvem alto risco. Opere apenas com dinheiro que pode perder.');
+            ->subject(__('Depósito de :amount confirmado', ['amount' => $amount]))
+            ->greeting(__('Olá, :name!', ['name' => $notifiable->first_name]))
+            ->line(__('Seu depósito por PIX de :amount foi confirmado e já está disponível na sua conta real.', ['amount' => $amount]))
+            ->line(__('Identificador: :id', ['id' => $this->deposit->public_id]))
+            ->action(__('Negociar agora'), route('negociar'))
+            ->line(__('Opções binárias envolvem alto risco. Opere apenas com dinheiro que pode perder.'));
     }
 }

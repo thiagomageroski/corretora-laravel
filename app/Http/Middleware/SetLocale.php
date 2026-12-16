@@ -7,8 +7,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Applies the language the visitor picked in the header, kept in a plain
- * (unencrypted) cookie so error pages outside the web middleware can read it too.
+ * Applies the language picked in the header: the one saved on the signed-in
+ * account, or else the one kept in a plain (unencrypted) cookie, which error
+ * pages outside the web middleware can read too.
  */
 class SetLocale
 {
@@ -26,6 +27,12 @@ class SetLocale
      */
     public static function fromRequest(Request $request): string
     {
+        $saved = $request->user()?->preferredLocale();
+
+        if ($saved !== null) {
+            return $saved;
+        }
+
         $chosen = $request->cookie(self::COOKIE);
 
         return is_string($chosen) && self::isSupported($chosen) ? $chosen : self::default();

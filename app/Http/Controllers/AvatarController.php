@@ -27,9 +27,9 @@ class AvatarController extends Controller
         $request->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=64,min_height=64,max_width=4096,max_height=4096'],
         ], [
-            'photo.image' => 'Envie uma imagem.',
-            'photo.mimes' => 'Use uma foto JPG, PNG ou WebP.',
-            'photo.max' => 'A foto pode ter no máximo 2 MB.',
+            'photo.image' => __('Envie uma imagem.'),
+            'photo.mimes' => __('Use uma foto JPG, PNG ou WebP.'),
+            'photo.max' => __('A foto pode ter no máximo 2 MB.'),
             'photo.dimensions' => 'A foto precisa ter entre 64 e 4096 pixels de lado.',
         ]);
 

@@ -32,7 +32,7 @@ class CandleService
         $provider = $this->providers->find($asset->provider_code);
 
         if ($provider === null || ! $provider->isConfigured()) {
-            return ['status' => 'unavailable', 'source' => null, 'candles' => [], 'message' => 'Nenhum provedor de dados configurado para este ativo.'];
+            return ['status' => 'unavailable', 'source' => null, 'candles' => [], 'message' => __('Nenhum provedor de dados configurado para este ativo.')];
         }
 
         try {
@@ -116,8 +116,8 @@ class CandleService
             ->all();
 
         return $candles === []
-            ? ['status' => 'unavailable', 'source' => null, 'candles' => [], 'message' => 'O provedor de dados está indisponível e não há histórico armazenado.']
-            : ['status' => 'stale', 'source' => $source, 'candles' => $candles, 'message' => 'Provedor indisponível. Exibindo o último histórico armazenado.'];
+            ? ['status' => 'unavailable', 'source' => null, 'candles' => [], 'message' => __('O provedor de dados está indisponível e não há histórico armazenado.')]
+            : ['status' => 'stale', 'source' => $source, 'candles' => $candles, 'message' => __('Provedor indisponível. Exibindo o último histórico armazenado.')];
     }
 
     /**

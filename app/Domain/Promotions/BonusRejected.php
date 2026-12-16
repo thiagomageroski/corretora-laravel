@@ -6,7 +6,7 @@ use RuntimeException;
 
 /**
  * A coupon or bonus action refused by a rule. The code is stable for the
- * client; the message is for people.
+ * client; the message is for people, in the language of the request.
  */
 final class BonusRejected extends RuntimeException
 {
@@ -23,7 +23,7 @@ final class BonusRejected extends RuntimeException
 
     public function __construct(public readonly string $reason, ?string $detail = null)
     {
-        $message = self::MESSAGES[$reason] ?? 'Cupom recusado.';
+        $message = __(self::MESSAGES[$reason] ?? 'Cupom recusado.');
 
         parent::__construct($detail === null ? $message : "{$message} {$detail}");
     }

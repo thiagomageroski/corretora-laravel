@@ -31,7 +31,7 @@ const en: Record<MessageKey, string> = {
     'legal.cookies': 'Cookie policy',
     'legal.risks': 'Risk disclosure',
     'legal.aml': 'Anti-money laundering',
-    'legal.onlyPortuguese': 'This document is available in Portuguese only, the legally binding version.',
+    'legal.translationNotice': 'This translation is provided for convenience. If it differs from the Portuguese version, the Portuguese version prevails.',
 
     'cookies.region': 'Cookie notice',
     'cookies.text': 'We only use essential cookies, to keep you signed in and protect your account. No advertising or tracking.',

@@ -13,6 +13,140 @@ import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 import { formatPhone } from '@/lib/phone';
 import { isValidCpf, maskCpf } from '@/lib/cpf';
+import { defineMessages, rich, translator } from '@/lib/i18n';
+
+const MESSAGES = defineMessages({
+    profile: ['Dados pessoais', 'Personal data', 'Datos personales'],
+    notifications: ['Notificações', 'Notifications', 'Notificaciones'],
+    preferences: ['Negociação e aparência', 'Trading and appearance', 'Operación y apariencia'],
+    payments: ['Métodos de pagamento', 'Payment methods', 'Métodos de pago'],
+    security: ['Proteção e segurança', 'Protection and security', 'Protección y seguridad'],
+    account: ['Definições da conta', 'Account settings', 'Ajustes de la cuenta'],
+    demo: ['Conta demo', 'Demo account', 'Cuenta demo'],
+    area: ['Área', 'Area', 'Área'],
+    line: ['Linha', 'Line', 'Línea'],
+    candles: ['Velas', 'Candles', 'Velas'],
+    bars: ['Barras', 'Bars', 'Barras'],
+    sma: ['MM 20', 'MA 20', 'MM 20'],
+    ema: ['MME 50', 'EMA 50', 'MME 50'],
+    stoch: ['Estocástico', 'Stochastic', 'Estocástico'],
+    brazil: ['Brasil', 'Brazil', 'Brasil'],
+    profileSaved: ['Dados pessoais atualizados', 'Personal data updated', 'Datos personales actualizados'],
+    profileFailed: ['Não foi possível salvar os dados.', 'Could not save your details.', 'No se pudieron guardar los datos.'],
+    createdAt: ['Conta criada em {date}.', 'Account created on {date}.', 'Cuenta creada el {date}.'],
+    firstName: ['Nome', 'First name', 'Nombre'],
+    lastName: ['Sobrenome', 'Last name', 'Apellido'],
+    birthDate: ['Data de nascimento', 'Date of birth', 'Fecha de nacimiento'],
+    locked: ['Bloqueado', 'Locked', 'Bloqueado'],
+    cpfLocked: ['Confirmado pelos seus pagamentos. Para alterar, fale com o suporte.', 'Confirmed by your payments. To change it, contact support.', 'Confirmado por tus pagos. Para cambiarlo, habla con soporte.'],
+    cpfHint: ['Usado nos depósitos e saques PIX. Fica fixo depois do primeiro depósito.', 'Used for PIX deposits and withdrawals. It is fixed after the first deposit.', 'Se usa en los depósitos y retiros PIX. Queda fijo después del primer depósito.'],
+    invalidCpf: ['CPF inválido. Confira os números.', 'Invalid CPF. Check the numbers.', 'CPF inválido. Revisa los números.'],
+    email: ['E-mail', 'Email', 'Correo electrónico'],
+    phone: ['Telefone', 'Phone', 'Teléfono'],
+    phoneOptional: ['Telefone (opcional)', 'Phone (optional)', 'Teléfono (opcional)'],
+    timezone: ['Zona horária', 'Time zone', 'Zona horaria'],
+    automatic: ['Automático (deste dispositivo)', 'Automatic (from this device)', 'Automático (de este dispositivo)'],
+    otherCountries: ['Outros países', 'Other countries', 'Otros países'],
+    timezoneHint: ['A zona horária afeta apenas a exibição de horários na plataforma.', 'The time zone only affects how times are shown on the platform.', 'La zona horaria solo afecta cómo se muestran los horarios en la plataforma.'],
+    saving: ['Salvando…', 'Saving…', 'Guardando…'],
+    saveChanges: ['Salvar alterações', 'Save changes', 'Guardar cambios'],
+    preferenceFailed: ['Não foi possível salvar a preferência.', 'Could not save the preference.', 'No se pudo guardar la preferencia.'],
+    stakeRange: ['Informe um valor entre {min} e {max}.', 'Enter an amount between {min} and {max}.', 'Indica un monto entre {min} y {max}.'],
+    chart: ['Gráfico', 'Chart', 'Gráfico'],
+    chartText: ['Como o gráfico abre. As mudanças valem na hora e ficam salvas na sua conta.', 'How the chart opens. Changes apply right away and are saved to your account.', 'Cómo se abre el gráfico. Los cambios se aplican al instante y quedan guardados en tu cuenta.'],
+    defaultPeriod: ['Período padrão', 'Default period', 'Período predeterminado'],
+    defaultType: ['Tipo padrão', 'Default type', 'Tipo predeterminado'],
+    indicators: ['Indicadores ao abrir', 'Indicators on open', 'Indicadores al abrir'],
+    animations: ['Animações em tempo real', 'Real-time animations', 'Animaciones en tiempo real'],
+    animationsText: [
+        'Movimento suave do preço e do eixo do tempo. Desligue em computadores mais lentos. Os preços são os mesmos.',
+        'Smooth movement of the price and time axis. Turn it off on slower computers. Prices stay the same.',
+        'Movimiento suave del precio y del eje de tiempo. Desactívalo en computadoras más lentas. Los precios son los mismos.',
+    ],
+    trades: ['Operações', 'Trades', 'Operaciones'],
+    tradesText: ['Valores usados ao abrir a tela Negociar. O servidor continua validando cada operação.', 'Values used when opening the Trade screen. The server still validates every trade.', 'Valores usados al abrir la pantalla Operar. El servidor sigue validando cada operación.'],
+    defaultStake: ['Valor padrão (R$)', 'Default amount (R$)', 'Monto predeterminado (R$)'],
+    defaultDuration: ['Prazo padrão', 'Default duration', 'Plazo predeterminado'],
+    confirmTrade: ['Confirmar antes de operar', 'Confirm before trading', 'Confirmar antes de operar'],
+    confirmTradeText: ['Mostra um resumo com valor e prazo antes de enviar a operação.', 'Shows a summary with amount and duration before sending the trade.', 'Muestra un resumen con monto y plazo antes de enviar la operación.'],
+    display: ['Exibição', 'Display', 'Visualización'],
+    hideBalance: ['Ocultar saldo', 'Hide balance', 'Ocultar saldo'],
+    hideBalanceText: ['Esconde os valores da carteira na tela, para usar em público ou em apresentações.', 'Hides wallet amounts on screen, for use in public or in presentations.', 'Oculta los montos de la billetera en pantalla, para usar en público o en presentaciones.'],
+    passwordChanged: ['Senha alterada', 'Password changed', 'Contraseña cambiada'],
+    changePassword: ['Alterar senha', 'Change password', 'Cambiar contraseña'],
+    currentPassword: ['Senha atual', 'Current password', 'Contraseña actual'],
+    newPassword: ['Nova senha', 'New password', 'Nueva contraseña'],
+    confirmNewPassword: ['Confirme a nova senha', 'Confirm the new password', 'Confirma la nueva contraseña'],
+    changing: ['Alterando…', 'Changing…', 'Cambiando…'],
+    twoFactorOff: ['Verificação em duas etapas desativada', 'Two-step verification turned off', 'Verificación en dos pasos desactivada'],
+    actionFailed: ['Não foi possível concluir.', 'Could not complete.', 'No se pudo completar.'],
+    passwordFailed: ['Não foi possível confirmar a senha.', 'Could not confirm the password.', 'No se pudo confirmar la contraseña.'],
+    twoFactorOn: ['Verificação em duas etapas ativada', 'Two-step verification turned on', 'Verificación en dos pasos activada'],
+    invalidCode: ['Código inválido.', 'Invalid code.', 'Código inválido.'],
+    twoFactor: ['Verificação em duas etapas', 'Two-step verification', 'Verificación en dos pasos'],
+    twoFactorText: ['Pede um código do seu aplicativo autenticador a cada login.', 'Asks for a code from your authenticator app at each login.', 'Pide un código de tu aplicación autenticadora en cada inicio de sesión.'],
+    enabled: ['Ativada', 'On', 'Activada'],
+    pending: ['Aguardando confirmação', 'Awaiting confirmation', 'Esperando confirmación'],
+    disabled: ['Desativada', 'Off', 'Desactivada'],
+    qrLabel: ['QR Code para o aplicativo autenticador', 'QR Code for the authenticator app', 'Código QR para la aplicación autenticadora'],
+    qrHint: ['Leia o QR Code no aplicativo autenticador e informe o código de 6 dígitos para concluir.', 'Scan the QR Code in the authenticator app and enter the 6-digit code to finish.', 'Escanea el código QR en la aplicación autenticadora e indica el código de 6 dígitos para terminar.'],
+    code: ['Código', 'Code', 'Código'],
+    confirm: ['Confirmar', 'Confirm', 'Confirmar'],
+    recoveryHint: ['Guarde estes códigos em local seguro. Cada um funciona uma vez, se você perder o aplicativo.', 'Keep these codes somewhere safe. Each one works once, if you lose the app.', 'Guarda estos códigos en un lugar seguro. Cada uno funciona una vez, si pierdes la aplicación.'],
+    enable: ['Ativar', 'Turn on', 'Activar'],
+    seeCodes: ['Ver códigos de recuperação', 'See recovery codes', 'Ver códigos de recuperación'],
+    disable: ['Desativar', 'Turn off', 'Desactivar'],
+    cancel: ['Cancelar', 'Cancel', 'Cancelar'],
+    confirmYourPassword: ['Confirme sua senha', 'Confirm your password', 'Confirma tu contraseña'],
+    password: ['Senha', 'Password', 'Contraseña'],
+    oneSession: ['1 sessão encerrada', '1 session ended', '1 sesión cerrada'],
+    manySessions: ['{count} sessões encerradas', '{count} sessions ended', '{count} sesiones cerradas'],
+    revokeFailed: ['Não foi possível encerrar.', 'Could not end it.', 'No se pudo cerrar.'],
+    devices: ['Dispositivos conectados', 'Connected devices', 'Dispositivos conectados'],
+    devicesText: ['Sessões ativas na sua conta. A identificação do dispositivo é aproximada.', 'Active sessions on your account. Device identification is approximate.', 'Sesiones activas en tu cuenta. La identificación del dispositivo es aproximada.'],
+    thisDevice: ['Este dispositivo', 'This device', 'Este dispositivo'],
+    unknownIp: ['IP desconhecido', 'Unknown IP', 'IP desconocida'],
+    end: ['Encerrar', 'End', 'Cerrar'],
+    allOthers: ['todas as outras sessões', 'all other sessions', 'todas las demás sesiones'],
+    endOthers: ['Encerrar as outras {count} sessões', 'End the other {count} sessions', 'Cerrar las otras {count} sesiones'],
+    endSession: ['Encerrar sessão', 'End session', 'Cerrar sesión'],
+    confirmToEnd: ['Confirme sua senha para encerrar: {label}.', 'Confirm your password to end: {label}.', 'Confirma tu contraseña para cerrar: {label}.'],
+    login: ['Login', 'Sign in', 'Inicio de sesión'],
+    logout: ['Saída', 'Sign out', 'Cierre de sesión'],
+    failedLogin: ['Tentativa com senha incorreta', 'Attempt with wrong password', 'Intento con contraseña incorrecta'],
+    accessHistory: ['Histórico de acessos', 'Access history', 'Historial de accesos'],
+    accessHistoryText: ['Os 20 eventos mais recentes.', 'The 20 most recent events.', 'Los 20 eventos más recientes.'],
+    noEvents: ['Nenhum evento registrado', 'No events recorded', 'Ningún evento registrado'],
+    noEventsHint: ['Os próximos logins aparecerão aqui.', 'Upcoming logins will show up here.', 'Los próximos inicios de sesión aparecerán aquí.'],
+    demoReset: ['Saldo demo reiniciado', 'Demo balance reset', 'Saldo demo reiniciado'],
+    demoResetFailed: ['Não foi possível reiniciar o saldo.', 'Could not reset the balance.', 'No se pudo reiniciar el saldo.'],
+    demoBalance: ['Saldo da conta demo', 'Demo account balance', 'Saldo de la cuenta demo'],
+    demoBalanceText: ['Saldo virtual para treinar, separado da conta real. Não pode ser sacado nem transferido.', 'Virtual balance for practice, separate from the real account. It cannot be withdrawn or transferred.', 'Saldo virtual para practicar, separado de la cuenta real. No se puede retirar ni transferir.'],
+    available: ['Disponível', 'Available', 'Disponible'],
+    inTrades: ['Em operações', 'In trades', 'En operaciones'],
+    resetBalance: ['Reiniciar saldo', 'Reset balance', 'Reiniciar saldo'],
+    resetText: [
+        'Define um novo saldo para a conta demo. O histórico é mantido, e o reinício fica registrado no extrato. Não é possível com operações abertas.',
+        'Sets a new balance for the demo account. History is kept, and the reset is recorded in the statement. Not possible with open trades.',
+        'Define un nuevo saldo para la cuenta demo. El historial se mantiene y el reinicio queda registrado en el extracto. No es posible con operaciones abiertas.',
+    ],
+    newBalance: ['Novo saldo', 'New balance', 'Nuevo saldo'],
+    resetConfirm: ['Reiniciar saldo da conta demo?', 'Reset the demo account balance?', '¿Reiniciar el saldo de la cuenta demo?'],
+    resetConfirmText: [
+        'Seu saldo demo passará a ser <strong>{amount}</strong>. O histórico continua no extrato.',
+        'Your demo balance will become <strong>{amount}</strong>. History stays in the statement.',
+        'Tu saldo demo pasará a ser <strong>{amount}</strong>. El historial sigue en el extracto.',
+    ],
+    resetting: ['Reiniciando…', 'Resetting…', 'Reiniciando…'],
+    settings: ['Configurações da conta', 'Account settings', 'Ajustes de la cuenta'],
+    previousSections: ['Ver seções anteriores', 'See previous sections', 'Ver secciones anteriores'],
+    moreSections: ['Ver mais seções', 'See more sections', 'Ver más secciones'],
+    loadFailed: ['Não foi possível carregar sua conta', 'Could not load your account', 'No se pudo cargar tu cuenta'],
+    tryAgain: ['Tentar novamente', 'Try again', 'Intentar de nuevo'],
+    loading: ['Carregando', 'Loading', 'Cargando'],
+    sections: ['Seções da conta', 'Account sections', 'Secciones de la cuenta'],
+});
+const t = translator(MESSAGES);
 
 export const ACCOUNT_TABS: {
     value: AccountTab;
@@ -21,46 +155,68 @@ export const ACCOUNT_TABS: {
 }[] = [
     {
         value: 'profile',
-        label: 'Dados pessoais',
+        get label() {
+            return t('profile');
+        },
         icon: <CircleUserRound size={16} aria-hidden="true" />,
     },
     {
         value: 'notifications',
-        label: 'Notificações',
+        get label() {
+            return t('notifications');
+        },
         icon: <BellRing size={16} aria-hidden="true" />,
     },
     {
         value: 'preferences',
-        label: 'Negociação e aparência',
+        get label() {
+            return t('preferences');
+        },
         icon: <SlidersHorizontal size={16} aria-hidden="true" />,
     },
     {
         value: 'payments',
-        label: 'Métodos de pagamento',
+        get label() {
+            return t('payments');
+        },
         icon: <CreditCard size={16} aria-hidden="true" />,
     },
     {
         value: 'security',
-        label: 'Proteção e segurança',
+        get label() {
+            return t('security');
+        },
         icon: <ShieldCheck size={16} aria-hidden="true" />,
     },
     {
         value: 'account',
-        label: 'Definições da conta',
+        get label() {
+            return t('account');
+        },
         icon: <Settings2 size={16} aria-hidden="true" />,
     },
     {
         value: 'demo',
-        label: 'Conta demo',
+        get label() {
+            return t('demo');
+        },
         icon: <FlaskConical size={16} aria-hidden="true" />,
     },
 ];
 
 const TYPE_LABELS: Record<string, string> = {
-    area: 'Área',
-    line: 'Linha',
-    candles: 'Velas',
-    bars: 'Barras',
+    get area() {
+        return t('area');
+    },
+    get line() {
+        return t('line');
+    },
+    get candles() {
+        return t('candles');
+    },
+    get bars() {
+        return t('bars');
+    },
 };
 const INTERVAL_LABELS: Record<string, string> = {
     '1s': '1s',
@@ -73,13 +229,19 @@ const INTERVAL_LABELS: Record<string, string> = {
     '1d': '1D',
 };
 const INDICATOR_LABELS: Record<string, string> = {
-    sma: 'MM 20',
-    ema: 'MME 50',
+    get sma() {
+        return t('sma');
+    },
+    get ema() {
+        return t('ema');
+    },
     bb: 'Bollinger',
     volume: 'Volume',
     rsi: 'RSI',
     macd: 'MACD',
-    stoch: 'Estocástico',
+    get stoch() {
+        return t('stoch');
+    },
 };
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -124,7 +286,7 @@ function useTimezoneOptions() {
         const brazil = new Set(BRAZIL_TIMEZONES.map(([zone]) => zone));
 
         return {
-            brazil: BRAZIL_TIMEZONES.map(([zone, city]) => ({ value: zone, label: `Brasil - ${city} (${zoneOffset(zone)})` })),
+            brazil: BRAZIL_TIMEZONES.map(([zone, city]) => ({ value: zone, label: `${t('brazil')} - ${city} (${zoneOffset(zone)})` })),
             others: all.filter((zone) => !brazil.has(zone)).map((zone) => ({ value: zone, label: `${zone.replaceAll('_', ' ')} (${zoneOffset(zone)})` })),
         };
     }, []);
@@ -177,14 +339,14 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
 
             if (zone !== timezone) await savePreferences({ timezone: zone });
 
-            push({ tone: 'up', title: 'Dados pessoais atualizados' });
+            push({ tone: 'up', title: t('profileSaved') });
             onChanged();
             router.reload({ only: ['auth', 'realAccount'] });
         } catch (error) {
             if (error instanceof ApiError) setErrors(error.errors);
             push({
                 tone: 'down',
-                title: errorMessage(error, 'Não foi possível salvar os dados.'),
+                title: errorMessage(error, t('profileFailed')),
             });
         } finally {
             setSaving(false);
@@ -192,14 +354,14 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
     };
 
     return (
-        <SettingsGroup title="Dados pessoais" description={profile.member_since ? `Conta criada em ${formatDateTime(profile.member_since)}.` : undefined}>
+        <SettingsGroup title={t('profile')} description={profile.member_since ? t('createdAt', { date: formatDateTime(profile.member_since) }) : undefined}>
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <TextField id="account-first-name" label="Nome" autoComplete="given-name" required value={form.first_name} error={errors.first_name?.[0]} onChange={(event) => field('first_name')(event.target.value)} />
-                    <TextField id="account-last-name" label="Sobrenome" autoComplete="family-name" required value={form.last_name} error={errors.last_name?.[0]} onChange={(event) => field('last_name')(event.target.value)} />
+                    <TextField id="account-first-name" label={t('firstName')} autoComplete="given-name" required value={form.first_name} error={errors.first_name?.[0]} onChange={(event) => field('first_name')(event.target.value)} />
+                    <TextField id="account-last-name" label={t('lastName')} autoComplete="family-name" required value={form.last_name} error={errors.last_name?.[0]} onChange={(event) => field('last_name')(event.target.value)} />
                     <TextField
                         id="account-birth-date"
-                        label="Data de nascimento"
+                        label={t('birthDate')}
                         type="date"
                         autoComplete="bday"
                         max={new Date().toISOString().slice(0, 10)}
@@ -216,15 +378,15 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
                         placeholder="000.000.000-00"
                         className={profile.cpf_locked ? 'cursor-not-allowed text-text-2' : undefined}
                         readOnly={profile.cpf_locked}
-                        trailing={profile.cpf_locked ? <Lock size={12} className="text-text-3" aria-label="Bloqueado" /> : undefined}
-                        hint={profile.cpf_locked ? 'Confirmado pelos seus pagamentos. Para alterar, fale com o suporte.' : 'Usado nos depósitos e saques PIX. Fica fixo depois do primeiro depósito.'}
+                        trailing={profile.cpf_locked ? <Lock size={12} className="text-text-3" aria-label={t('locked')} /> : undefined}
+                        hint={profile.cpf_locked ? t('cpfLocked') : t('cpfHint')}
                         value={form.cpf}
-                        error={errors.cpf?.[0] ?? (cpfInvalid ? 'CPF inválido. Confira os números.' : undefined)}
+                        error={errors.cpf?.[0] ?? (cpfInvalid ? t('invalidCpf') : undefined)}
                         onChange={(event) => field('cpf')(maskCpf(event.target.value))}
                     />
                     <div className="sm:col-span-2">
                         <label className="label" htmlFor="account-email">
-                            E-mail
+                            {t('email')}
                         </label>
                         <EmailInput id="account-email" className="mt-1.5" autoComplete="email" value={form.email} error={errors.email?.[0]} onChange={field('email')} />
                     </div>
@@ -232,7 +394,7 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
 
                 <div>
                     <label className="label" htmlFor="account-phone">
-                        {profile.phone_required ? 'Telefone' : 'Telefone (opcional)'}
+                        {profile.phone_required ? t('phone') : t('phoneOptional')}
                     </label>
                     <div className="relative mt-1.5">
                         <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center gap-2 text-[14px] font-semibold text-text-1">
@@ -258,18 +420,18 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
 
                 <div>
                     <label className="label" htmlFor="account-timezone">
-                        Zona horária
+                        {t('timezone')}
                     </label>
                     <select id="account-timezone" className="field mt-1.5" value={zone} onChange={(event) => setZone(event.target.value)}>
-                        <option value="auto">Automático (deste dispositivo)</option>
-                        <optgroup label="Brasil">
+                        <option value="auto">{t('automatic')}</option>
+                        <optgroup label={t('brazil')}>
                             {timezones.brazil.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}
                                 </option>
                             ))}
                         </optgroup>
-                        <optgroup label="Outros países">
+                        <optgroup label={t('otherCountries')}>
                             {timezones.others.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}
@@ -277,12 +439,12 @@ function ProfileTab({ account, onChanged }: { account: AccountOverview; onChange
                             ))}
                         </optgroup>
                     </select>
-                    <p className="mt-1.5 text-xs text-text-3">A zona horária afeta apenas a exibição de horários na plataforma.</p>
+                    <p className="mt-1.5 text-xs text-text-3">{t('timezoneHint')}</p>
                 </div>
 
                 <div>
                     <button type="submit" className="btn btn-primary" disabled={saving || cpfInvalid}>
-                        {saving ? 'Salvando…' : 'Salvar alterações'}
+                        {saving ? t('saving') : t('saveChanges')}
                     </button>
                 </div>
             </form>
@@ -303,7 +465,7 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
         save(changes).catch((error) =>
             push({
                 tone: 'down',
-                title: errorMessage(error, 'Não foi possível salvar a preferência.'),
+                title: errorMessage(error, t('preferenceFailed')),
             }),
         );
     };
@@ -312,7 +474,7 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
         const cents = Math.round(Number(stake.replace(',', '.')) * 100);
 
         if (!Number.isFinite(cents) || cents < options.min_stake_cents || cents > options.max_stake_cents) {
-            setStakeError(`Informe um valor entre ${formatCents(options.min_stake_cents)} e ${formatCents(options.max_stake_cents)}.`);
+            setStakeError(t('stakeRange', { min: formatCents(options.min_stake_cents), max: formatCents(options.max_stake_cents) }));
 
             return;
         }
@@ -333,13 +495,13 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <SettingsGroup title="Gráfico" description="Como o gráfico abre. As mudanças valem na hora e ficam salvas na sua conta.">
+            <SettingsGroup title={t('chart')} description={t('chartText')}>
                 <div className="flex flex-col gap-4">
                     <div>
-                        <span className="label">Período padrão</span>
+                        <span className="label">{t('defaultPeriod')}</span>
                         <div className="no-scrollbar mt-1.5 overflow-x-auto">
                             <Segmented
-                                label="Período padrão"
+                                label={t('defaultPeriod')}
                                 value={preferences.chart_interval}
                                 options={options.chart_intervals.map((value) => ({
                                     value,
@@ -353,10 +515,10 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
                         </div>
                     </div>
                     <div>
-                        <span className="label">Tipo padrão</span>
+                        <span className="label">{t('defaultType')}</span>
                         <div className="mt-1.5">
                             <Segmented
-                                label="Tipo padrão"
+                                label={t('defaultType')}
                                 value={preferences.chart_type}
                                 options={options.chart_types.map((value) => ({
                                     value: value as typeof preferences.chart_type,
@@ -370,8 +532,8 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
                         </div>
                     </div>
                     <div>
-                        <span className="label">Indicadores ao abrir</span>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Indicadores ao abrir">
+                        <span className="label">{t('indicators')}</span>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label={t('indicators')}>
                             {options.indicators.map((indicator) => (
                                 <button key={indicator} type="button" className="chip border border-ink-700" aria-pressed={preferences.chart_indicators.includes(indicator)} onClick={() => toggleIndicator(indicator)}>
                                     {INDICATOR_LABELS[indicator] ?? indicator}
@@ -382,23 +544,23 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
                 </div>
                 <div className="mt-2 divide-y divide-ink-800">
                     <Switch
-                        label="Animações em tempo real"
-                        description="Movimento suave do preço e do eixo do tempo. Desligue em computadores mais lentos. Os preços são os mesmos."
+                        label={t('animations')}
+                        description={t('animationsText')}
                         checked={preferences.chart_animations}
                         onChange={(chart_animations) => update({ chart_animations })}
                     />
                 </div>
             </SettingsGroup>
 
-            <SettingsGroup title="Operações" description="Valores usados ao abrir a tela Negociar. O servidor continua validando cada operação.">
+            <SettingsGroup title={t('trades')} description={t('tradesText')}>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <TextField id="default-stake" label="Valor padrão (R$)" inputMode="decimal" className="numeric" value={stake} error={stakeError} onChange={(event) => setStake(event.target.value)} onBlur={saveStake} />
+                    <TextField id="default-stake" label={t('defaultStake')} inputMode="decimal" className="numeric" value={stake} error={stakeError} onChange={(event) => setStake(event.target.value)} onBlur={saveStake} />
                     <div>
-                        <span className="label">Prazo padrão</span>
+                        <span className="label">{t('defaultDuration')}</span>
                         <div className="mt-1.5">
                             <select
                                 className="field"
-                                aria-label="Prazo padrão"
+                                aria-label={t('defaultDuration')}
                                 value={preferences.default_duration_seconds}
                                 onChange={(event) =>
                                     update({
@@ -417,8 +579,8 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
                 </div>
                 <div className="mt-2 divide-y divide-ink-800">
                     <Switch
-                        label="Confirmar antes de operar"
-                        description="Mostra um resumo com valor e prazo antes de enviar a operação."
+                        label={t('confirmTrade')}
+                        description={t('confirmTradeText')}
                         checked={preferences.confirm_before_trade}
                         onChange={(confirm_before_trade) => update({ confirm_before_trade })}
                     />
@@ -429,9 +591,9 @@ function PreferencesTab({ account }: { account: AccountOverview }) {
             <InterfaceGroup scales={options.interface_scales} />
             <ShortcutsGroup />
 
-            <SettingsGroup title="Exibição">
+            <SettingsGroup title={t('display')}>
                 <div className="divide-y divide-ink-800">
-                    <Switch label="Ocultar saldo" description="Esconde os valores da carteira na tela, para usar em público ou em apresentações." checked={preferences.hide_balance} onChange={(hide_balance) => update({ hide_balance })} />
+                    <Switch label={t('hideBalance')} description={t('hideBalanceText')} checked={preferences.hide_balance} onChange={(hide_balance) => update({ hide_balance })} />
                 </div>
             </SettingsGroup>
         </div>
@@ -460,7 +622,7 @@ function PasswordForm() {
                 password: '',
                 password_confirmation: '',
             });
-            push({ tone: 'up', title: 'Senha alterada' });
+            push({ tone: 'up', title: t('passwordChanged') });
         } catch (error) {
             if (error instanceof ApiError) setErrors(error.errors);
         } finally {
@@ -469,11 +631,11 @@ function PasswordForm() {
     };
 
     return (
-        <SettingsGroup title="Alterar senha">
+        <SettingsGroup title={t('changePassword')}>
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <TextField
                     id="current-password"
-                    label="Senha atual"
+                    label={t('currentPassword')}
                     type="password"
                     autoComplete="current-password"
                     required
@@ -489,7 +651,7 @@ function PasswordForm() {
                 <div className="grid gap-4 sm:grid-cols-2">
                     <TextField
                         id="new-password"
-                        label="Nova senha"
+                        label={t('newPassword')}
                         type="password"
                         autoComplete="new-password"
                         required
@@ -499,7 +661,7 @@ function PasswordForm() {
                     />
                     <TextField
                         id="new-password-confirmation"
-                        label="Confirme a nova senha"
+                        label={t('confirmNewPassword')}
                         type="password"
                         autoComplete="new-password"
                         required
@@ -514,7 +676,7 @@ function PasswordForm() {
                 </div>
                 <div>
                     <button type="submit" className="btn btn-ghost" disabled={saving}>
-                        {saving ? 'Alterando…' : 'Alterar senha'}
+                        {saving ? t('changing') : t('changePassword')}
                     </button>
                 </div>
             </form>
@@ -563,7 +725,7 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
                 setRecoveryCodes(null);
                 push({
                     tone: 'info',
-                    title: 'Verificação em duas etapas desativada',
+                    title: t('twoFactorOff'),
                 });
                 onChanged();
             } else {
@@ -575,7 +737,7 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
             } else {
                 push({
                     tone: 'down',
-                    title: errorMessage(error, 'Não foi possível concluir.'),
+                    title: errorMessage(error, t('actionFailed')),
                 });
             }
         } finally {
@@ -598,7 +760,7 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
 
             if (action) await run(action);
         } catch (error) {
-            setPasswordError(error instanceof ApiError ? (error.firstError('password') ?? error.message) : 'Não foi possível confirmar a senha.');
+            setPasswordError(error instanceof ApiError ? (error.firstError('password') ?? error.message) : t('passwordFailed'));
         }
     };
 
@@ -613,31 +775,31 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
             });
             setCode('');
             setQrCode(null);
-            push({ tone: 'up', title: 'Verificação em duas etapas ativada' });
+            push({ tone: 'up', title: t('twoFactorOn') });
             setRecoveryCodes(await request<string[]>('/user/two-factor-recovery-codes'));
             onChanged();
         } catch (error) {
-            setCodeError(error instanceof ApiError ? (error.firstError('code') ?? error.message) : 'Código inválido.');
+            setCodeError(error instanceof ApiError ? (error.firstError('code') ?? error.message) : t('invalidCode'));
         }
     };
 
     return (
-        <SettingsGroup title="Verificação em duas etapas" description="Pede um código do seu aplicativo autenticador a cada login.">
+        <SettingsGroup title={t('twoFactor')} description={t('twoFactorText')}>
             <div className="flex items-center gap-2 text-[13px]">
                 {confirmed ? <ShieldCheck size={16} className="text-up" aria-hidden="true" /> : <ShieldAlert size={16} className="text-demo" aria-hidden="true" />}
-                <span className="font-medium">{confirmed ? 'Ativada' : enabled ? 'Aguardando confirmação' : 'Desativada'}</span>
+                <span className="font-medium">{confirmed ? t('enabled') : enabled ? t('pending') : t('disabled')}</span>
             </div>
 
             {enabled && !confirmed && qrCode && (
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
                     {/* The SVG comes from our own server, which generates it from the user's secret. */}
-                    <div className="w-fit shrink-0 rounded-xl bg-white p-3" dangerouslySetInnerHTML={{ __html: qrCode }} aria-label="QR Code para o aplicativo autenticador" role="img" />
+                    <div className="w-fit shrink-0 rounded-xl bg-white p-3" dangerouslySetInnerHTML={{ __html: qrCode }} aria-label={t('qrLabel')} role="img" />
                     <form onSubmit={confirmCode} className="flex min-w-0 flex-1 flex-col gap-3">
-                        <p className="text-xs leading-relaxed text-text-2">Leia o QR Code no aplicativo autenticador e informe o código de 6 dígitos para concluir.</p>
-                        <TextField id="two-factor-code" label="Código" inputMode="numeric" autoComplete="one-time-code" className="numeric" value={code} error={codeError} onChange={(event) => setCode(event.target.value)} />
+                        <p className="text-xs leading-relaxed text-text-2">{t('qrHint')}</p>
+                        <TextField id="two-factor-code" label={t('code')} inputMode="numeric" autoComplete="one-time-code" className="numeric" value={code} error={codeError} onChange={(event) => setCode(event.target.value)} />
                         <div>
                             <button type="submit" className="btn btn-primary btn-sm">
-                                Confirmar
+                                {t('confirm')}
                             </button>
                         </div>
                     </form>
@@ -646,7 +808,7 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
 
             {recoveryCodes && (
                 <div className="mt-4 rounded-xl border border-ink-700 bg-ink-950 p-4">
-                    <p className="text-xs font-semibold text-demo">Guarde estes códigos em local seguro. Cada um funciona uma vez, se você perder o aplicativo.</p>
+                    <p className="text-xs font-semibold text-demo">{t('recoveryHint')}</p>
                     <ul className="numeric mt-3 grid gap-1 text-xs sm:grid-cols-2">
                         {recoveryCodes.map((item) => (
                             <li key={item}>{item}</li>
@@ -658,30 +820,30 @@ function TwoFactorPanel({ account, onChanged }: { account: AccountOverview; onCh
             <div className="mt-4 flex flex-wrap gap-2">
                 {!enabled && (
                     <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void run('enable')}>
-                        Ativar
+                        {t('enable')}
                     </button>
                 )}
                 {confirmed && !recoveryCodes && (
                     <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => void run('codes')}>
-                        Ver códigos de recuperação
+                        {t('seeCodes')}
                     </button>
                 )}
                 {enabled && (
                     <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => void run('disable')}>
-                        {confirmed ? 'Desativar' : 'Cancelar'}
+                        {confirmed ? t('disable') : t('cancel')}
                     </button>
                 )}
             </div>
 
-            <Modal open={needsPassword !== null} title="Confirme sua senha" onClose={() => setNeedsPassword(null)}>
+            <Modal open={needsPassword !== null} title={t('confirmYourPassword')} onClose={() => setNeedsPassword(null)}>
                 <form onSubmit={confirmPassword} className="flex flex-col gap-4">
-                    <TextField id="confirm-password" label="Senha" type="password" autoComplete="current-password" autoFocus required value={password} error={passwordError} onChange={(event) => setPassword(event.target.value)} />
+                    <TextField id="confirm-password" label={t('password')} type="password" autoComplete="current-password" autoFocus required value={password} error={passwordError} onChange={(event) => setPassword(event.target.value)} />
                     <div className="flex justify-end gap-2">
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setNeedsPassword(null)}>
-                            Cancelar
+                            {t('cancel')}
                         </button>
                         <button type="submit" className="btn btn-primary btn-sm">
-                            Confirmar
+                            {t('confirm')}
                         </button>
                     </div>
                 </form>
@@ -710,20 +872,20 @@ function SessionsPanel({ account, onChanged }: { account: AccountOverview; onCha
             });
             push({
                 tone: 'info',
-                title: response.revoked === 1 ? '1 sessão encerrada' : `${response.revoked} sessões encerradas`,
+                title: response.revoked === 1 ? t('oneSession') : t('manySessions', { count: response.revoked }),
             });
             setTarget(null);
             setPassword('');
             onChanged();
         } catch (exception) {
-            setError(exception instanceof ApiError ? (exception.firstError('password') ?? exception.message) : 'Não foi possível encerrar.');
+            setError(exception instanceof ApiError ? (exception.firstError('password') ?? exception.message) : t('revokeFailed'));
         }
     };
 
     const others = account.sessions.filter((session) => !session.is_current).length;
 
     return (
-        <SettingsGroup title="Dispositivos conectados" description="Sessões ativas na sua conta. A identificação do dispositivo é aproximada.">
+        <SettingsGroup title={t('devices')} description={t('devicesText')}>
             <ul className="flex flex-col gap-2">
                 {account.sessions.map((session) => (
                     <li key={session.id} className="flex items-center gap-3 rounded-xl border border-ink-800 bg-ink-950 p-3">
@@ -733,10 +895,10 @@ function SessionsPanel({ account, onChanged }: { account: AccountOverview; onCha
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 font-medium">
                                 {session.device}
-                                {session.is_current && <span className="rounded-md bg-up-soft px-1.5 py-0.5 text-[10px] font-bold text-up uppercase">Este dispositivo</span>}
+                                {session.is_current && <span className="rounded-md bg-up-soft px-1.5 py-0.5 text-[10px] font-bold text-up uppercase">{t('thisDevice')}</span>}
                             </div>
                             <div className="numeric truncate text-xs text-text-3">
-                                {session.ip_address ?? 'IP desconhecido'} · {formatDateTime(session.last_active_at)}
+                                {session.ip_address ?? t('unknownIp')} · {formatDateTime(session.last_active_at)}
                             </div>
                         </div>
                         {!session.is_current && (
@@ -750,7 +912,7 @@ function SessionsPanel({ account, onChanged }: { account: AccountOverview; onCha
                                     })
                                 }
                             >
-                                Encerrar
+                                {t('end')}
                             </button>
                         )}
                     </li>
@@ -763,24 +925,24 @@ function SessionsPanel({ account, onChanged }: { account: AccountOverview; onCha
                     onClick={() =>
                         setTarget({
                             id: null,
-                            label: 'todas as outras sessões',
+                            label: t('allOthers'),
                         })
                     }
                 >
-                    Encerrar as outras {others} sessões
+                    {t('endOthers', { count: others })}
                 </button>
             )}
 
-            <Modal open={target !== null} title="Encerrar sessão" onClose={() => setTarget(null)}>
+            <Modal open={target !== null} title={t('endSession')} onClose={() => setTarget(null)}>
                 <form onSubmit={revoke} className="flex flex-col gap-4">
-                    <p className="text-[13px] text-text-2">Confirme sua senha para encerrar: {target?.label}.</p>
-                    <TextField id="revoke-password" label="Senha" type="password" autoComplete="current-password" autoFocus required value={password} error={error} onChange={(event) => setPassword(event.target.value)} />
+                    <p className="text-[13px] text-text-2">{t('confirmToEnd', { label: target?.label ?? '' })}</p>
+                    <TextField id="revoke-password" label={t('password')} type="password" autoComplete="current-password" autoFocus required value={password} error={error} onChange={(event) => setPassword(event.target.value)} />
                     <div className="flex justify-end gap-2">
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTarget(null)}>
-                            Cancelar
+                            {t('cancel')}
                         </button>
                         <button type="submit" className="btn btn-danger btn-sm">
-                            Encerrar
+                            {t('end')}
                         </button>
                     </div>
                 </form>
@@ -791,25 +953,31 @@ function SessionsPanel({ account, onChanged }: { account: AccountOverview; onCha
 
 const EVENT_STYLE = {
     login: {
-        label: 'Login',
+        get label() {
+            return t('login');
+        },
         icon: <LogIn size={15} className="text-up" aria-hidden="true" />,
     },
     logout: {
-        label: 'Saída',
+        get label() {
+            return t('logout');
+        },
         icon: <LogOut size={15} className="text-text-2" aria-hidden="true" />,
     },
     failed: {
-        label: 'Tentativa com senha incorreta',
+        get label() {
+            return t('failedLogin');
+        },
         icon: <ShieldAlert size={15} className="text-down" aria-hidden="true" />,
     },
 };
 
 function AccessHistory({ account }: { account: AccountOverview }) {
     return (
-        <SettingsGroup title="Histórico de acessos" description="Os 20 eventos mais recentes.">
+        <SettingsGroup title={t('accessHistory')} description={t('accessHistoryText')}>
             {account.login_events.length === 0 ? (
-                <EmptyState icon={<Bell size={18} aria-hidden="true" />} title="Nenhum evento registrado">
-                    Os próximos logins aparecerão aqui.
+                <EmptyState icon={<Bell size={18} aria-hidden="true" />} title={t('noEvents')}>
+                    {t('noEventsHint')}
                 </EmptyState>
             ) : (
                 <ul className="divide-y divide-ink-800">
@@ -819,7 +987,7 @@ function AccessHistory({ account }: { account: AccountOverview }) {
                             <div className="min-w-0 flex-1">
                                 <div className="text-[13px] font-medium">{EVENT_STYLE[event.event].label}</div>
                                 <div className="truncate text-xs text-text-3">
-                                    {event.device} · {event.ip_address ?? 'IP desconhecido'}
+                                    {event.device} · {event.ip_address ?? t('unknownIp')}
                                 </div>
                             </div>
                             <span className="numeric shrink-0 text-xs text-text-2">{formatDateTime(event.created_at)}</span>
@@ -873,7 +1041,7 @@ function DemoTab({ account }: { account: AccountOverview }) {
             setConfirming(false);
             push({
                 tone: 'up',
-                title: 'Saldo demo reiniciado',
+                title: t('demoReset'),
                 detail: formatCents(amount),
             });
             router.reload({
@@ -883,7 +1051,7 @@ function DemoTab({ account }: { account: AccountOverview }) {
             setConfirming(false);
             push({
                 tone: 'down',
-                title: errorMessage(error, 'Não foi possível reiniciar o saldo.'),
+                title: errorMessage(error, t('demoResetFailed')),
             });
         } finally {
             setBusy(false);
@@ -892,21 +1060,21 @@ function DemoTab({ account }: { account: AccountOverview }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <SettingsGroup title="Saldo da conta demo" description="Saldo virtual para treinar, separado da conta real. Não pode ser sacado nem transferido.">
+            <SettingsGroup title={t('demoBalance')} description={t('demoBalanceText')}>
                 <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl border border-ink-800 bg-ink-950 p-3.5">
-                        <div className="label">Disponível</div>
+                        <div className="label">{t('available')}</div>
                         <Money cents={wallet?.available_cents ?? 0} className="mt-1.5 block text-lg" />
                     </div>
                     <div className="rounded-xl border border-ink-800 bg-ink-950 p-3.5">
-                        <div className="label">Em operações</div>
+                        <div className="label">{t('inTrades')}</div>
                         <Money cents={wallet?.reserved_cents ?? 0} className="mt-1.5 block text-lg" />
                     </div>
                 </div>
             </SettingsGroup>
 
-            <SettingsGroup title="Reiniciar saldo" description="Define um novo saldo para a conta demo. O histórico é mantido, e o reinício fica registrado no extrato. Não é possível com operações abertas.">
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Novo saldo">
+            <SettingsGroup title={t('resetBalance')} description={t('resetText')}>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t('newBalance')}>
                     {options.map((option) => (
                         <button
                             key={option}
@@ -920,20 +1088,20 @@ function DemoTab({ account }: { account: AccountOverview }) {
                     ))}
                 </div>
                 <button type="button" className="btn btn-ghost mt-4" onClick={() => setConfirming(true)}>
-                    Reiniciar saldo
+                    {t('resetBalance')}
                 </button>
             </SettingsGroup>
 
-            <Modal open={confirming} title="Reiniciar saldo da conta demo?" onClose={() => setConfirming(false)}>
+            <Modal open={confirming} title={t('resetConfirm')} onClose={() => setConfirming(false)}>
                 <p className="text-[13px] leading-relaxed text-text-2">
-                    Seu saldo demo passará a ser <strong className="numeric text-text-1">{formatCents(amount)}</strong>. O histórico continua no extrato.
+                    {rich(t('resetConfirmText', { amount: formatCents(amount) }), { strong: (chunk) => <strong className="numeric text-text-1">{chunk}</strong> })}
                 </p>
                 <div className="mt-5 flex justify-end gap-2">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)}>
-                        Cancelar
+                        {t('cancel')}
                     </button>
                     <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void reset()}>
-                        {busy ? 'Reiniciando…' : 'Confirmar'}
+                        {busy ? t('resetting') : t('confirm')}
                     </button>
                 </div>
             </Modal>
@@ -1017,7 +1185,7 @@ function SectionBar({ tab, onSelect }: { tab: AccountTab; onSelect: (tab: Accoun
 
     return (
         <div className="relative min-w-0">
-            <div ref={scroller} onScroll={measure} role="tablist" aria-label="Configurações da conta" className="no-scrollbar relative flex w-full snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-2.5">
+            <div ref={scroller} onScroll={measure} role="tablist" aria-label={t('settings')} className="no-scrollbar relative flex w-full snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-2.5">
                 {ACCOUNT_TABS.map((item) => {
                     const active = tab === item.value;
 
@@ -1045,7 +1213,7 @@ function SectionBar({ tab, onSelect }: { tab: AccountTab; onSelect: (tab: Accoun
                         key={side}
                         type="button"
                         tabIndex={-1}
-                        aria-label={side === 'start' ? 'Ver seções anteriores' : 'Ver mais seções'}
+                        aria-label={side === 'start' ? t('previousSections') : t('moreSections')}
                         onClick={() => scroller.current?.scrollBy({ left: side === 'start' ? -220 : 220, behavior: 'smooth' })}
                         className={`absolute top-1/2 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-ink-700 bg-ink-900 text-text-2 shadow-[var(--shadow-float)] hover:text-text-1 [@media(hover:hover)]:grid ${side === 'start' ? 'left-1.5' : 'right-1.5'}`}
                     >
@@ -1088,14 +1256,14 @@ export default function AccountSettings({ layout = 'drawer' }: { layout?: 'drawe
     const content = (
         <>
             {failed && (
-                <EmptyState title="Não foi possível carregar sua conta">
+                <EmptyState title={t('loadFailed')}>
                     <button type="button" className="underline" onClick={load}>
-                        Tentar novamente
+                        {t('tryAgain')}
                     </button>
                 </EmptyState>
             )}
             {!account && !failed && (
-                <div className="flex flex-col gap-3" role="status" aria-label="Carregando">
+                <div className="flex flex-col gap-3" role="status" aria-label={t('loading')}>
                     <div className="skeleton h-32 w-full" />
                     <div className="skeleton h-56 w-full" />
                 </div>
@@ -1134,7 +1302,7 @@ export default function AccountSettings({ layout = 'drawer' }: { layout?: 'drawe
         return (
             <div ref={root} className="flex flex-col gap-5 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
                 <nav
-                    aria-label="Seções da conta"
+                    aria-label={t('sections')}
                     className={`sticky top-0 z-10 -mx-4 border-b border-ink-800 bg-ink-950/90 backdrop-blur-md transition-transform duration-300 ease-out sm:-mx-6 lg:top-6 lg:mx-0 lg:translate-y-0 lg:self-start lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none ${switcherHidden ? '-translate-y-full' : 'translate-y-0'}`}
                 >
                     <div className="lg:hidden">

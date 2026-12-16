@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Saves the language picked in the header and reloads the page in it.
+ * Saves the language picked in the header, on this browser and on the signed-in
+ * account, and reloads the page in it.
  */
 class LocaleController extends Controller
 {
@@ -20,6 +21,8 @@ class LocaleController extends Controller
         $validated = $request->validate([
             'locale' => ['required', 'string', Rule::in(SetLocale::supported())],
         ]);
+
+        $request->user()?->update(['locale' => $validated['locale']]);
 
         return back()->withCookie(cookie(SetLocale::COOKIE, $validated['locale'], self::COOKIE_MINUTES));
     }

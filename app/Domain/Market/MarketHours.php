@@ -37,7 +37,7 @@ class MarketHours
 
     public function label(string $session): string
     {
-        return (string) config("market.sessions.{$session}.label", 'Horário não configurado');
+        return __((string) config("market.sessions.{$session}.label", 'Horário não configurado'));
     }
 
     private function minuteOfWeek(CarbonImmutable $local): int

@@ -42,7 +42,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'cpf' => ['nullable', 'string', 'max:14', new Cpf],
             'birth_date' => ['nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:'.now()->subYears($minimumAge)->toDateString()],
         ], [
-            'phone.required' => 'O celular é obrigatório depois do primeiro depósito: ele é exigido nos pagamentos PIX.',
+            'phone.required' => __('O celular é obrigatório depois do primeiro depósito: ele é exigido nos pagamentos PIX.'),
             'birth_date.before_or_equal' => "É preciso ter pelo menos {$minimumAge} anos.",
         ])->validateWithBag(self::ERROR_BAG);
 
@@ -74,7 +74,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         }
 
         if ($this->accounts->holderLocked($user)) {
-            throw ValidationException::withMessages(['cpf' => 'O CPF já foi confirmado por um depósito ou saque e não pode ser alterado. Fale com o suporte.'])->errorBag(self::ERROR_BAG);
+            throw ValidationException::withMessages(['cpf' => __('O CPF já foi confirmado por um depósito ou saque e não pode ser alterado. Fale com o suporte.')])->errorBag(self::ERROR_BAG);
         }
 
         try {

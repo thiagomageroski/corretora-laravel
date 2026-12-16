@@ -1,8 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { CircleHelp, MessageSquareText, Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { activeIntl, defineMessages, useMessages } from '@/lib/i18n';
 
 /** "UTC-3" style label for the visitor's own time zone. */
+const MESSAGES = defineMessages({
+    currentTime: ['Hora atual:', 'Current time:', 'Hora actual:'],
+    tagline: ['Todo dia, a toda hora', 'Every day, around the clock', 'Todos los días, a toda hora'],
+    allSettings: ['Todas as definições', 'All settings', 'Todos los ajustes'],
+});
+
 function utcOffset(date: Date): string {
     const minutes = -date.getTimezoneOffset();
     const hours = Math.trunc(minutes / 60);
@@ -13,6 +20,7 @@ function utcOffset(date: Date): string {
 
 /** Ticks once a second on its own, so the rest of the layout does not re-render. */
 function Clock() {
+    const t = useMessages(MESSAGES);
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
@@ -21,12 +29,12 @@ function Clock() {
         return () => window.clearInterval(timer);
     }, []);
 
-    const day = now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }).replace(' de ', ' ').toUpperCase();
-    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const day = now.toLocaleDateString(activeIntl(), { day: 'numeric', month: 'long' }).replace(' de ', ' ').toUpperCase();
+    const time = now.toLocaleTimeString(activeIntl(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
     return (
         <span className="flex items-center gap-1.5 text-[11px] tracking-wide text-text-3 uppercase">
-            Hora atual:
+            {t('currentTime')}
             <time dateTime={now.toISOString()} className="numeric font-semibold text-text-1 normal-case">
                 {day}, {time}
             </time>
@@ -40,6 +48,7 @@ function Clock() {
  * address, a shortcut to every setting and the current time.
  */
 export function StatusBar({ supportEmail }: { supportEmail: string | null }) {
+    const t = useMessages(MESSAGES);
     return (
         <footer className="hidden h-9 shrink-0 items-center gap-4 border-t border-ink-800/80 bg-ink-950 pr-3 pl-1.5 lg:flex">
             {/* Not wired yet: support will be connected later. */}
@@ -54,10 +63,10 @@ export function StatusBar({ supportEmail }: { supportEmail: string | null }) {
                     {supportEmail}
                 </a>
             )}
-            <span className="text-[11px] tracking-wide text-text-3 uppercase">Todo dia, a toda hora</span>
+            <span className="text-[11px] tracking-wide text-text-3 uppercase">{t('tagline')}</span>
 
             <div className="ml-auto flex items-center gap-4">
-                <Link href="/conta" className="grid size-7 place-items-center rounded-md text-text-3 transition-colors hover:bg-ink-800 hover:text-text-1" aria-label="Todas as definições" title="Todas as definições">
+                <Link href="/conta" className="grid size-7 place-items-center rounded-md text-text-3 transition-colors hover:bg-ink-800 hover:text-text-1" aria-label={t('allSettings')} title={t('allSettings')}>
                     <Settings size={16} aria-hidden="true" />
                 </Link>
                 <Clock />

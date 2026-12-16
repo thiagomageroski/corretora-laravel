@@ -6,16 +6,79 @@ import { formatCents, formatDateTime, formatDayMonth, formatDuration, formatPric
 import type { Paginated, Position } from '@/lib/types';
 import { openAssetOnChart } from '@/stores/sidePanel';
 import { FullPageLink, PanelMessage, PanelSelect, PanelShell, PanelSkeleton } from './PanelShell';
+import { defineMessages, translator } from '@/lib/i18n';
 
 type Filter = 'all' | 'open' | 'won' | 'lost' | 'neutral' | 'voided';
 
+const MESSAGES = defineMessages({
+    all: ['Todas as posições', 'All positions', 'Todas las posiciones'],
+    open: ['Em aberto', 'Open', 'Abiertas'],
+    won: ['Com lucro', 'In profit', 'Con ganancia'],
+    lost: ['Com perda', 'At a loss', 'Con pérdida'],
+    neutral: ['Empatadas', 'Tied', 'Empatadas'],
+    voided: ['Anuladas', 'Voided', 'Anuladas'],
+    running: ['Em andamento', 'In progress', 'En curso'],
+    direction: ['Direção', 'Direction', 'Dirección'],
+    callAbove: ['CALL (acima)', 'CALL (above)', 'CALL (arriba)'],
+    putBelow: ['PUT (abaixo)', 'PUT (below)', 'PUT (abajo)'],
+    result: ['Resultado', 'Result', 'Resultado'],
+    stillOpen: ['Em aberto', 'Open', 'Abierta'],
+    entry: ['Entrada', 'Entry', 'Entrada'],
+    close: ['Encerramento', 'Close', 'Cierre'],
+    opened: ['Abertura', 'Opened', 'Apertura'],
+    expiry: ['Vencimento', 'Expiry', 'Vencimiento'],
+    payout: ['Retorno', 'Payout', 'Retorno'],
+    received: ['Recebido', 'Received', 'Recibido'],
+    tradeNumber: ['Operação #{id}', 'Trade #{id}', 'Operación #{id}'],
+    openChart: ['Abrir gráfico', 'Open chart', 'Abrir gráfico'],
+    title: ['Histórico de trading', 'Trading history', 'Historial de trading'],
+    filter: ['Filtrar operações', 'Filter trades', 'Filtrar operaciones'],
+    fullHistory: ['Ver histórico completo e estatísticas', 'See full history and statistics', 'Ver historial completo y estadísticas'],
+    loadFailed: ['Não foi possível carregar o histórico.', 'Could not load the history.', 'No se pudo cargar el historial.'],
+    checkConnection: ['Verifique sua conexão e tente de novo.', 'Check your connection and try again.', 'Revisa tu conexión e inténtalo de nuevo.'],
+    empty: ['Nenhuma operação aqui', 'No trades here', 'Ninguna operación aquí'],
+    emptyAll: ['Suas operações desta conta aparecem aqui assim que você abrir a primeira.', 'Your trades on this account show up here as soon as you open the first one.', 'Tus operaciones de esta cuenta aparecen aquí en cuanto abras la primera.'],
+    emptyFilter: ['Nenhuma operação com este filtro.', 'No trades with this filter.', 'Ninguna operación con este filtro.'],
+});
+const t = translator(MESSAGES);
+
 const FILTERS: { value: Filter; label: string }[] = [
-    { value: 'all', label: 'Todas as posições' },
-    { value: 'open', label: 'Em aberto' },
-    { value: 'won', label: 'Com lucro' },
-    { value: 'lost', label: 'Com perda' },
-    { value: 'neutral', label: 'Empatadas' },
-    { value: 'voided', label: 'Anuladas' },
+    {
+        value: 'all',
+        get label() {
+            return t('all');
+        },
+    },
+    {
+        value: 'open',
+        get label() {
+            return t('open');
+        },
+    },
+    {
+        value: 'won',
+        get label() {
+            return t('won');
+        },
+    },
+    {
+        value: 'lost',
+        get label() {
+            return t('lost');
+        },
+    },
+    {
+        value: 'neutral',
+        get label() {
+            return t('neutral');
+        },
+    },
+    {
+        value: 'voided',
+        get label() {
+            return t('voided');
+        },
+    },
 ];
 
 function query(filter: Filter, page: number): string {
@@ -31,7 +94,7 @@ function durationOf(position: Position): number {
 
 function ResultLine({ position }: { position: Position }) {
     if (position.result === null) {
-        return <span className="text-[11px] text-text-3">Em andamento</span>;
+        return <span className="text-[11px] text-text-3">{t('running')}</span>;
     }
 
     const cents = position.result_cents ?? 0;
@@ -74,14 +137,14 @@ function HistoryRow({ position, expanded, onToggle }: { position: Position; expa
             {expanded && (
                 <dl className="grid animate-fade grid-cols-2 gap-x-3 gap-y-1.5 px-3 pb-3 text-[11.5px]">
                     {[
-                        ['Direção', isCall ? 'CALL (acima)' : 'PUT (abaixo)'],
-                        ['Resultado', position.result ? RESULT_LABELS[position.result] : 'Em aberto'],
-                        ['Entrada', formatPrice(position.entry_price)],
-                        ['Encerramento', position.close_price ? formatPrice(position.close_price) : '—'],
-                        ['Abertura', formatDateTime(position.opened_at)],
-                        ['Vencimento', formatDateTime(position.expires_at)],
-                        ['Retorno', `${(position.payout_rate_bps / 100).toLocaleString('pt-BR')}%`],
-                        ['Recebido', position.returned_cents === null ? '—' : formatCents(position.returned_cents)],
+                        [t('direction'), isCall ? t('callAbove') : t('putBelow')],
+                        [t('result'), position.result ? RESULT_LABELS[position.result] : t('stillOpen')],
+                        [t('entry'), formatPrice(position.entry_price)],
+                        [t('close'), position.close_price ? formatPrice(position.close_price) : '—'],
+                        [t('opened'), formatDateTime(position.opened_at)],
+                        [t('expiry'), formatDateTime(position.expires_at)],
+                        [t('payout'), `${(position.payout_rate_bps / 100).toLocaleString('pt-BR')}%`],
+                        [t('received'), position.returned_cents === null ? '—' : formatCents(position.returned_cents)],
                     ].map(([label, value]) => (
                         <div key={label} className="min-w-0">
                             <dt className="text-text-3">{label}</dt>
@@ -89,9 +152,9 @@ function HistoryRow({ position, expanded, onToggle }: { position: Position; expa
                         </div>
                     ))}
                     <div className="col-span-2 mt-1 flex items-center justify-between gap-2">
-                        <span className="numeric text-[10.5px] text-text-3">Operação #{position.id}</span>
+                        <span className="numeric text-[10.5px] text-text-3">{t('tradeNumber', { id: position.id })}</span>
                         <button type="button" className="text-[11.5px] font-semibold text-accent hover:underline" onClick={() => openAssetOnChart(position.asset_id)}>
-                            Abrir gráfico
+                            {t('openChart')}
                         </button>
                     </div>
                 </dl>
@@ -167,17 +230,17 @@ export function HistoryPanel() {
 
     return (
         <PanelShell
-            title="Histórico de trading"
-            toolbar={<PanelSelect label="Filtrar operações" value={filter} options={FILTERS} onChange={setFilter} />}
-            footer={<FullPageLink href="/operacoes">Ver histórico completo e estatísticas</FullPageLink>}
+            title={t('title')}
+            toolbar={<PanelSelect label={t('filter')} value={filter} options={FILTERS} onChange={setFilter} />}
+            footer={<FullPageLink href="/operacoes">{t('fullHistory')}</FullPageLink>}
         >
             {failed ? (
-                <PanelMessage title="Não foi possível carregar o histórico.">Verifique sua conexão e tente de novo.</PanelMessage>
+                <PanelMessage title={t('loadFailed')}>{t('checkConnection')}</PanelMessage>
             ) : positions === null ? (
                 <PanelSkeleton rows={8} />
             ) : positions.length === 0 ? (
-                <PanelMessage icon={<History size={20} aria-hidden="true" />} title="Nenhuma operação aqui">
-                    {filter === 'all' ? 'Suas operações desta conta aparecem aqui assim que você abrir a primeira.' : 'Nenhuma operação com este filtro.'}
+                <PanelMessage icon={<History size={20} aria-hidden="true" />} title={t('empty')}>
+                    {filter === 'all' ? t('emptyAll') : t('emptyFilter')}
                 </PanelMessage>
             ) : (
                 <>

@@ -43,9 +43,9 @@ class DepositController extends Controller
             'accept_terms' => ['accepted'],
             'coupon' => ['nullable', 'string', 'max:32'],
         ], [
-            'cpf.required' => 'Informe o CPF do titular que vai pagar o PIX.',
-            'phone.required' => 'Informe seu celular: ele é exigido nos pagamentos PIX.',
-            'accept_terms.accepted' => 'Aceite os termos de depósito para continuar.',
+            'cpf.required' => __('Informe o CPF do titular que vai pagar o PIX.'),
+            'phone.required' => __('Informe seu celular: ele é exigido nos pagamentos PIX.'),
+            'accept_terms.accepted' => __('Aceite os termos de depósito para continuar.'),
         ]);
 
         $this->bindHolder($user, $accounts, $validated['cpf'], blank($user->phone) ? $validated['phone'] : null);
@@ -73,7 +73,7 @@ class DepositController extends Controller
         }
 
         if (! $matches && $accounts->holderLocked($user)) {
-            throw ValidationException::withMessages(['cpf' => 'Use o CPF do titular da conta: o PIX precisa sair de uma conta bancária no seu CPF.']);
+            throw ValidationException::withMessages(['cpf' => __('Use o CPF do titular da conta: o PIX precisa sair de uma conta bancária no seu CPF.')]);
         }
 
         try {

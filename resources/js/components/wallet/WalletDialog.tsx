@@ -1,6 +1,8 @@
 import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { pick } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 
 /**
  * The card that deposits and withdrawals open in, over the current page, so
@@ -38,7 +40,7 @@ export function WalletDialog({
 
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            <button type="button" aria-label="Fechar" className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[3px]" onClick={onClose} />
+            <button type="button" aria-label={pick(COMMON.close)} className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[3px]" onClick={onClose} />
             <div role="dialog" aria-modal="true" aria-label={label} className="panel thin-scroll relative max-h-[calc(100dvh-2rem)] w-full max-w-[480px] animate-toast overflow-y-auto shadow-[var(--shadow-float)]">
                 <header className="flex items-start justify-between gap-3 border-b border-ink-800 p-5">
                     <div className="flex items-center gap-3">
@@ -48,7 +50,7 @@ export function WalletDialog({
                             {subtitle && <p className="text-xs text-text-3">{subtitle}</p>}
                         </div>
                     </div>
-                    <button type="button" aria-label="Fechar" className="grid size-9 shrink-0 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onClose}>
+                    <button type="button" aria-label={pick(COMMON.close)} className="grid size-9 shrink-0 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onClose}>
                         <X size={18} aria-hidden="true" />
                     </button>
                 </header>

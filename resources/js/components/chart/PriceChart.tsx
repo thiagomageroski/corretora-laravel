@@ -32,6 +32,69 @@ import type { Asset, Candle, CandleResponse, Position, Preferences } from '@/lib
 import { useMarket } from '@/stores/market';
 import { motionAllowed, usePreferences } from '@/stores/preferences';
 import { useTicket } from '@/stores/ticket';
+import { activeIntl, defineMessages, translator } from '@/lib/i18n';
+
+const MESSAGES = defineMessages({
+    candles: ['Velas', 'Candles', 'Velas'],
+    bars: ['Barras', 'Bars', 'Barras'],
+    line: ['Linha', 'Line', 'Línea'],
+    area: ['Área', 'Area', 'Área'],
+    sma: ['Média móvel 20', 'Moving average 20', 'Media móvil 20'],
+    ema: ['Média exponencial 50', 'Exponential average 50', 'Media exponencial 50'],
+    bb: ['Bandas de Bollinger', 'Bollinger Bands', 'Bandas de Bollinger'],
+    stoch: ['Estocástico', 'Stochastic', 'Estocástico'],
+    hline: ['Suporte ou resistência', 'Support or resistance', 'Soporte o resistencia'],
+    trend: ['Linha de tendência', 'Trend line', 'Línea de tendencia'],
+    fib: ['Retração de Fibonacci', 'Fibonacci retracement', 'Retroceso de Fibonacci'],
+    sentiment: [
+        'Operações de CALL e PUT abertas por todos os clientes neste ativo nas últimas 24 horas',
+        'CALL and PUT trades opened by all clients on this asset in the last 24 hours',
+        'Operaciones CALL y PUT abiertas por todos los clientes en este activo en las últimas 24 horas',
+    ],
+    buy: ['COMPRA', 'BUY', 'COMPRA'],
+    sell: ['VENDA', 'SELL', 'VENTA'],
+    historyFailed: ['Falha ao carregar o histórico.', 'Failed to load the history.', 'Error al cargar el historial.'],
+    clickLevel: ['Clique no gráfico para marcar o nível', 'Click the chart to mark the level', 'Haz clic en el gráfico para marcar el nivel'],
+    clickFirst: ['Clique no primeiro ponto', 'Click the first point', 'Haz clic en el primer punto'],
+    clickSecond: ['Agora clique no segundo ponto', 'Now click the second point', 'Ahora haz clic en el segundo punto'],
+    asset: ['Ativo', 'Asset', 'Activo'],
+    tradeOpen: ['Abertura da negociação', 'Trade opening', 'Apertura de la operación'],
+    tradeClose: ['Fechamento da negociação', 'Trade closing', 'Cierre de la operación'],
+    switchAsset: ['Trocar de ativo', 'Switch asset', 'Cambiar de activo'],
+    assetInfo: ['Informações do ativo', 'Asset information', 'Información del activo'],
+    category: ['Categoria', 'Category', 'Categoría'],
+    payout: ['Retorno', 'Payout', 'Retorno'],
+    data: ['Dados', 'Data', 'Datos'],
+    quotedIn: ['Cotado em', 'Quoted in', 'Cotizado en'],
+    market: ['Mercado', 'Market', 'Mercado'],
+    open: ['Aberto', 'Open', 'Abierto'],
+    closed: ['Fechado · {hours}', 'Closed · {hours}', 'Cerrado · {hours}'],
+    lastQuote: ['Última cotação', 'Last quote', 'Última cotización'],
+    poweredBy: ['Gráfico com tecnologia', 'Chart powered by', 'Gráfico con tecnología de'],
+    priceSource: [' Fonte dos preços: {source}.', ' Price source: {source}.', ' Fuente de los precios: {source}.'],
+    removeFavorite: ['Remover dos favoritos', 'Remove from favorites', 'Quitar de favoritos'],
+    addFavorite: ['Adicionar aos favoritos', 'Add to favorites', 'Añadir a favoritos'],
+    tools: ['Ferramentas do gráfico', 'Chart tools', 'Herramientas del gráfico'],
+    chartType: ['Tipo de gráfico', 'Chart type', 'Tipo de gráfico'],
+    scale: ['Escala', 'Scale', 'Escala'],
+    normal: ['Normal', 'Normal', 'Normal'],
+    percent: ['Percentual', 'Percentage', 'Porcentual'],
+    log: ['Logarítmica', 'Logarithmic', 'Logarítmica'],
+    showAll: ['Mostrar todo o histórico', 'Show full history', 'Mostrar todo el historial'],
+    period: ['Período das velas', 'Candle period', 'Período de las velas'],
+    indicators: ['Indicadores', 'Indicators', 'Indicadores'],
+    noVolume: ['O provedor não informa volume para este ativo.', 'The provider does not report volume for this asset.', 'El proveedor no informa volumen para este activo.'],
+    draw: ['Desenhar', 'Draw', 'Dibujar'],
+    cursor: ['Cursor', 'Cursor', 'Cursor'],
+    clearDrawings: ['Apagar desenhos ({count})', 'Clear drawings ({count})', 'Borrar dibujos ({count})'],
+    zoomOut: ['Diminuir zoom', 'Zoom out', 'Alejar'],
+    recenter: ['Voltar ao preço atual', 'Back to current price', 'Volver al precio actual'],
+    zoomIn: ['Aumentar zoom', 'Zoom in', 'Acercar'],
+    noData: ['Sem dados de mercado', 'No market data', 'Sin datos de mercado'],
+    noChart: ['Nenhum gráfico é exibido sem dados reais do provedor.', 'No chart is shown without real data from the provider.', 'No se muestra ningún gráfico sin datos reales del proveedor.'],
+    loading: ['Carregando histórico', 'Loading history', 'Cargando historial'],
+});
+const t = translator(MESSAGES);
 
 const TIMEFRAMES = [
     { value: '1s', label: '1s', seconds: 1 },
@@ -49,10 +112,34 @@ const CHART_TYPES: {
     title: string;
     icon: typeof ChartLine;
 }[] = [
-    { value: 'candles', title: 'Velas', icon: ChartCandlestick },
-    { value: 'bars', title: 'Barras', icon: ChartNoAxesColumn },
-    { value: 'line', title: 'Linha', icon: ChartLine },
-    { value: 'area', title: 'Área', icon: ChartArea },
+    {
+        value: 'candles',
+        get title() {
+            return t('candles');
+        },
+        icon: ChartCandlestick,
+    },
+    {
+        value: 'bars',
+        get title() {
+            return t('bars');
+        },
+        icon: ChartNoAxesColumn,
+    },
+    {
+        value: 'line',
+        get title() {
+            return t('line');
+        },
+        icon: ChartLine,
+    },
+    {
+        value: 'area',
+        get title() {
+            return t('area');
+        },
+        icon: ChartArea,
+    },
 ];
 
 /* Validated categorical slots, in fixed order, against the chart surface. */
@@ -82,18 +169,63 @@ const INDICATORS: {
     needsVolume?: boolean;
 }[] = [
     { value: 'volume', label: 'Volume', needsVolume: true },
-    { value: 'sma', label: 'Média móvel 20', swatch: SERIES_1 },
-    { value: 'ema', label: 'Média exponencial 50', swatch: SERIES_2 },
-    { value: 'bb', label: 'Bandas de Bollinger', swatch: SERIES_3 },
+    {
+        value: 'sma',
+        get label() {
+            return t('sma');
+        },
+        swatch: SERIES_1,
+    },
+    {
+        value: 'ema',
+        get label() {
+            return t('ema');
+        },
+        swatch: SERIES_2,
+    },
+    {
+        value: 'bb',
+        get label() {
+            return t('bb');
+        },
+        swatch: SERIES_3,
+    },
     { value: 'rsi', label: 'RSI 14', swatch: SERIES_1 },
     { value: 'macd', label: 'MACD', swatch: SERIES_1 },
-    { value: 'stoch', label: 'Estocástico', swatch: SERIES_1 },
+    {
+        value: 'stoch',
+        get label() {
+            return t('stoch');
+        },
+        swatch: SERIES_1,
+    },
 ];
 
 const DRAWING_TOOLS = [
-    { value: 'hline', label: 'Suporte ou resistência', clicks: 1, icon: Minus },
-    { value: 'trend', label: 'Linha de tendência', clicks: 2, icon: Slash },
-    { value: 'fib', label: 'Retração de Fibonacci', clicks: 2, icon: Rows3 },
+    {
+        value: 'hline',
+        get label() {
+            return t('hline');
+        },
+        clicks: 1,
+        icon: Minus,
+    },
+    {
+        value: 'trend',
+        get label() {
+            return t('trend');
+        },
+        clicks: 2,
+        icon: Slash,
+    },
+    {
+        value: 'fib',
+        get label() {
+            return t('fib');
+        },
+        clicks: 2,
+        icon: Rows3,
+    },
 ] as const;
 
 type ToolKey = (typeof DRAWING_TOOLS)[number]['value'];
@@ -204,16 +336,16 @@ function SentimentBar({ assetId }: { assetId: number }) {
     return (
         <div
             className="pointer-events-auto absolute top-24 bottom-24 left-1.5 z-10 hidden w-9 flex-col items-center text-[9px] font-bold tracking-wide sm:flex"
-            title="Operações de CALL e PUT abertas por todos os clientes neste ativo nas últimas 24 horas"
+            title={t('sentiment')}
         >
-            <span className="text-text-3">COMPRA</span>
+            <span className="text-text-3">{t('buy')}</span>
             <span className="numeric text-[11px] text-up">{callPercent}%</span>
             <div className="my-1.5 flex w-1.5 flex-1 flex-col overflow-hidden rounded-full bg-ink-800">
                 <span className="w-full rounded-t-full bg-up transition-[height] duration-700" style={{ height: `${callPercent}%` }} />
                 <span className="w-full flex-1 rounded-b-full bg-down" />
             </div>
             <span className="numeric text-[11px] text-down">{100 - callPercent}%</span>
-            <span className="text-text-3">VENDA</span>
+            <span className="text-text-3">{t('sell')}</span>
         </div>
     );
 }
@@ -494,7 +626,7 @@ export default function PriceChart({
             handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
             handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
             localization: {
-                locale: 'pt-BR',
+                locale: activeIntl(),
                 timeFormatter: (time: Time) => formatChartTime(time as number),
             },
         });
@@ -694,7 +826,7 @@ export default function PriceChart({
                     setState({
                         status: 'unavailable',
                         source: null,
-                        message: error instanceof Error ? error.message : 'Falha ao carregar o histórico.',
+                        message: error instanceof Error ? error.message : t('historyFailed'),
                     });
                 }
             }
@@ -1150,9 +1282,9 @@ export default function PriceChart({
     const hasNoVolume = state.status !== 'loading' && barsRef.current.length > 0 && barsRef.current.every((bar) => bar.volume === null);
     const motionVisible = animationsOn && state.status !== 'loading' && state.status !== 'unavailable' && (chartType === 'line' || chartType === 'area');
     const intervalLabel = TIMEFRAMES.find((item) => item.value === interval)?.label ?? interval;
-    const toolHint = tool && (DRAWING_TOOLS.find((item) => item.value === tool)?.clicks === 1 ? 'Clique no gráfico para marcar o nível' : draftPoints === 0 ? 'Clique no primeiro ponto' : 'Agora clique no segundo ponto');
+    const toolHint = tool && (DRAWING_TOOLS.find((item) => item.value === tool)?.clicks === 1 ? t('clickLevel') : draftPoints === 0 ? t('clickFirst') : t('clickSecond'));
     const ActiveTypeIcon = CHART_TYPES.find((item) => item.value === chartType)?.icon ?? ChartCandlestick;
-    const categoryLabel = asset.category ? (CATEGORY_LABELS[asset.category] ?? asset.category) : 'Ativo';
+    const categoryLabel = asset.category ? (CATEGORY_LABELS[asset.category] ?? asset.category) : t('asset');
     const payoutLabel = `${(asset.payout_rate_bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
     const menuItem = 'flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] hover:bg-ink-800 disabled:opacity-40';
 
@@ -1170,11 +1302,11 @@ export default function PriceChart({
             <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
                 {/* Trade window: where a trade opened now starts and where it is decided. */}
                 <div ref={tradeOpenRef} className="absolute top-0 left-0 w-0 border-l border-dashed border-white/25 opacity-0">
-                    <span className="absolute top-12 right-2 hidden text-[11px] font-medium whitespace-nowrap text-text-3 sm:block">Abertura da negociação</span>
+                    <span className="absolute top-12 right-2 hidden text-[11px] font-medium whitespace-nowrap text-text-3 sm:block">{t('tradeOpen')}</span>
                 </div>
                 <div ref={tradeCloseRef} className="absolute top-0 left-0 w-0 border-l border-white/40 opacity-0">
                     <span className="absolute top-12 left-2 hidden text-[11px] font-medium whitespace-nowrap text-text-2 sm:block">
-                        Fechamento da negociação · <span className="numeric">{formatDuration(tradeDuration)}</span>
+                        {t('tradeClose')} · <span className="numeric">{formatDuration(tradeDuration)}</span>
                     </span>
                 </div>
 
@@ -1214,7 +1346,7 @@ export default function PriceChart({
 
             {/* Asset, top left, as brokers show it. */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-2 sm:left-12">
-                <button type="button" onClick={onAssetClick} disabled={!onAssetClick} aria-expanded={assetsOpen} title="Trocar de ativo" className="group flex items-center gap-2.5 rounded-xl text-left">
+                <button type="button" onClick={onAssetClick} disabled={!onAssetClick} aria-expanded={assetsOpen} title={t('switchAsset')} className="group flex items-center gap-2.5 rounded-xl text-left">
                     <AssetIcon symbol={asset.symbol} category={asset.category} size={36} className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" />
                     <span className="min-w-0">
                         <span className="flex items-center gap-1 text-[15px] leading-tight font-bold text-text-1 group-hover:text-accent">
@@ -1228,7 +1360,7 @@ export default function PriceChart({
                 </button>
                 <div className="flex items-center gap-1.5">
                     <Popover
-                        label="Informações do ativo"
+                        label={t('assetInfo')}
                         trigger={({ open, toggle }) => (
                             <button type="button" aria-expanded={open} onClick={toggle} className={`chart-pill ${open ? 'is-active' : ''}`}>
                                 <Info size={13} aria-hidden="true" />
@@ -1241,12 +1373,12 @@ export default function PriceChart({
                                 <div className="text-[13px] font-semibold text-text-1">{asset.name}</div>
                                 {(
                                     [
-                                        ['Categoria', categoryLabel],
-                                        ['Retorno', payoutLabel],
-                                        ['Dados', providerLabel(asset)],
-                                        ['Cotado em', asset.price_basis ?? '—'],
-                                        ['Mercado', asset.market_open ? 'Aberto' : `Fechado · ${asset.session_label}`],
-                                        ['Última cotação', formatDateTime(asset.quote?.source_at ?? null)],
+                                        [t('category'), categoryLabel],
+                                        [t('payout'), payoutLabel],
+                                        [t('data'), providerLabel(asset)],
+                                        [t('quotedIn'), asset.price_basis ?? '—'],
+                                        [t('market'), asset.market_open ? t('open') : t('closed', { hours: asset.session_label })],
+                                        [t('lastQuote'), formatDateTime(asset.quote?.source_at ?? null)],
                                     ] as const
                                 ).map(([label, value]) => (
                                     <div key={label} className="flex justify-between gap-3">
@@ -1255,11 +1387,11 @@ export default function PriceChart({
                                     </div>
                                 ))}
                                 <p className="mt-1 border-t border-ink-700 pt-2 text-[11px] leading-relaxed text-text-3">
-                                    Gráfico com tecnologia{' '}
+                                    {t('poweredBy')}{' '}
                                     <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline hover:text-text-1">
                                         TradingView
                                     </a>
-                                    .{state.source ? ` Fonte dos preços: ${providerName(state.source)}.` : ''}
+                                    .{state.source ? t('priceSource', { source: providerName(state.source) }) : ''}
                                 </p>
                             </dl>
                         )}
@@ -1268,8 +1400,8 @@ export default function PriceChart({
                         <button
                             type="button"
                             aria-pressed={Boolean(asset.is_favorite)}
-                            aria-label={asset.is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
-                            title={asset.is_favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+                            aria-label={asset.is_favorite ? t('removeFavorite') : t('addFavorite')}
+                            title={asset.is_favorite ? t('removeFavorite') : t('addFavorite')}
                             onClick={() => onToggleFavorite(asset)}
                             className={`chart-pill !px-2 ${asset.is_favorite ? '!text-accent' : ''}`}
                         >
@@ -1282,9 +1414,9 @@ export default function PriceChart({
             <SentimentBar assetId={asset.id} />
 
             {/* Tool rail, bottom left: chart type, period, indicators and drawing. */}
-            <div className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5" role="toolbar" aria-label="Ferramentas do gráfico">
+            <div className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5" role="toolbar" aria-label={t('tools')}>
                 <RailButton
-                    label="Tipo de gráfico"
+                    label={t('chartType')}
                     menu={() => (
                         <div className="flex flex-col">
                             {CHART_TYPES.map((item) => (
@@ -1297,12 +1429,12 @@ export default function PriceChart({
                                 </button>
                             ))}
                             <div className="my-1 border-t border-ink-700" />
-                            <span className="px-2.5 py-1 text-[10px] font-semibold tracking-wide text-text-3 uppercase">Escala</span>
+                            <span className="px-2.5 py-1 text-[10px] font-semibold tracking-wide text-text-3 uppercase">{t('scale')}</span>
                             {(
                                 [
-                                    ['normal', 'Normal'],
-                                    ['percent', 'Percentual'],
-                                    ['log', 'Logarítmica'],
+                                    ['normal', t('normal')],
+                                    ['percent', t('percent')],
+                                    ['log', t('log')],
                                 ] as const
                             ).map(([value, label]) => (
                                 <button key={value} type="button" role="menuitemradio" aria-checked={scaleMode === value} className={menuItem} onClick={() => setScaleMode(value)}>
@@ -1313,7 +1445,7 @@ export default function PriceChart({
                             <button type="button" className={menuItem} onClick={fitAllBars}>
                                 <span className="flex items-center gap-2">
                                     <Maximize2 size={14} aria-hidden="true" />
-                                    Mostrar todo o histórico
+                                    {t('showAll')}
                                 </span>
                             </button>
                         </div>
@@ -1323,7 +1455,7 @@ export default function PriceChart({
                 </RailButton>
 
                 <RailButton
-                    label="Período das velas"
+                    label={t('period')}
                     menu={(close) => (
                         <div className="grid w-48 grid-cols-4 gap-1">
                             {TIMEFRAMES.filter((item) => item.value !== '1s' || supportsSecondBars).map((item) => (
@@ -1348,7 +1480,7 @@ export default function PriceChart({
                 </RailButton>
 
                 <RailButton
-                    label="Indicadores"
+                    label={t('indicators')}
                     active={indicators.size > 0}
                     menu={() =>
                         INDICATORS.map((item) => {
@@ -1361,7 +1493,7 @@ export default function PriceChart({
                                     role="menuitemcheckbox"
                                     aria-checked={indicators.has(item.value)}
                                     disabled={disabled}
-                                    title={disabled ? 'O provedor não informa volume para este ativo.' : undefined}
+                                    title={disabled ? t('noVolume') : undefined}
                                     className={menuItem}
                                     onClick={() => toggleIndicator(item.value)}
                                 >
@@ -1380,7 +1512,7 @@ export default function PriceChart({
                 </RailButton>
 
                 <RailButton
-                    label="Desenhar"
+                    label={t('draw')}
                     active={tool !== null}
                     menu={(close) => (
                         <div className="flex flex-col">
@@ -1396,7 +1528,7 @@ export default function PriceChart({
                             >
                                 <span className="flex items-center gap-2">
                                     <Crosshair size={15} aria-hidden="true" />
-                                    Cursor
+                                    {t('cursor')}
                                 </span>
                                 {tool === null && <Check size={14} className="text-accent" aria-hidden="true" />}
                             </button>
@@ -1430,7 +1562,7 @@ export default function PriceChart({
                                 >
                                     <span className="flex items-center gap-2">
                                         <Trash2 size={15} aria-hidden="true" />
-                                        Apagar desenhos ({drawings.length})
+                                        {t('clearDrawings', { count: drawings.length })}
                                     </span>
                                 </button>
                             )}
@@ -1443,13 +1575,13 @@ export default function PriceChart({
 
             {/* Zoom, bottom centre. */}
             <div className="absolute bottom-9 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/5 bg-[#161618]/90 p-1 backdrop-blur sm:flex" role="group" aria-label="Zoom">
-                <button type="button" className="chart-zoom" aria-label="Diminuir zoom" title="Diminuir zoom" onClick={() => zoom(1 / 1.35)}>
+                <button type="button" className="chart-zoom" aria-label={t('zoomOut')} title={t('zoomOut')} onClick={() => zoom(1 / 1.35)}>
                     <Minus size={15} aria-hidden="true" />
                 </button>
-                <button type="button" className="chart-zoom" aria-label="Voltar ao preço atual" title="Voltar ao preço atual" onClick={recenter}>
+                <button type="button" className="chart-zoom" aria-label={t('recenter')} title={t('recenter')} onClick={recenter}>
                     <LocateFixed size={15} aria-hidden="true" />
                 </button>
-                <button type="button" className="chart-zoom" aria-label="Aumentar zoom" title="Aumentar zoom" onClick={() => zoom(1.35)}>
+                <button type="button" className="chart-zoom" aria-label={t('zoomIn')} title={t('zoomIn')} onClick={() => zoom(1.35)}>
                     <Plus size={15} aria-hidden="true" />
                 </button>
             </div>
@@ -1462,8 +1594,8 @@ export default function PriceChart({
 
             {state.status === 'unavailable' && (
                 <div className="absolute inset-0 z-30 flex animate-fade items-center justify-center bg-[#0c0c0d]">
-                    <EmptyState icon={<ChartLine size={20} aria-hidden="true" />} title="Sem dados de mercado">
-                        {state.message} Nenhum gráfico é exibido sem dados reais do provedor.
+                    <EmptyState icon={<ChartLine size={20} aria-hidden="true" />} title={t('noData')}>
+                        {state.message} {t('noChart')}
                     </EmptyState>
                 </div>
             )}
@@ -1474,7 +1606,7 @@ export default function PriceChart({
                     role="status"
                 >
                     <span className="skeleton h-1.5 w-16" />
-                    Carregando histórico
+                    {t('loading')}
                 </div>
             )}
         </div>

@@ -2,6 +2,15 @@ import { router, usePage } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel } from '@/stores/accountPanel';
+import { defineMessages, useMessages } from '@/lib/i18n';
+
+const MESSAGES = defineMessages({
+    pickAsset: ['Escolher ativo', 'Pick an asset', 'Elegir activo'],
+    trade: ['Negociar', 'Trade', 'Operar'],
+    deposit: ['Depositar', 'Deposit', 'Depositar'],
+    title: ['Alguns passos simples para começar a negociar', 'A few simple steps to start trading', 'Algunos pasos sencillos para empezar a operar'],
+    progress: ['{done} de {total} concluídos', '{done} of {total} done', '{done} de {total} completados'],
+});
 
 /** Opens the deposit card that lives in the app layout. */
 export function requestDeposit(): void {
@@ -15,6 +24,7 @@ export function requestDeposit(): void {
  */
 export function OnboardingCard() {
     const { props } = usePage<SharedProps>();
+    const t = useMessages(MESSAGES);
     const closeAccount = useAccountPanel((state) => state.close);
     const onboarding = props.onboarding;
 
@@ -26,9 +36,9 @@ export function OnboardingCard() {
         run();
     };
     const actions: Record<string, { label: string; run: () => void }> = {
-        asset: { label: 'Escolher ativo', run: go(() => router.visit('/negociar')) },
-        trade: { label: 'Negociar', run: go(() => router.visit('/negociar')) },
-        deposit: { label: 'Depositar', run: go(requestDeposit) },
+        asset: { label: t('pickAsset'), run: go(() => router.visit('/negociar')) },
+        trade: { label: t('trade'), run: go(() => router.visit('/negociar')) },
+        deposit: { label: t('deposit'), run: go(requestDeposit) },
     };
     const next = onboarding.steps.find((step) => !step.done);
 
@@ -39,10 +49,10 @@ export function OnboardingCard() {
                 <div className="numeric text-2xl font-medium text-accent">{onboarding.progress}%</div>
                 <div className="min-w-0 flex-1">
                     <h2 id="onboarding-title" className="text-[14px] font-bold">
-                        Alguns passos simples para começar a negociar
+                        {t('title')}
                     </h2>
                     <p className="mt-0.5 text-xs text-text-3">
-                        {onboarding.done} de {onboarding.total} concluídos
+                        {t('progress', { done: onboarding.done, total: onboarding.total })}
                     </p>
                     <div className="progress-track mt-2 w-56 max-w-full">
                         <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${onboarding.progress}%` }} />

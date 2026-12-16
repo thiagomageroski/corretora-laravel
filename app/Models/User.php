@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\Environment;
+use App\Http\Middleware\SetLocale;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,10 +19,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-#[Fillable(['first_name', 'last_name', 'email', 'phone', 'password'])]
+#[Fillable(['first_name', 'last_name', 'email', 'phone', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'document_number', 'document_hash', 'avatar_path'])]
 #[Appends(['name'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -50,6 +52,14 @@ class User extends Authenticatable
             'deletion_requested_at' => 'immutable_datetime',
             'is_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * The language of the e-mails and notifications this user receives.
+     */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale !== null && SetLocale::isSupported($this->locale) ? $this->locale : null;
     }
 
     /**

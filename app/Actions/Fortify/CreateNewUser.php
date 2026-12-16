@@ -49,6 +49,7 @@ class CreateNewUser implements CreatesNewUsers
                 'email' => $input['email'],
                 'phone' => $input['phone'] ?? null,
                 'password' => $input['password'],
+                'locale' => app()->getLocale(),
             ]);
 
             $this->demoWallets->provisionFor($user);

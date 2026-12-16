@@ -2,6 +2,8 @@ import { CheckCircle2, Info, MinusCircle, X, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useToasts, type Toast } from '@/stores/toasts';
+import { pick } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 
 function useEscape(active: boolean, onClose: () => void) {
     useEffect(() => {
@@ -31,7 +33,7 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
 
     return createPortal(
         <div className="fixed inset-0 z-50 flex justify-end">
-            <button type="button" aria-label="Fechar" className="absolute inset-0 animate-fade cursor-default bg-black/60 backdrop-blur-[4px]" onClick={onClose} />
+            <button type="button" aria-label={pick(COMMON.close)} className="absolute inset-0 animate-fade cursor-default bg-black/60 backdrop-blur-[4px]" onClick={onClose} />
             <div
                 ref={panel}
                 tabIndex={-1}
@@ -42,7 +44,7 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
             >
                 <header className="flex h-16 shrink-0 items-center justify-between border-b border-ink-800 px-5">
                     <h2 className="text-base font-bold">{title}</h2>
-                    <button type="button" aria-label="Fechar painel" className="grid size-9 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onClose}>
+                    <button type="button" aria-label={pick(COMMON.closePanel)} className="grid size-9 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onClose}>
                         <X size={18} aria-hidden="true" />
                     </button>
                 </header>
@@ -60,7 +62,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
 
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            <button type="button" aria-label="Fechar" className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[4px]" onClick={onClose} />
+            <button type="button" aria-label={pick(COMMON.close)} className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[4px]" onClick={onClose} />
             <div role="dialog" aria-modal="true" aria-label={title} className="panel relative w-full max-w-md animate-toast !rounded-2xl p-6 shadow-[var(--shadow-float)]">
                 <h2 className="text-lg font-bold">{title}</h2>
                 <div className="mt-4">{children}</div>

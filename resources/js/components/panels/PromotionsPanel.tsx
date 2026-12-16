@@ -11,15 +11,130 @@ import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 import { PanelDetail } from './PanelDetail';
 import { PanelMessage, PanelShell, PanelSkeleton, PanelTabs } from './PanelShell';
+import { defineMessages, labelled, rich, translator } from '@/lib/i18n';
 
 type Tab = 'available' | 'history';
 
+const MESSAGES = defineMessages({
+    active: ['Em andamento', 'In progress', 'En curso'],
+    completed: ['Concluído', 'Completed', 'Completado'],
+    canceled: ['Cancelado', 'Canceled', 'Cancelado'],
+    exhausted: ['Saldo esgotado', 'Balance used up', 'Saldo agotado'],
+    reversed: ['Estornado', 'Reversed', 'Revertido'],
+    promoCode: ['Código promocional', 'Promo code', 'Código promocional'],
+    exclusive: ['Exclusivo', 'Exclusive', 'Exclusivo'],
+    pixWaiting: ['· PIX aguardando', '· PIX pending', '· PIX pendiente'],
+    until: ['Até {date}', 'Until {date}', 'Hasta {date}'],
+    noEnd: ['Sem data para acabar', 'No end date', 'Sin fecha de fin'],
+    code: ['Código: {code}', 'Code: {code}', 'Código: {code}'],
+    copyManually: ['Copie o código manualmente.', 'Copy the code manually.', 'Copia el código manualmente.'],
+    close: ['Fechar', 'Close', 'Cerrar'],
+    offer: [
+        'Receba {percent} de bônus (até {max}) em um depósito de {min} ou mais.',
+        'Get a {percent} bonus (up to {max}) on a deposit of {min} or more.',
+        'Recibe {percent} de bono (hasta {max}) en un depósito de {min} o más.',
+    ],
+    copyCode: ['Copiar código {code}', 'Copy code {code}', 'Copiar código {code}'],
+    deposit: ['Depositar', 'Deposit', 'Depositar'],
+    endsIn: ['termina em {time}', 'ends in {time}', 'termina en {time}'],
+    daysLeft: ['{count} dias restantes', '{count} days left', '{count} días restantes'],
+    reserved: ['Este cupom está em um PIX aguardando pagamento.', 'This coupon is on a PIX awaiting payment.', 'Este cupón está en un PIX pendiente de pago.'],
+    details: ['Detalhes do cupom', 'Coupon details', 'Detalles del cupón'],
+    how: ['Instrução', 'How it works', 'Instrucciones'],
+    info: ['Informações', 'Information', 'Información'],
+    howTitle: ['Como receber o bônus de depósito?', 'How do I get the deposit bonus?', '¿Cómo recibo el bono de depósito?'],
+    step1: ['Clique em Depositar', 'Click Deposit', 'Haz clic en Depositar'],
+    step1Text: ['Informe um valor de {amount} ou mais. O cupom já vai aplicado.', 'Enter {amount} or more. The coupon is already applied.', 'Indica un monto de {amount} o más. El cupón ya va aplicado.'],
+    step2: ['Pague o PIX', 'Pay the PIX', 'Paga el PIX'],
+    step2Text: ['O bônus entra na sua conta real assim que o pagamento for confirmado.', 'The bonus reaches your real account as soon as the payment is confirmed.', 'El bono entra en tu cuenta real en cuanto se confirme el pago.'],
+    step3: ['Opere e libere o bônus', 'Trade and unlock the bonus', 'Opera y libera el bono'],
+    step3Text: [
+        'Ao operar {rollover}x o valor do depósito mais o bônus, até o valor do bônus vira dinheiro real para saque.',
+        'Once you trade {rollover}x the deposit plus the bonus, up to the bonus amount becomes real money you can withdraw.',
+        'Al operar {rollover}x el monto del depósito más el bono, hasta el valor del bono pasa a ser dinero real para retirar.',
+    ],
+    expiry: ['Expiração', 'Expiry', 'Vencimiento'],
+    expiresAt: ['O código promocional expira em {date}.', 'The promo code expires on {date}.', 'El código promocional vence el {date}.'],
+    neverExpires: ['Este código não tem data para expirar.', 'This code has no expiry date.', 'Este código no tiene fecha de vencimiento.'],
+    readMore: ['Leia mais', 'Read more', 'Más información'],
+    rule1: [
+        'Bônus de {percent} do depósito, até {max}. Depósito mínimo de {min}.',
+        '{percent} bonus on the deposit, up to {max}. Minimum deposit of {min}.',
+        'Bono del {percent} del depósito, hasta {max}. Depósito mínimo de {min}.',
+    ],
+    rule2: [
+        'Meta de volume: {rollover}x o valor depositado mais o bônus. Contam operações na conta real encerradas com lucro ou perda.',
+        'Volume target: {rollover}x the deposited amount plus the bonus. Real-account trades closed in profit or loss count.',
+        'Meta de volumen: {rollover}x el monto depositado más el bono. Cuentan las operaciones en la cuenta real cerradas con ganancia o pérdida.',
+    ],
+    rule3: [
+        'Seu dinheiro real é usado primeiro nas operações. O saldo de bônus é usado depois e pode aumentar ou diminuir com os resultados.',
+        'Your real money is used first in trades. The bonus balance is used after and can grow or shrink with the results.',
+        'Tu dinero real se usa primero en las operaciones. El saldo de bono se usa después y puede aumentar o disminuir con los resultados.',
+    ],
+    rule4: [
+        'Ao atingir a meta, o saldo de bônus, até o valor do bônus recebido, vira dinheiro real e pode ser sacado. O que passar disso é retirado.',
+        'When you reach the target, the bonus balance, up to the bonus received, becomes real money and can be withdrawn. Anything above that is removed.',
+        'Al alcanzar la meta, el saldo de bono, hasta el valor del bono recibido, pasa a ser dinero real y puede retirarse. Lo que exceda se retira.',
+    ],
+    rule5: [
+        'O saldo de bônus não pode ser sacado nem usado em inscrições de torneios. Seu dinheiro real continua livre para saque.',
+        'The bonus balance cannot be withdrawn or used for tournament entries. Your real money stays free to withdraw.',
+        'El saldo de bono no puede retirarse ni usarse en inscripciones de torneos. Tu dinero real sigue libre para retirar.',
+    ],
+    rule6: [
+        'Cada cupom vale uma vez por cliente. Você pode ter mais de um bônus em andamento; a meta do mais antigo é preenchida primeiro.',
+        'Each coupon can be used once per client. You can have more than one bonus in progress; the oldest one’s target fills first.',
+        'Cada cupón vale una vez por cliente. Puedes tener más de un bono en curso; la meta del más antiguo se completa primero.',
+    ],
+    rule7: [
+        'Você pode cancelar o bônus a qualquer momento em Promoção. O saldo de bônus é retirado e seu dinheiro real permanece.',
+        'You can cancel the bonus at any time in Promotion. The bonus balance is removed and your real money stays.',
+        'Puedes cancelar el bono en cualquier momento en Promoción. El saldo de bono se retira y tu dinero real permanece.',
+    ],
+    bonusBalance: ['Saldo de bônus', 'Bonus balance', 'Saldo de bono'],
+    volume: ['Volume operado', 'Volume traded', 'Volumen operado'],
+    traded: ['Operado {amount}', 'Traded {amount}', 'Operado {amount}'],
+    target: ['Meta {amount}', 'Target {amount}', 'Meta {amount}'],
+    openTrades: ['Há operações abertas com saldo deste bônus.', 'There are open trades using this bonus balance.', 'Hay operaciones abiertas con saldo de este bono.'],
+    cancelBonus: ['Cancelar bônus', 'Cancel bonus', 'Cancelar bono'],
+    usedOn: ['usado em {date}', 'used on {date}', 'usado el {date}'],
+    depositLabel: ['Depósito', 'Deposit', 'Depósito'],
+    bonus: ['Bônus', 'Bonus', 'Bono'],
+    released: ['Liberado', 'Released', 'Liberado'],
+    bonusCanceled: ['Bônus cancelado', 'Bonus canceled', 'Bono cancelado'],
+    bonusCanceledText: ['O saldo de bônus foi retirado. Seu dinheiro real continua na conta.', 'The bonus balance was removed. Your real money stays in the account.', 'El saldo de bono se retiró. Tu dinero real sigue en la cuenta.'],
+    cancelFailed: ['Não foi possível cancelar o bônus.', 'Could not cancel the bonus.', 'No se pudo cancelar el bono.'],
+    title: ['Promoção', 'Promotion', 'Promoción'],
+    promotions: ['Promoções', 'Promotions', 'Promociones'],
+    available: ['Disponível', 'Available', 'Disponible'],
+    history: ['Histórico', 'History', 'Historial'],
+    loadFailed: ['Não foi possível carregar as promoções.', 'Could not load the promotions.', 'No se pudieron cargar las promociones.'],
+    checkConnection: ['Verifique sua conexão e tente de novo.', 'Check your connection and try again.', 'Revisa tu conexión e inténtalo de nuevo.'],
+    none: ['Nenhum código promocional disponível', 'No promo codes available', 'Ningún código promocional disponible'],
+    inProgress: ['Bônus em andamento', 'Bonuses in progress', 'Bonos en curso'],
+    freeReal: ['Saldo real livre para saque: <amount>{amount}</amount>', 'Real balance free to withdraw: <amount>{amount}</amount>', 'Saldo real libre para retirar: <amount>{amount}</amount>'],
+    noneUsed: ['Nenhum cupom usado ainda', 'No coupons used yet', 'Ningún cupón usado aún'],
+    noneUsedHint: ['Os cupons que você usar nos depósitos aparecem aqui.', 'The coupons you use on deposits show up here.', 'Los cupones que uses en los depósitos aparecen aquí.'],
+    expiredOn: ['expirou em {date}', 'expired on {date}', 'venció el {date}'],
+    expired: ['Expirado', 'Expired', 'Vencido'],
+    cancelTitle: ['Cancelar bônus?', 'Cancel bonus?', '¿Cancelar bono?'],
+    cancelText: [
+        'O saldo de bônus (<amount>{amount}</amount>) será retirado da conta, assim como o que voltar ao bônus de operações ainda abertas. Seu dinheiro real permanece. Esta ação não pode ser desfeita.',
+        'The bonus balance (<amount>{amount}</amount>) will be removed from the account, along with whatever returns to the bonus from trades still open. Your real money stays. This cannot be undone.',
+        'El saldo de bono (<amount>{amount}</amount>) se retirará de la cuenta, igual que lo que vuelva al bono de operaciones aún abiertas. Tu dinero real permanece. Esta acción no se puede deshacer.',
+    ],
+    keep: ['Manter bônus', 'Keep bonus', 'Mantener bono'],
+    canceling: ['Cancelando…', 'Canceling…', 'Cancelando…'],
+});
+const t = translator(MESSAGES);
+
 const GRANT_STATUS: Record<BonusGrant['status'], { label: string; tone: string }> = {
-    active: { label: 'Em andamento', tone: 'bg-accent/10 text-accent' },
-    completed: { label: 'Concluído', tone: 'bg-up-soft text-up' },
-    canceled: { label: 'Cancelado', tone: 'bg-ink-800 text-text-3' },
-    exhausted: { label: 'Saldo esgotado', tone: 'bg-ink-800 text-text-3' },
-    reversed: { label: 'Estornado', tone: 'bg-down-soft text-down' },
+    active: labelled(() => t('active'), { tone: 'bg-accent/10 text-accent' }),
+    completed: labelled(() => t('completed'), { tone: 'bg-up-soft text-up' }),
+    canceled: labelled(() => t('canceled'), { tone: 'bg-ink-800 text-text-3' }),
+    exhausted: labelled(() => t('exhausted'), { tone: 'bg-ink-800 text-text-3' }),
+    reversed: labelled(() => t('reversed'), { tone: 'bg-down-soft text-down' }),
 };
 
 function daysLeft(iso: string): number {
@@ -37,11 +152,11 @@ function CouponCard({ coupon, selected, onOpen }: { coupon: Coupon; selected: bo
         >
             {selected && <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />}
             <div className="text-[11px] text-text-3">
-                Código promocional {coupon.personal && <span className="font-semibold text-accent">Exclusivo</span>}
-                {coupon.reserved && <span className="ml-1 font-semibold text-demo">· PIX aguardando</span>}
+                {t('promoCode')} {coupon.personal && <span className="font-semibold text-accent">{t('exclusive')}</span>}
+                {coupon.reserved && <span className="ml-1 font-semibold text-demo">{t('pixWaiting')}</span>}
             </div>
             <div className="mt-0.5 text-[15px] leading-snug font-bold">{coupon.title}</div>
-            <div className="mt-3 text-[11px] text-text-3">{coupon.ends_at ? `Até ${formatDate(coupon.ends_at)}` : 'Sem data para acabar'}</div>
+            <div className="mt-3 text-[11px] text-text-3">{coupon.ends_at ? t('until', { date: formatDate(coupon.ends_at) }) : t('noEnd')}</div>
             <span className="absolute -right-3 -bottom-3 grid size-14 place-items-center rounded-full bg-accent text-on-accent transition-transform group-hover:scale-105" aria-hidden="true">
                 <TicketPercent size={20} className="-translate-x-1 -translate-y-1 -rotate-12" />
             </span>
@@ -67,8 +182,8 @@ function CouponDetail({ coupon, rollover, onClose }: { coupon: Coupon; rollover:
         } catch {
             push({
                 tone: 'neutral',
-                title: `Código: ${coupon.code}`,
-                detail: 'Copie o código manualmente.',
+                title: t('code', { code: coupon.code }),
+                detail: t('copyManually'),
             });
         }
     };
@@ -77,12 +192,12 @@ function CouponDetail({ coupon, rollover, onClose }: { coupon: Coupon; rollover:
         <PanelDetail label={coupon.title} onClose={onClose}>
             <header className="relative overflow-hidden bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_srgb,var(--color-accent)_38%,transparent),transparent_60%),linear-gradient(135deg,#1d2410,var(--color-ink-900))] px-5 pt-5 pb-5">
                 <Gift size={96} strokeWidth={1.25} className="pointer-events-none absolute top-6 -right-4 rotate-12 text-accent/15" aria-hidden="true" />
-                <button type="button" aria-label="Fechar" className="absolute top-3 right-3 grid size-8 place-items-center rounded-lg bg-black/30 text-text-1 hover:bg-black/50" onClick={onClose}>
+                <button type="button" aria-label={t('close')} className="absolute top-3 right-3 grid size-8 place-items-center rounded-lg bg-black/30 text-text-1 hover:bg-black/50" onClick={onClose}>
                     <X size={17} aria-hidden="true" />
                 </button>
                 <h3 className="relative max-w-[80%] text-[19px] leading-tight font-bold">{coupon.title}</h3>
                 <p className="relative mt-1.5 max-w-[85%] text-[13px] leading-relaxed text-text-1/90">
-                    Receba {percent} de bônus (até {formatCents(coupon.max_bonus_cents)}) em um depósito de {formatCents(coupon.min_deposit_cents)} ou mais.
+                    {t('offer', { percent, max: formatCents(coupon.max_bonus_cents), min: formatCents(coupon.min_deposit_cents) })}
                 </p>
 
                 <div className="relative mt-4 grid gap-2.5 min-[420px]:grid-cols-2">
@@ -90,32 +205,32 @@ function CouponDetail({ coupon, rollover, onClose }: { coupon: Coupon; rollover:
                         type="button"
                         className="flex h-11 items-center justify-center gap-2 rounded-lg border border-dashed border-text-3/70 bg-black/30 px-3 font-mono text-[13px] font-bold tracking-wide hover:border-text-1"
                         onClick={() => void copy()}
-                        aria-label={`Copiar código ${coupon.code}`}
+                        aria-label={t('copyCode', { code: coupon.code })}
                     >
                         <span className="truncate">{coupon.code}</span>
                         {copied ? <Check size={15} className="shrink-0 text-up" aria-hidden="true" /> : <Copy size={15} className="shrink-0 text-text-2" aria-hidden="true" />}
                     </button>
                     <button type="button" className="btn btn-primary h-11" disabled={coupon.reserved} onClick={() => openDeposit(coupon.code)}>
-                        Depositar
+                        {t('deposit')}
                     </button>
                 </div>
                 <p className="relative mt-2.5 text-[11.5px] text-text-2">
                     {coupon.ends_at ? (
                         <>
-                            Até {formatDate(coupon.ends_at)} · {daysLeft(coupon.ends_at) <= 1 ? `termina em ${formatTimeLeft(new Date(coupon.ends_at).getTime() - Date.now())}` : `${daysLeft(coupon.ends_at)} dias restantes`}
+                            {t('until', { date: formatDate(coupon.ends_at) })} · {daysLeft(coupon.ends_at) <= 1 ? t('endsIn', { time: formatTimeLeft(new Date(coupon.ends_at).getTime() - Date.now()) }) : t('daysLeft', { count: daysLeft(coupon.ends_at) })}
                         </>
                     ) : (
-                        'Sem data para acabar'
+                        t('noEnd')
                     )}
-                    {coupon.reserved && <span className="block text-demo">Este cupom está em um PIX aguardando pagamento.</span>}
+                    {coupon.reserved && <span className="block text-demo">{t('reserved')}</span>}
                 </p>
             </header>
 
-            <div className="grid grid-cols-2 border-b border-ink-800 px-5" role="tablist" aria-label="Detalhes do cupom">
+            <div className="grid grid-cols-2 border-b border-ink-800 px-5" role="tablist" aria-label={t('details')}>
                 {(
                     [
-                        ['how', 'Instrução'],
-                        ['info', 'Informações'],
+                        ['how', t('how')],
+                        ['info', t('info')],
                     ] as const
                 ).map(([value, label]) => (
                     <button
@@ -134,12 +249,12 @@ function CouponDetail({ coupon, rollover, onClose }: { coupon: Coupon; rollover:
 
             {tab === 'how' ? (
                 <div className="px-5 py-5">
-                    <h4 className="text-[15px] font-semibold">Como receber o bônus de depósito?</h4>
+                    <h4 className="text-[15px] font-semibold">{t('howTitle')}</h4>
                     <ol className="mt-4 flex flex-col gap-4">
                         {[
-                            ['Clique em Depositar', `Informe um valor de ${formatCents(coupon.min_deposit_cents)} ou mais. O cupom já vai aplicado.`],
-                            ['Pague o PIX', 'O bônus entra na sua conta real assim que o pagamento for confirmado.'],
-                            ['Opere e libere o bônus', `Ao operar ${rollover}x o valor do depósito mais o bônus, até o valor do bônus vira dinheiro real para saque.`],
+                            [t('step1'), t('step1Text', { amount: formatCents(coupon.min_deposit_cents) })],
+                            [t('step2'), t('step2Text')],
+                            [t('step3'), t('step3Text', { rollover })],
                         ].map(([title, text], index) => (
                             <li key={title} className="flex gap-3">
                                 <span className="numeric grid size-7 shrink-0 place-items-center rounded-full border border-text-3/60 text-[12px] font-semibold">{index + 1}</span>
@@ -154,21 +269,21 @@ function CouponDetail({ coupon, rollover, onClose }: { coupon: Coupon; rollover:
             ) : (
                 <div className="flex flex-col gap-5 px-5 py-5 text-[12.5px] leading-relaxed text-text-2">
                     <div>
-                        <h4 className="text-[14px] font-semibold text-text-1">Expiração</h4>
-                        <p className="mt-1">{coupon.ends_at ? `O código promocional expira em ${formatDateTime(coupon.ends_at)}.` : 'Este código não tem data para expirar.'}</p>
+                        <h4 className="text-[14px] font-semibold text-text-1">{t('expiry')}</h4>
+                        <p className="mt-1">{coupon.ends_at ? t('expiresAt', { date: formatDateTime(coupon.ends_at) }) : t('neverExpires')}</p>
                     </div>
                     <div>
-                        <h4 className="text-[14px] font-semibold text-text-1">Leia mais</h4>
+                        <h4 className="text-[14px] font-semibold text-text-1">{t('readMore')}</h4>
                         <ul className="mt-1 flex list-disc flex-col gap-1.5 pl-4">
                             <li>
-                                Bônus de {percent} do depósito, até {formatCents(coupon.max_bonus_cents)}. Depósito mínimo de {formatCents(coupon.min_deposit_cents)}.
+                                {t('rule1', { percent, max: formatCents(coupon.max_bonus_cents), min: formatCents(coupon.min_deposit_cents) })}
                             </li>
-                            <li>Meta de volume: {rollover}x o valor depositado mais o bônus. Contam operações na conta real encerradas com lucro ou perda.</li>
-                            <li>Seu dinheiro real é usado primeiro nas operações. O saldo de bônus é usado depois e pode aumentar ou diminuir com os resultados.</li>
-                            <li>Ao atingir a meta, o saldo de bônus, até o valor do bônus recebido, vira dinheiro real e pode ser sacado. O que passar disso é retirado.</li>
-                            <li>O saldo de bônus não pode ser sacado nem usado em inscrições de torneios. Seu dinheiro real continua livre para saque.</li>
-                            <li>Cada cupom vale uma vez por cliente. Você pode ter mais de um bônus em andamento; a meta do mais antigo é preenchida primeiro.</li>
-                            <li>Você pode cancelar o bônus a qualquer momento em Promoção. O saldo de bônus é retirado e seu dinheiro real permanece.</li>
+                            <li>{t('rule2', { rollover })}</li>
+                            <li>{t('rule3')}</li>
+                            <li>{t('rule4')}</li>
+                            <li>{t('rule5')}</li>
+                            <li>{t('rule6')}</li>
+                            <li>{t('rule7')}</li>
                         </ul>
                     </div>
                 </div>
@@ -198,20 +313,20 @@ function ActiveBonus({ grant, onCancel }: { grant: BonusGrant; onCancel: () => v
                     </div>
                 </div>
                 <span className="numeric shrink-0 text-right">
-                    <span className="block text-[10px] tracking-wide text-text-3 uppercase">Saldo de bônus</span>
+                    <span className="block text-[10px] tracking-wide text-text-3 uppercase">{t('bonusBalance')}</span>
                     <span className="block text-[14px] font-semibold text-accent">{formatCents(grant.balance_cents)}</span>
                 </span>
             </div>
             <div className="mt-3">
-                <Bar value={grant.turnover_cents} total={grant.required_turnover_cents} label="Volume operado" />
+                <Bar value={grant.turnover_cents} total={grant.required_turnover_cents} label={t('volume')} />
                 <div className="numeric mt-1 flex justify-between text-[11px] text-text-3">
-                    <span>Operado {formatCents(grant.turnover_cents)}</span>
-                    <span>Meta {formatCents(grant.required_turnover_cents)}</span>
+                    <span>{t('traded', { amount: formatCents(grant.turnover_cents) })}</span>
+                    <span>{t('target', { amount: formatCents(grant.required_turnover_cents) })}</span>
                 </div>
             </div>
-            {grant.has_open_trades && <p className="mt-2 text-[11px] text-text-3">Há operações abertas com saldo deste bônus.</p>}
+            {grant.has_open_trades && <p className="mt-2 text-[11px] text-text-3">{t('openTrades')}</p>}
             <button type="button" className="mt-2 text-[11.5px] font-semibold text-down hover:underline" onClick={onCancel}>
-                Cancelar bônus
+                {t('cancelBonus')}
             </button>
         </article>
     );
@@ -226,22 +341,22 @@ function HistoryRow({ grant }: { grant: BonusGrant }) {
                 <div className="min-w-0">
                     <div className="truncate text-[13px] font-semibold">{grant.title}</div>
                     <div className="numeric text-[11px] text-text-3">
-                        {grant.code} · usado em {formatDate(grant.activated_at)}
+                        {grant.code} · {t('usedOn', { date: formatDate(grant.activated_at) })}
                     </div>
                 </div>
                 <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${status.tone}`}>{status.label}</span>
             </div>
             <dl className="numeric mt-2 grid grid-cols-3 gap-2 text-[11px]">
                 <div>
-                    <dt className="text-text-3">Depósito</dt>
+                    <dt className="text-text-3">{t('depositLabel')}</dt>
                     <dd className="font-semibold">{formatCents(grant.deposit_cents)}</dd>
                 </div>
                 <div>
-                    <dt className="text-text-3">Bônus</dt>
+                    <dt className="text-text-3">{t('bonus')}</dt>
                     <dd className="font-semibold text-accent">+{formatCents(grant.bonus_cents)}</dd>
                 </div>
                 <div>
-                    <dt className="text-text-3">Liberado</dt>
+                    <dt className="text-text-3">{t('released')}</dt>
                     <dd className="font-semibold">{grant.converted_cents === null ? '—' : formatCents(grant.converted_cents)}</dd>
                 </div>
             </dl>
@@ -292,8 +407,8 @@ export function PromotionsPanel() {
             await api(`/bonuses/${canceling.id}/cancel`, { method: 'POST' });
             push({
                 tone: 'neutral',
-                title: 'Bônus cancelado',
-                detail: 'O saldo de bônus foi retirado. Seu dinheiro real continua na conta.',
+                title: t('bonusCanceled'),
+                detail: t('bonusCanceledText'),
             });
             setCanceling(null);
             void load();
@@ -301,7 +416,7 @@ export function PromotionsPanel() {
         } catch (exception) {
             push({
                 tone: 'down',
-                title: exception instanceof ApiError ? exception.message : 'Não foi possível cancelar o bônus.',
+                title: exception instanceof ApiError ? exception.message : t('cancelFailed'),
             });
         } finally {
             setSending(false);
@@ -312,27 +427,27 @@ export function PromotionsPanel() {
 
     return (
         <PanelShell
-            title="Promoção"
+            title={t('title')}
             toolbar={
                 <PanelTabs
-                    label="Promoções"
+                    label={t('promotions')}
                     value={tab}
                     onChange={setTab}
                     options={[
-                        { value: 'available', label: 'Disponível' },
-                        { value: 'history', label: 'Histórico' },
+                        { value: 'available', label: t('available') },
+                        { value: 'history', label: t('history') },
                     ]}
                 />
             }
         >
             {failed ? (
-                <PanelMessage title="Não foi possível carregar as promoções.">Verifique sua conexão e tente de novo.</PanelMessage>
+                <PanelMessage title={t('loadFailed')}>{t('checkConnection')}</PanelMessage>
             ) : overview === null ? (
                 <PanelSkeleton rows={4} />
             ) : tab === 'available' ? (
                 <div className="flex flex-col gap-2.5 p-3">
                     {overview.coupons.length === 0 ? (
-                        overview.active.length === 0 && <PanelMessage icon={<Gift size={20} aria-hidden="true" />} title="Nenhum código promocional disponível" />
+                        overview.active.length === 0 && <PanelMessage icon={<Gift size={20} aria-hidden="true" />} title={t('none')} />
                     ) : (
                         <ul className="flex flex-col gap-2.5">
                             {overview.coupons.map((coupon) => (
@@ -345,19 +460,19 @@ export function PromotionsPanel() {
 
                     {overview.active.length > 0 && (
                         <section className="flex flex-col gap-2">
-                            <h3 className="px-0.5 text-[11px] font-bold tracking-wide text-text-3 uppercase">Bônus em andamento</h3>
+                            <h3 className="px-0.5 text-[11px] font-bold tracking-wide text-text-3 uppercase">{t('inProgress')}</h3>
                             {overview.active.map((grant) => (
                                 <ActiveBonus key={grant.id} grant={grant} onCancel={() => setCanceling(grant)} />
                             ))}
                             <p className="px-0.5 text-[11px] text-text-3">
-                                Saldo real livre para saque: <span className="numeric font-semibold text-text-1">{formatCents(overview.real_available_cents)}</span>
+                                {rich(t('freeReal', { amount: formatCents(overview.real_available_cents) }), { amount: (chunk) => <span className="numeric font-semibold text-text-1">{chunk}</span> })}
                             </p>
                         </section>
                     )}
                 </div>
             ) : historyCount === 0 ? (
-                <PanelMessage icon={<TicketPercent size={20} aria-hidden="true" />} title="Nenhum cupom usado ainda">
-                    Os cupons que você usar nos depósitos aparecem aqui.
+                <PanelMessage icon={<TicketPercent size={20} aria-hidden="true" />} title={t('noneUsed')}>
+                    {t('noneUsedHint')}
                 </PanelMessage>
             ) : (
                 <ul>
@@ -369,10 +484,10 @@ export function PromotionsPanel() {
                             <div className="min-w-0">
                                 <div className="truncate text-[13px] font-semibold">{coupon.title}</div>
                                 <div className="numeric text-[11px] text-text-3">
-                                    {coupon.code} · expirou em {coupon.ends_at ? formatDate(coupon.ends_at) : '—'}
+                                    {coupon.code} · {t('expiredOn', { date: coupon.ends_at ? formatDate(coupon.ends_at) : '—' })}
                                 </div>
                             </div>
-                            <span className="shrink-0 rounded-md bg-ink-800 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-text-3 uppercase">Expirado</span>
+                            <span className="shrink-0 rounded-md bg-ink-800 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-text-3 uppercase">{t('expired')}</span>
                         </li>
                     ))}
                 </ul>
@@ -380,17 +495,16 @@ export function PromotionsPanel() {
 
             {opened && overview && <CouponDetail key={opened.code} coupon={opened} rollover={overview.rollover_multiplier} onClose={closeDetail} />}
 
-            <Modal open={canceling !== null} title="Cancelar bônus?" onClose={() => setCanceling(null)}>
+            <Modal open={canceling !== null} title={t('cancelTitle')} onClose={() => setCanceling(null)}>
                 <p className="text-[13px] leading-relaxed text-text-2">
-                    O saldo de bônus (<span className="numeric font-semibold text-text-1">{formatCents(canceling?.balance_cents ?? 0)}</span>) será retirado da conta, assim como o que voltar ao bônus de operações ainda abertas. Seu dinheiro
-                    real permanece. Esta ação não pode ser desfeita.
+                    {rich(t('cancelText', { amount: formatCents(canceling?.balance_cents ?? 0) }), { amount: (chunk) => <span className="numeric font-semibold text-text-1">{chunk}</span> })}
                 </p>
                 <div className="mt-5 flex justify-end gap-2">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCanceling(null)}>
-                        Manter bônus
+                        {t('keep')}
                     </button>
                     <button type="button" className="btn btn-danger btn-sm" disabled={sending} onClick={() => void cancel()}>
-                        {sending ? 'Cancelando…' : 'Cancelar bônus'}
+                        {sending ? t('canceling') : t('cancelBonus')}
                     </button>
                 </div>
             </Modal>

@@ -3,10 +3,21 @@ import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, Copy, History, LayoutDas
 import { AccountAvatar } from '@/components/account/AccountSections';
 import { Popover } from '@/components/ui';
 import { formatDateTime } from '@/lib/format';
+import { defineMessages, useMessages } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel, type AccountTab } from '@/stores/accountPanel';
 import { openWithdraw } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
+
+const MESSAGES = defineMessages({
+    ...COMMON,
+    idCopied: ['ID copiado', 'ID copied', 'ID copiado'],
+    finishSteps: ['Conclua os primeiros passos e comece a negociar.', 'Finish the first steps and start trading.', 'Completa los primeros pasos y empieza a operar.'],
+    memberSince: ['Data de cadastro', 'Member since', 'Fecha de registro'],
+    userId: ['ID do usuário', 'User ID', 'ID de usuario'],
+    copyId: ['Copiar ID', 'Copy ID', 'Copiar ID'],
+});
 
 function ProgressRing({ value, size = 44 }: { value: number; size?: number }) {
     const radius = (size - 6) / 2;
@@ -40,6 +51,7 @@ function ProgressRing({ value, size = 44 }: { value: number; size?: number }) {
  */
 export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
     const { props } = usePage<SharedProps>();
+    const t = useMessages(MESSAGES);
     const user = props.auth.user;
     const onboarding = props.onboarding;
     const panel = useAccountPanel();
@@ -55,7 +67,7 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
     const copyId = () => {
         navigator.clipboard
             ?.writeText(user.profile_id)
-            .then(() => push({ tone: 'info', title: 'ID copiado' }))
+            .then(() => push({ tone: 'info', title: t('idCopied') }))
             .catch(() => undefined);
     };
 
@@ -64,9 +76,9 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
     return (
         <Popover
             align="right"
-            label="Conta"
+            label={t('accountMenu')}
             trigger={({ open, toggle }) => (
-                <button type="button" aria-label="Abrir menu da conta" aria-expanded={open} className="flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-ink-800" onClick={toggle}>
+                <button type="button" aria-label={t('openAccountMenu')} aria-expanded={open} className="flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-ink-800" onClick={toggle}>
                     <span className="relative shrink-0">
                         <AccountAvatar name={user.name} url={user.avatar_url} size={32} />
                         {/* On a phone the name and its arrow are hidden, so a small badge says the avatar opens a menu. */}
@@ -93,19 +105,19 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                         {onboarding && onboarding.progress < 100 && (
                             <button type="button" onClick={() => openTab(close, 'profile')} className="flex items-center gap-3 rounded-xl border border-ink-700 bg-ink-900 p-2.5 text-left transition-colors hover:border-ink-600">
                                 <ProgressRing value={onboarding.progress} />
-                                <span className="text-[12px] leading-snug text-text-2">Conclua os primeiros passos e comece a negociar.</span>
+                                <span className="text-[12px] leading-snug text-text-2">{t('finishSteps')}</span>
                             </button>
                         )}
 
                         <dl className="grid grid-cols-2 gap-2 border-t border-ink-700 pt-3 text-[11px]">
                             <div>
-                                <dt className="text-text-3">Data de cadastro</dt>
+                                <dt className="text-text-3">{t('memberSince')}</dt>
                                 <dd className="mt-0.5 text-[13px] text-text-1">{user.member_since ? formatDateTime(user.member_since).split(',')[0] : '—'}</dd>
                             </div>
                             <div>
-                                <dt className="text-text-3">ID do usuário</dt>
+                                <dt className="text-text-3">{t('userId')}</dt>
                                 <dd className="mt-0.5">
-                                    <button type="button" className="numeric inline-flex items-center gap-1 text-[13px] text-text-1 hover:text-accent" onClick={copyId} title="Copiar ID">
+                                    <button type="button" className="numeric inline-flex items-center gap-1 text-[13px] text-text-1 hover:text-accent" onClick={copyId} title={t('copyId')}>
                                         {user.profile_id}
                                         <Copy size={12} aria-hidden="true" />
                                     </button>
@@ -117,7 +129,7 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                     <div className="flex flex-1 flex-col p-1.5">
                         <button type="button" role="menuitem" className={item} onClick={() => openTab(close, 'profile')}>
                             <UserRound size={15} className="text-text-3" aria-hidden="true" />
-                            Dados pessoais
+                            {t('personalData')}
                         </button>
                         <button
                             type="button"
@@ -129,7 +141,7 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                             }}
                         >
                             <ArrowDownToLine size={15} className="text-accent" aria-hidden="true" />
-                            Depositar fundos
+                            {t('depositFunds')}
                         </button>
                         <button
                             type="button"
@@ -141,30 +153,30 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                             }}
                         >
                             <ArrowUpFromLine size={15} className="text-text-3" aria-hidden="true" />
-                            Sacar fundos
+                            {t('withdrawFunds')}
                         </button>
                         <Link href="/transacoes" role="menuitem" className={item} onClick={close}>
                             <ReceiptText size={15} className="text-text-3" aria-hidden="true" />
-                            Histórico do saldo
+                            {t('balanceHistory')}
                         </Link>
                         <Link href="/operacoes" role="menuitem" className={item} onClick={close}>
                             <History size={15} className="text-text-3" aria-hidden="true" />
-                            Histórico de operações
+                            {t('tradeHistory')}
                         </Link>
                         <Link href="/conta" role="menuitem" className={item} onClick={close}>
                             <Settings size={15} className="text-text-3" aria-hidden="true" />
-                            Todas as definições
+                            {t('allSettings')}
                         </Link>
                         {props.auth.user?.is_admin && (
                             <a href="/admin" role="menuitem" className={`${item} text-accent`}>
                                 <LayoutDashboard size={15} aria-hidden="true" />
-                                Painel administrativo
+                                {t('adminPanel')}
                             </a>
                         )}
                         <div className="my-1 hairline" />
                         <button type="button" role="menuitem" className={`${item} text-text-2`} onClick={() => router.post('/logout')}>
                             <LogOut size={15} aria-hidden="true" />
-                            Sair
+                            {t('logout')}
                         </button>
                     </div>
                 </div>

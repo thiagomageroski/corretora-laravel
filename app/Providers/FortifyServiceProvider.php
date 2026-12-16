@@ -55,8 +55,8 @@ class FortifyServiceProvider extends ServiceProvider
             if ($user->status !== 'active') {
                 throw ValidationException::withMessages([
                     Fortify::username() => [$user->status === 'suspended'
-                        ? 'Esta conta está suspensa. Fale com o suporte.'
-                        : 'Esta conta está fechada. Fale com o suporte para reabri-la.'],
+                        ? __('Esta conta está suspensa. Fale com o suporte.')
+                        : __('Esta conta está fechada. Fale com o suporte para reabri-la.')],
                 ]);
             }
 

@@ -17,7 +17,7 @@ class DemoWalletController extends Controller
         $validated = $request->validate([
             'amount_cents' => ['nullable', 'integer', 'between:'.min($options).','.max($options)],
         ], [
-            'amount_cents.between' => 'Escolha um valor entre '.Money::format(min($options)).' e '.Money::format(max($options)).'.',
+            'amount_cents.between' => __('Escolha um valor entre :min e :max.', ['min' => Money::format(min($options)), 'max' => Money::format(max($options))]),
         ]);
 
         $entry = $manager->reset($request->user(), $validated['amount_cents'] ?? null);

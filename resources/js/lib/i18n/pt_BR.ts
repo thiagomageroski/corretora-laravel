@@ -35,7 +35,7 @@ const ptBR = {
     'legal.cookies': 'Política de cookies',
     'legal.risks': 'Divulgação de riscos',
     'legal.aml': 'Prevenção à lavagem de dinheiro',
-    'legal.onlyPortuguese': 'Este documento está disponível apenas em português, a versão com validade jurídica.',
+    'legal.translationNotice': 'Esta tradução é oferecida por conveniência. Se houver diferença, prevalece a versão em português.',
 
     'cookies.region': 'Aviso de cookies',
     'cookies.text': 'Usamos apenas cookies essenciais, para manter você conectado e proteger sua conta. Nada de publicidade ou rastreamento.',

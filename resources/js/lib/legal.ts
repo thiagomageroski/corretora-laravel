@@ -16,8 +16,8 @@ export const LEGAL_DOCUMENTS = [
     { href: '/pld', label: 'Prevenção à lavagem de dinheiro', labelKey: 'legal.aml' },
 ] as const;
 
-/** When the current texts took effect. Change it whenever a policy changes. */
-export const LEGAL_UPDATED_AT = '15 de dezembro de 2026';
+/** When the current texts took effect (YYYY-MM-DD). Change it whenever a policy changes. */
+export const LEGAL_UPDATED_AT = '2026-12-15';
 
 /** The address for privacy requests, falling back to the general contact. */
 export function privacyContact(company: LegalEntity): string | null {

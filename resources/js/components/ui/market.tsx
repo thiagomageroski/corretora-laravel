@@ -4,13 +4,25 @@ import { formatCents, formatPrice, rangePosition } from '@/lib/format';
 import type { Asset } from '@/lib/types';
 import { useMarket, type FeedStatus } from '@/stores/market';
 import { usePreferences } from '@/stores/preferences';
+import { defineMessages, labelled, translator } from '@/lib/i18n';
 
 /** Both live transports (websocket and the 3 s fallback) deliver every quote, so both read as live. */
+const MESSAGES = defineMessages({
+    connecting: ['Conectando', 'Connecting', 'Conectando'],
+    live: ['Ao vivo', 'Live', 'En vivo'],
+    offline: ['Sem conexão', 'Offline', 'Sin conexión'],
+    delayed: ['Atrasado', 'Delayed', 'Retrasado'],
+    noData: ['Sem dados', 'No data', 'Sin datos'],
+    range: ['Mínima {low} · Máxima {high}', 'Low {low} · High {high}', 'Mínimo {low} · Máximo {high}'],
+    rangePosition: ['Preço a {percent}% da amplitude de 24 horas', 'Price at {percent}% of the 24-hour range', 'Precio al {percent}% del rango de 24 horas'],
+});
+const t = translator(MESSAGES);
+
 const FEED_LABELS: Record<FeedStatus, { label: string; color: string; text: string; pulse: boolean }> = {
-    connecting: { label: 'Conectando', color: 'bg-text-3', text: 'text-text-2', pulse: false },
-    realtime: { label: 'Ao vivo', color: 'bg-up', text: 'text-up', pulse: true },
-    polling: { label: 'Ao vivo', color: 'bg-up', text: 'text-up', pulse: true },
-    offline: { label: 'Sem conexão', color: 'bg-down', text: 'text-down', pulse: false },
+    connecting: labelled(() => t('connecting'), { color: 'bg-text-3', text: 'text-text-2', pulse: false }),
+    realtime: labelled(() => t('live'), { color: 'bg-up', text: 'text-up', pulse: true }),
+    polling: labelled(() => t('live'), { color: 'bg-up', text: 'text-up', pulse: true }),
+    offline: labelled(() => t('offline'), { color: 'bg-down', text: 'text-down', pulse: false }),
 };
 
 export function LiveDot({ color = 'bg-up', pulse = true }: { color?: string; pulse?: boolean }) {
@@ -35,9 +47,9 @@ export function FeedIndicator() {
 }
 
 const DATA_LABELS: Record<Asset['data_status'], { label: string; className: string }> = {
-    live: { label: 'Ao vivo', className: 'bg-up-soft text-up' },
-    delayed: { label: 'Atrasado', className: 'bg-demo-soft text-demo' },
-    unavailable: { label: 'Sem dados', className: 'bg-ink-800 text-text-3' },
+    live: labelled(() => t('live'), { className: 'bg-up-soft text-up' }),
+    delayed: labelled(() => t('delayed'), { className: 'bg-demo-soft text-demo' }),
+    unavailable: labelled(() => t('noData'), { className: 'bg-ink-800 text-text-3' }),
 };
 
 export function DataStatus({ status }: { status: Asset['data_status'] }) {
@@ -91,7 +103,7 @@ export function RangeBar({ price, low, high }: { price: string | number | null |
     }
 
     return (
-        <span className="block w-full min-w-20" title={`Mínima ${formatPrice(low)} · Máxima ${formatPrice(high)}`} aria-label={`Preço a ${Math.round(position)}% da amplitude de 24 horas`} role="img">
+        <span className="block w-full min-w-20" title={t('range', { low: formatPrice(low), high: formatPrice(high) })} aria-label={t('rangePosition', { percent: Math.round(position) })} role="img">
             <span className="relative block h-1 rounded-full bg-ink-700">
                 <span className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-1 ring-2 ring-ink-900 transition-[left] duration-500" style={{ left: `${position}%` }} />
             </span>

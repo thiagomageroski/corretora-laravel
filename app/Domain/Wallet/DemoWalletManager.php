@@ -58,7 +58,7 @@ class DemoWalletManager
             $balance = $wallet->balance();
 
             if ($balance->reservedCents > 0) {
-                throw new OpenPositionsBlockReset('Encerre as operações abertas antes de reiniciar o saldo.');
+                throw new OpenPositionsBlockReset(__('Encerre as operações abertas antes de reiniciar o saldo.'));
             }
 
             $entry = $this->ledger->post(

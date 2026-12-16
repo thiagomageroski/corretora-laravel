@@ -5,6 +5,51 @@ import { formatCents, formatDuration } from '@/lib/format';
 import type { Asset, TradingRules } from '@/lib/types';
 import { useAccountPanel } from '@/stores/accountPanel';
 import type { Direction, TradeTicket } from './useTradeTicket';
+import { rich, defineMessages, translator } from '@/lib/i18n';
+
+const MESSAGES = defineMessages({
+    sending: ['Enviando…', 'Sending…', 'Enviando…'],
+    closeAbove: ['Fechar acima', 'Close above', 'Cerrar arriba'],
+    closeBelow: ['Fechar abaixo', 'Close below', 'Cerrar abajo'],
+    confirmReal: ['Confirmar operação com dinheiro real', 'Confirm trade with real money', 'Confirmar operación con dinero real'],
+    confirmDemo: ['Confirmar operação na conta demo', 'Confirm trade on the demo account', 'Confirmar operación en la cuenta demo'],
+    account: ['Conta', 'Account', 'Cuenta'],
+    real: ['Real', 'Real', 'Real'],
+    demo: ['Demo', 'Demo', 'Demo'],
+    asset: ['Ativo', 'Asset', 'Activo'],
+    direction: ['Direção', 'Direction', 'Dirección'],
+    callAbove: ['CALL, fechar acima', 'CALL, close above', 'CALL, cerrar arriba'],
+    putBelow: ['PUT, fechar abaixo', 'PUT, close below', 'PUT, cerrar abajo'],
+    amount: ['Valor', 'Amount', 'Monto'],
+    amountDemo: ['Valor (demo)', 'Amount (demo)', 'Monto (demo)'],
+    duration: ['Prazo', 'Duration', 'Plazo'],
+    estimatedGain: ['Ganho estimado', 'Estimated gain', 'Ganancia estimada'],
+    entryNote: ['O preço de entrada é definido pelo servidor no envio.', 'The entry price is set by the server when sent.', 'El precio de entrada lo define el servidor al enviar.'],
+    cancel: ['Cancelar', 'Cancel', 'Cancelar'],
+    send: ['Enviar operação', 'Send trade', 'Enviar operación'],
+    missing: [
+        'Faltam <strong>{missing}</strong> · disponível <amount>{available}</amount>',
+        'Missing <strong>{missing}</strong> · available <amount>{available}</amount>',
+        'Faltan <strong>{missing}</strong> · disponible <amount>{available}</amount>',
+    ],
+    deposit: ['Depositar', 'Deposit', 'Depositar'],
+    resetDemo: ['Reiniciar saldo demo', 'Reset demo balance', 'Reiniciar saldo demo'],
+    winReceive: [
+        'Se acertar recebe <up>{total}</up> (<up>+{profit}</up>)',
+        'If right you get <up>{total}</up> (<up>+{profit}</up>)',
+        'Si aciertas recibes <up>{total}</up> (<up>+{profit}</up>)',
+    ],
+    realAccount: ['Conta real', 'Real account', 'Cuenta real'],
+    demoAccount: ['Conta demo', 'Demo account', 'Cuenta demo'],
+    increaseAmount: ['Aumentar valor', 'Increase amount', 'Aumentar monto'],
+    decreaseAmount: ['Diminuir valor', 'Decrease amount', 'Disminuir monto'],
+    quickAmounts: ['Valores rápidos', 'Quick amounts', 'Montos rápidos'],
+    increaseDuration: ['Aumentar prazo', 'Increase duration', 'Aumentar plazo'],
+    decreaseDuration: ['Diminuir prazo', 'Decrease duration', 'Disminuir plazo'],
+    profit: ['Lucro', 'Profit', 'Ganancia'],
+    rules: ['Regras e riscos', 'Rules and risks', 'Reglas y riesgos'],
+});
+const t = translator(MESSAGES);
 
 const QUICK_AMOUNTS = [1000, 5000, 10000, 50000];
 
@@ -23,7 +68,7 @@ function DirectionButton({ direction, ticket, compact = false }: { direction: Di
                 <Icon size={18} aria-hidden="true" />
                 {isCall ? 'CALL' : 'PUT'}
             </span>
-            {!compact && <span className="text-[11px] font-medium opacity-80">{ticket.submitting === direction ? 'Enviando…' : isCall ? 'Fechar acima' : 'Fechar abaixo'}</span>}
+            {!compact && <span className="text-[11px] font-medium opacity-80">{ticket.submitting === direction ? t('sending') : isCall ? t('closeAbove') : t('closeBelow')}</span>}
         </button>
     );
 }
@@ -32,15 +77,15 @@ function ConfirmationModal({ ticket, asset }: { ticket: TradeTicket; asset: Asse
     const direction = ticket.pendingConfirmation;
 
     return (
-        <Modal open={direction !== null} title={ticket.isReal ? 'Confirmar operação com dinheiro real' : 'Confirmar operação na conta demo'} onClose={ticket.cancelConfirmation}>
+        <Modal open={direction !== null} title={ticket.isReal ? t('confirmReal') : t('confirmDemo')} onClose={ticket.cancelConfirmation}>
             <dl className="flex flex-col gap-2 text-[13px]">
                 {[
-                    ['Conta', ticket.isReal ? 'Real' : 'Demo'],
-                    ['Ativo', asset.symbol],
-                    ['Direção', direction === 'call' ? 'CALL, fechar acima' : 'PUT, fechar abaixo'],
-                    [ticket.isReal ? 'Valor' : 'Valor (demo)', formatCents(ticket.stakeCents)],
-                    ['Prazo', formatDuration(ticket.duration)],
-                    ['Ganho estimado', `+${formatCents(ticket.profitCents)}`],
+                    [t('account'), ticket.isReal ? t('real') : t('demo')],
+                    [t('asset'), asset.symbol],
+                    [t('direction'), direction === 'call' ? t('callAbove') : t('putBelow')],
+                    [ticket.isReal ? t('amount') : t('amountDemo'), formatCents(ticket.stakeCents)],
+                    [t('duration'), formatDuration(ticket.duration)],
+                    [t('estimatedGain'), `+${formatCents(ticket.profitCents)}`],
                 ].map(([label, value]) => (
                     <div key={label} className="flex justify-between gap-4">
                         <dt className="text-text-2">{label}</dt>
@@ -48,13 +93,13 @@ function ConfirmationModal({ ticket, asset }: { ticket: TradeTicket; asset: Asse
                     </div>
                 ))}
             </dl>
-            <p className="mt-3 text-xs text-text-3">O preço de entrada é definido pelo servidor no envio.</p>
+            <p className="mt-3 text-xs text-text-3">{t('entryNote')}</p>
             <div className="mt-5 flex justify-end gap-2">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={ticket.cancelConfirmation}>
-                    Cancelar
+                    {t('cancel')}
                 </button>
                 <button type="button" className="btn btn-primary btn-sm" onClick={ticket.confirm}>
-                    Enviar operação
+                    {t('send')}
                 </button>
             </div>
         </Modal>
@@ -74,10 +119,13 @@ function Notices({ ticket }: { ticket: TradeTicket }) {
                 <div className="relative animate-pop rounded-xl border border-down/40 bg-down-soft p-2.5 text-[11px] leading-snug" role="alert">
                     <div className="font-semibold text-text-1">{ticket.shortfall.title}</div>
                     <div className="mt-0.5 text-text-2">
-                        Faltam <span className="numeric font-semibold text-text-1">{ticket.shortfall.missing}</span> · disponível <span className="numeric">{ticket.shortfall.available}</span>
+                        {rich(t('missing', { missing: ticket.shortfall.missing, available: ticket.shortfall.available }), {
+                            strong: (chunk) => <span className="numeric font-semibold text-text-1">{chunk}</span>,
+                            amount: (chunk) => <span className="numeric">{chunk}</span>,
+                        })}
                     </div>
                     <button type="button" className="btn btn-primary btn-sm mt-2 !h-8 w-full" onClick={ticket.isReal ? requestDeposit : () => useAccountPanel.getState().show('demo')}>
-                        {ticket.isReal ? 'Depositar' : 'Reiniciar saldo demo'}
+                        {ticket.isReal ? t('deposit') : t('resetDemo')}
                     </button>
                 </div>
             )}
@@ -97,7 +145,7 @@ export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; tick
             <div className="flex gap-2">
                 <div className="min-w-0 flex-1">
                     <label className="label" htmlFor="stake-compact">
-                        Valor
+                        {t('amount')}
                     </label>
                     <div className="relative mt-1">
                         <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-text-3">R$</span>
@@ -106,7 +154,7 @@ export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; tick
                 </div>
                 <div className="w-28 shrink-0">
                     <label className="label" htmlFor="duration-compact">
-                        Prazo
+                        {t('duration')}
                     </label>
                     <select id="duration-compact" className="field mt-1 !h-10 !px-2.5" value={ticket.duration} onChange={(event) => ticket.setDuration(Number(event.target.value))}>
                         {rules.durations_seconds.map((seconds) => (
@@ -123,7 +171,7 @@ export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; tick
                 <DirectionButton direction="put" ticket={ticket} compact />
             </div>
             <p className="text-center text-[11px] text-text-3">
-                Se acertar recebe <span className="numeric text-up">{formatCents(ticket.stakeCents + ticket.profitCents)}</span> (<span className="numeric text-up">+{formatCents(ticket.profitCents)}</span>)
+                {rich(t('winReceive', { total: formatCents(ticket.stakeCents + ticket.profitCents), profit: formatCents(ticket.profitCents) }), { up: (chunk) => <span className="numeric text-up">{chunk}</span> })}
             </p>
             <ConfirmationModal ticket={ticket} asset={asset} />
         </div>
@@ -172,12 +220,12 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
         <div className="flex min-h-full flex-col gap-2.5 p-2.5">
             <div className={`flex items-center justify-center gap-1.5 rounded-lg py-1 text-[10px] font-bold tracking-wider uppercase ${ticket.isReal ? 'bg-real-soft text-real' : 'bg-demo-soft text-demo'}`}>
                 <span className={`size-1.5 rounded-full ${ticket.isReal ? 'bg-real' : 'bg-demo'}`} aria-hidden="true" />
-                {ticket.isReal ? 'Conta real' : 'Conta demo'}
+                {ticket.isReal ? t('realAccount') : t('demoAccount')}
             </div>
 
             <div className={`rounded-xl border bg-ink-950 px-2.5 py-2 transition-colors focus-within:border-ink-600 ${ticket.stakeError || ticket.shortfall ? 'border-down/60' : 'border-ink-800'}`}>
                 <label className="text-[10px] font-semibold tracking-wide text-text-3 uppercase" htmlFor="stake">
-                    Valor
+                    {t('amount')}
                 </label>
                 <div className="mt-0.5 flex items-center gap-1">
                     <span className="text-xs text-text-3">R$</span>
@@ -189,9 +237,9 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
                         aria-invalid={ticket.stakeError !== null}
                         onChange={(event) => ticket.setAmount(event.target.value)}
                     />
-                    <StepButtons plusLabel="Aumentar valor" minusLabel="Diminuir valor" onPlus={() => ticket.nudgeAmount(1000)} onMinus={() => ticket.nudgeAmount(-1000)} />
+                    <StepButtons plusLabel={t('increaseAmount')} minusLabel={t('decreaseAmount')} onPlus={() => ticket.nudgeAmount(1000)} onMinus={() => ticket.nudgeAmount(-1000)} />
                 </div>
-                <div className="mt-1.5 grid grid-cols-4 gap-0.5" role="group" aria-label="Valores rápidos">
+                <div className="mt-1.5 grid grid-cols-4 gap-0.5" role="group" aria-label={t('quickAmounts')}>
                     {QUICK_AMOUNTS.filter((cents) => cents <= rules.max_stake_cents).map((cents) => (
                         <button
                             key={cents}
@@ -209,7 +257,7 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
 
             <div className="rounded-xl border border-ink-800 bg-ink-950 px-2.5 py-2">
                 <span className="text-[10px] font-semibold tracking-wide text-text-3 uppercase" id="duration-label">
-                    Prazo
+                    {t('duration')}
                 </span>
                 <div className="mt-0.5 flex items-center gap-1">
                     <Clock3 size={14} className="shrink-0 text-text-3" aria-hidden="true" />
@@ -217,8 +265,8 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
                         {formatDuration(ticket.duration)}
                     </span>
                     <StepButtons
-                        plusLabel="Aumentar prazo"
-                        minusLabel="Diminuir prazo"
+                        plusLabel={t('increaseDuration')}
+                        minusLabel={t('decreaseDuration')}
                         plusDisabled={durationIndex >= durations.length - 1}
                         minusDisabled={durationIndex === 0}
                         onPlus={() => ticket.setDuration(durations[Math.min(durations.length - 1, durationIndex + 1)])}
@@ -228,7 +276,7 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
             </div>
 
             <div className="pt-1 text-center">
-                <div className="text-[10px] font-semibold tracking-wide text-text-3 uppercase">Lucro</div>
+                <div className="text-[10px] font-semibold tracking-wide text-text-3 uppercase">{t('profit')}</div>
                 <div className="numeric text-[32px] leading-tight font-light text-up">+{payoutPercent}%</div>
                 <div className="numeric text-[13px] font-semibold text-up">+{formatCents(ticket.profitCents)}</div>
             </div>
@@ -242,7 +290,7 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
 
             <p className="mt-auto pt-1 text-center text-[10px] leading-relaxed text-text-3">
                 <a href="/riscos" className="underline hover:text-text-1">
-                    Regras e riscos
+                    {t('rules')}
                 </a>
             </p>
 

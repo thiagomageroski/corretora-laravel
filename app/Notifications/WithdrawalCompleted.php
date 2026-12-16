@@ -28,18 +28,18 @@ class WithdrawalCompleted extends Notification
     {
         $money = fn (int $cents): string => 'R$ '.number_format($cents / 100, 2, ',', '.');
         $message = (new MailMessage)
-            ->subject('Saque de '.$money($this->withdrawal->amount_cents).' concluído')
-            ->greeting("Olá, {$notifiable->first_name}!")
-            ->line('Seu saque por PIX de '.$money($this->withdrawal->amount_cents).' foi concluído para a chave '.$this->withdrawal->maskedPixKey().'.');
+            ->subject(__('Saque de :amount concluído', ['amount' => $money($this->withdrawal->amount_cents)]))
+            ->greeting(__('Olá, :name!', ['name' => $notifiable->first_name]))
+            ->line(__('Seu saque por PIX de :amount foi concluído para a chave :key.', ['amount' => $money($this->withdrawal->amount_cents), 'key' => $this->withdrawal->maskedPixKey()]));
 
         if ($this->withdrawal->received_cents !== null) {
-            $message->line('Valor recebido após tarifas: '.$money($this->withdrawal->received_cents).'.');
+            $message->line(__('Valor recebido após tarifas: :amount.', ['amount' => $money($this->withdrawal->received_cents)]));
         }
 
         if ($this->withdrawal->end_to_end_id !== null) {
-            $message->line('Código da transação (E2E): '.$this->withdrawal->end_to_end_id);
+            $message->line(__('Código da transação (E2E): :code', ['code' => $this->withdrawal->end_to_end_id]));
         }
 
-        return $message->action('Ver histórico de transações', route('transactions'));
+        return $message->action(__('Ver histórico de transações'), route('transactions'));
     }
 }

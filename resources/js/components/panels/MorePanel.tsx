@@ -1,5 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowDownToLine, ArrowUpFromLine, ChevronRight, History, LayoutDashboard, ReceiptText, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/ui';
+import { pick, useMessages } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel } from '@/stores/accountPanel';
 import { useCoupons } from '@/stores/coupons';
@@ -17,6 +20,7 @@ const rowClass = 'flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left 
  */
 export function MorePanel() {
     const { props } = usePage<SharedProps>();
+    const t = useMessages(COMMON);
     const open = useSidePanel((state) => state.open);
     const close = useSidePanel((state) => state.close);
     const showAccount = useAccountPanel((state) => state.show);
@@ -29,17 +33,21 @@ export function MorePanel() {
     };
 
     const entries: AccountEntry[] = [
-        { key: 'profile', label: 'Dados pessoais', icon: UserRound, run: then(() => showAccount('profile')) },
-        { key: 'deposit', label: 'Depositar fundos', icon: ArrowDownToLine, tone: 'text-accent', run: then(() => openDeposit()) },
-        { key: 'withdraw', label: 'Sacar fundos', icon: ArrowUpFromLine, run: then(openWithdraw) },
-        { key: 'balance', label: 'Histórico do saldo', icon: ReceiptText, href: '/transacoes' },
-        { key: 'trades', label: 'Histórico de operações', icon: History, href: '/operacoes' },
-        { key: 'settings', label: 'Todas as definições', icon: Settings, href: '/conta' },
-        ...(props.auth.user?.is_admin ? [{ key: 'admin', label: 'Painel administrativo', icon: LayoutDashboard, tone: 'text-accent', href: '/admin', external: true }] : []),
+        { key: 'profile', label: t('personalData'), icon: UserRound, run: then(() => showAccount('profile')) },
+        { key: 'deposit', label: t('depositFunds'), icon: ArrowDownToLine, tone: 'text-accent', run: then(() => openDeposit()) },
+        { key: 'withdraw', label: t('withdrawFunds'), icon: ArrowUpFromLine, run: then(openWithdraw) },
+        { key: 'balance', label: t('balanceHistory'), icon: ReceiptText, href: '/transacoes' },
+        { key: 'trades', label: t('tradeHistory'), icon: History, href: '/operacoes' },
+        { key: 'settings', label: t('allSettings'), icon: Settings, href: '/conta' },
+        ...(props.auth.user?.is_admin ? [{ key: 'admin', label: t('adminPanel'), icon: LayoutDashboard, tone: 'text-accent', href: '/admin', external: true }] : []),
     ];
 
     return (
-        <PanelShell title="Menu">
+        <PanelShell title={t('menu')}>
+            <div className="flex items-center justify-between gap-3 border-b border-ink-800 px-3 py-2.5">
+                <span className="text-[11px] font-bold tracking-wide text-text-3 uppercase">{t('language')}</span>
+                <LanguageSwitcher />
+            </div>
             <ul className="grid grid-cols-3 gap-2 p-3">
                 {PANEL_ITEMS.map((item) => (
                     <li key={item.key}>
@@ -49,11 +57,11 @@ export function MorePanel() {
                             onClick={() => open(item.key)}
                         >
                             <item.icon size={22} className="text-accent" aria-hidden="true" />
-                            {item.label}
+                            {pick(item.label)}
                             {item.key === 'promotions' && couponsWaiting > 0 && (
                                 <span
                                     className="numeric absolute top-2 right-2 grid h-4 min-w-4 place-items-center rounded-full bg-up px-1 text-[9.5px] leading-none font-bold text-ink-950"
-                                    aria-label={`${couponsWaiting} cupom(ns) para usar`}
+                                    aria-label={t('couponsWaiting', { count: couponsWaiting })}
                                 >
                                     {couponsWaiting > 9 ? '9+' : couponsWaiting}
                                 </span>
@@ -63,7 +71,7 @@ export function MorePanel() {
                 ))}
             </ul>
 
-            <div className="px-3 pt-2 pb-1 text-[11px] font-bold tracking-wide text-text-3 uppercase">Sua conta</div>
+            <div className="px-3 pt-2 pb-1 text-[11px] font-bold tracking-wide text-text-3 uppercase">{t('yourAccount')}</div>
             <ul className="px-1.5 pb-3">
                 {entries.map((entry) => {
                     const content = (

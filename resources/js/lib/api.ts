@@ -1,3 +1,5 @@
+import { pick } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 export class ApiError extends Error {
     constructor(
         message: string,
@@ -45,7 +47,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
             body: options.body === undefined ? undefined : JSON.stringify(options.body),
         });
     } catch {
-        throw new ApiError('Sem conexão com o servidor.', 0);
+        throw new ApiError(pick(COMMON.noConnection), 0);
     }
 
     if (response.status === 204) {
@@ -55,7 +57,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     const payload = await response.json().catch(() => null);
 
     if (!response.ok) {
-        throw new ApiError(payload?.message ?? 'Não foi possível concluir a solicitação.', response.status, payload?.code ?? null, payload?.errors ?? {});
+        throw new ApiError(payload?.message ?? pick(COMMON.requestFailed), response.status, payload?.code ?? null, payload?.errors ?? {});
     }
 
     return payload as T;

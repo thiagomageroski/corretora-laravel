@@ -22,6 +22,6 @@ final class TradeRejected extends RuntimeException
 
     public function __construct(public readonly string $reason)
     {
-        parent::__construct(self::MESSAGES[$reason] ?? 'Operação recusada.');
+        parent::__construct(__(self::MESSAGES[$reason] ?? 'Operação recusada.'));
     }
 }

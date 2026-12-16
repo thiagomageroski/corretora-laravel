@@ -21,10 +21,10 @@ class Onboarding
         $deposited = $user->deposits()->where('status', DepositStatus::Completed)->exists();
 
         $steps = [
-            ['key' => 'account', 'title' => 'Crie sua conta', 'done' => true],
-            ['key' => 'asset', 'title' => 'Escolha um ativo', 'done' => $traded || AssetViews::any($user)],
-            ['key' => 'trade', 'title' => 'Faça sua primeira operação', 'done' => $traded],
-            ['key' => 'deposit', 'title' => 'Faça seu primeiro depósito', 'done' => $deposited],
+            ['key' => 'account', 'title' => __('Crie sua conta'), 'done' => true],
+            ['key' => 'asset', 'title' => __('Escolha um ativo'), 'done' => $traded || AssetViews::any($user)],
+            ['key' => 'trade', 'title' => __('Faça sua primeira operação'), 'done' => $traded],
+            ['key' => 'deposit', 'title' => __('Faça seu primeiro depósito'), 'done' => $deposited],
         ];
 
         $done = count(array_filter($steps, fn (array $step): bool => $step['done']));

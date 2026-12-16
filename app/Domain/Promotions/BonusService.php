@@ -66,7 +66,7 @@ class BonusService
         }
 
         if ($depositCents !== null && $depositCents < $promotion->min_deposit_cents) {
-            throw new BonusRejected('deposit_below_minimum', 'Mínimo de '.Money::format($promotion->min_deposit_cents).'.');
+            throw new BonusRejected('deposit_below_minimum', __('Mínimo de :amount.', ['amount' => Money::format($promotion->min_deposit_cents)]));
         }
 
         return $promotion;

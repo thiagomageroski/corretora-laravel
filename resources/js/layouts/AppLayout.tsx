@@ -15,7 +15,9 @@ import { StatusBar } from '@/components/terminal/StatusBar';
 import { TournamentsPanel } from '@/components/panels/TournamentsPanel';
 import { DepositDialog } from '@/components/wallet/DepositDialog';
 import { WithdrawDialog } from '@/components/wallet/WithdrawDialog';
-import { Drawer, FeedIndicator, Logo, Money, ToastHost } from '@/components/ui';
+import { Drawer, FeedIndicator, LanguageSwitcher, Logo, Money, ToastHost } from '@/components/ui';
+import { pick, useMessages } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 import type { SharedProps } from '@/lib/types';
 import { useAccountPanel } from '@/stores/accountPanel';
 import { useCoupons } from '@/stores/coupons';
@@ -38,8 +40,8 @@ const PANELS: Record<PanelKey, () => ReactNode> = {
 const MOBILE_PANELS: PanelKey[] = ['history', 'promotions'];
 
 const BALANCE_LABELS = {
-    real: 'Saldo real',
-    demo: 'Saldo demo',
+    real: COMMON.realBalance,
+    demo: COMMON.demoBalance,
 } as const;
 
 /** A small green count on a rail or bottom-bar entry. */
@@ -60,7 +62,7 @@ function RailButton({ active, label, icon: Icon, onClick, href, count = 0 }: { a
             {active && <span className="absolute top-3 bottom-3 -left-1.5 w-[3px] rounded-r-full bg-accent shadow-[0_0_14px_2px_var(--color-accent)]" aria-hidden="true" />}
             <Icon size={20} className={`transition-transform duration-200 group-hover:scale-110 ${active ? 'text-accent' : ''}`} aria-hidden="true" />
             <span className="max-w-full truncate">{label}</span>
-            <CountDot count={count} label={`${count} cupom(ns) para usar`} />
+            <CountDot count={count} label={pick(COMMON.couponsWaiting, { count })} />
         </>
     );
 
@@ -82,7 +84,7 @@ function MobileTab({ active, label, icon: Icon, onClick, href, count = 0 }: { ac
             {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-accent shadow-[0_0_12px_2px_var(--color-accent)]" aria-hidden="true" />}
             <Icon size={19} aria-hidden="true" />
             {label}
-            <CountDot count={count} label={`${count} cupom(ns) para usar`} />
+            <CountDot count={count} label={pick(COMMON.couponsWaiting, { count })} />
         </>
     );
 
@@ -98,6 +100,7 @@ function MobileTab({ active, label, icon: Icon, onClick, href, count = 0 }: { ac
 }
 
 export default function AppLayout({ children, fullHeight = false }: { children: ReactNode; fullHeight?: boolean }) {
+    const t = useMessages(COMMON);
     const { url, props } = usePage<SharedProps>();
     const accountPanel = useAccountPanel();
     const hideBalance = usePreferences((state) => state.preferences.hide_balance);
@@ -181,20 +184,21 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
     }, [panel, closePanel]);
 
     const visiblePanel = panel ?? shownPanel;
-    const panelTitle = PANEL_ITEMS.find((item) => item.key === visiblePanel)?.title ?? 'Menu';
+    const panelTitleEntry = PANEL_ITEMS.find((item) => item.key === visiblePanel)?.title;
+    const panelTitle = panelTitleEntry ? pick(panelTitleEntry) : t('menu');
 
     return (
         <div className="flex h-dvh flex-col">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 {/* A narrow, fixed rail: each entry is its icon over its name, so the chart keeps the width. */}
-                <nav aria-label="Principal" className="thin-scroll hidden w-[76px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-ink-800/80 bg-gradient-to-b from-ink-900 to-ink-950/95 px-1.5 py-3 lg:flex">
-                    <Link href="/" className="mb-4 flex h-9 shrink-0 items-center" aria-label="Nivora, página inicial">
+                <nav aria-label={t('main')} className="thin-scroll hidden w-[76px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-ink-800/80 bg-gradient-to-b from-ink-900 to-ink-950/95 px-1.5 py-3 lg:flex">
+                    <Link href="/" className="mb-4 flex h-9 shrink-0 items-center" aria-label={t('homePage')}>
                         <Logo compact />
                     </Link>
 
-                    <RailButton href="/negociar" label="Negociar" icon={ChartCandlestick} active={onTrading && panel === null} />
+                    <RailButton href="/negociar" label={t('trade')} icon={ChartCandlestick} active={onTrading && panel === null} />
                     {PANEL_ITEMS.map((item) => (
-                        <RailButton key={item.key} label={item.label} icon={item.icon} active={panel === item.key} onClick={() => togglePanel(item.key)} count={item.key === 'promotions' ? couponsWaiting : 0} />
+                        <RailButton key={item.key} label={pick(item.label)} icon={item.icon} active={panel === item.key} onClick={() => togglePanel(item.key)} count={item.key === 'promotions' ? couponsWaiting : 0} />
                     ))}
                 </nav>
 
@@ -209,7 +213,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
 
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                     <header className="glass relative z-30 flex h-14 shrink-0 items-center gap-2.5 border-b border-ink-800/80 px-3 sm:gap-3 sm:px-4">
-                        <Link href="/" className="hidden sm:block lg:hidden" aria-label="Nivora, página inicial">
+                        <Link href="/" className="hidden sm:block lg:hidden" aria-label={t('homePage')}>
                             <Logo compact />
                         </Link>
                         <span className="hidden sm:inline-flex">
@@ -223,19 +227,19 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                         </span>
 
                         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-                            <button type="button" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4" aria-label="Depositar" onClick={() => openDeposit()}>
+                            <button type="button" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4" aria-label={t('deposit')} onClick={() => openDeposit()}>
                                 <WalletMinimal size={17} aria-hidden="true" />
-                                <span className="hidden sm:inline">Depositar</span>
+                                <span className="hidden sm:inline">{t('deposit')}</span>
                             </button>
                             <div className={`flex h-10 items-center gap-1 rounded-xl border bg-ink-950 px-2.5 sm:pr-1 sm:pl-3 ${isReal ? 'border-real/40' : 'border-ink-800'}`}>
                                 <div className="text-right leading-tight">
-                                    <div className={`text-[9px] font-semibold tracking-wider uppercase ${isReal ? 'text-real' : 'text-text-3'}`}>{BALANCE_LABELS[environment]}</div>
+                                    <div className={`text-[9px] font-semibold tracking-wider uppercase ${isReal ? 'text-real' : 'text-text-3'}`}>{pick(BALANCE_LABELS[environment])}</div>
                                     <Money cents={wallet?.available_cents ?? 0} className="block text-[13px] font-medium" />
                                 </div>
                                 <button
                                     type="button"
-                                    aria-label={hideBalance ? 'Mostrar saldo' : 'Ocultar saldo'}
-                                    title={hideBalance ? 'Mostrar saldo' : 'Ocultar saldo'}
+                                    aria-label={hideBalance ? t('showBalance') : t('hideBalance')}
+                                    title={hideBalance ? t('showBalance') : t('hideBalance')}
                                     className="hidden size-8 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1 sm:grid"
                                     onClick={() =>
                                         void savePreferences({
@@ -247,27 +251,30 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                                 </button>
                             </div>
 
+                            <span className="hidden sm:inline-flex">
+                                <LanguageSwitcher />
+                            </span>
                             <UserMenu onDeposit={() => openDeposit()} />
                         </div>
                     </header>
 
                     <main className={`min-h-0 flex-1 ${fullHeight ? 'overflow-hidden' : 'thin-scroll overflow-y-auto'}`}>{children}</main>
 
-                    <nav aria-label="Principal" className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-4 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden">
-                        <MobileTab href="/negociar" label="Negociar" icon={ChartCandlestick} active={onTrading && panel === null} />
+                    <nav aria-label={t('main')} className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-4 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden">
+                        <MobileTab href="/negociar" label={t('trade')} icon={ChartCandlestick} active={onTrading && panel === null} />
                         {MOBILE_PANELS.map((key) => {
                             const item = PANEL_ITEMS.find((candidate) => candidate.key === key)!;
 
-                            return <MobileTab key={key} label={item.label} icon={item.icon} active={panel === key} onClick={() => togglePanel(key)} count={key === 'promotions' ? couponsWaiting : 0} />;
+                            return <MobileTab key={key} label={pick(item.label)} icon={item.icon} active={panel === key} onClick={() => togglePanel(key)} count={key === 'promotions' ? couponsWaiting : 0} />;
                         })}
-                        <MobileTab label="Mais" icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} />
+                        <MobileTab label={t('more')} icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} />
                     </nav>
                 </div>
             </div>
 
             <StatusBar supportEmail={props.supportEmail ?? null} />
 
-            <Drawer open={accountPanel.open} title="Minha conta" onClose={accountPanel.close}>
+            <Drawer open={accountPanel.open} title={t('myAccount')} onClose={accountPanel.close}>
                 <AccountSettings />
             </Drawer>
             <DepositDialog open={deposit.open} onClose={closeDeposit} coupon={deposit.coupon} />

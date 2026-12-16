@@ -7,6 +7,7 @@ import { formatCents } from '@/lib/format';
 import { maskAmount, parseCents, typedAmount } from '@/lib/money';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
+import { defineMessages, useMessages } from '@/lib/i18n';
 
 export type DemoResetLimits = { options_cents: number[]; min_cents: number; max_cents: number };
 
@@ -14,15 +15,30 @@ export type DemoResetLimits = { options_cents: number[]; min_cents: number; max_
  * Small card that sets the demo balance to a typed or suggested amount. The
  * history stays: the reset is one more entry in the statement.
  */
+const MESSAGES = defineMessages({
+    range: ['Escolha um valor entre {min} e {max}.', 'Choose an amount between {min} and {max}.', 'Elige un monto entre {min} y {max}.'],
+    resetDone: ['Saldo demo reiniciado', 'Demo balance reset', 'Saldo demo reiniciado'],
+    newBalanceIs: ['Seu novo saldo é {amount}.', 'Your new balance is {amount}.', 'Tu nuevo saldo es {amount}.'],
+    resetFailed: ['Não foi possível reiniciar o saldo.', 'Could not reset the balance.', 'No se pudo reiniciar el saldo.'],
+    title: ['Reiniciar saldo demo', 'Reset demo balance', 'Reiniciar saldo demo'],
+    intro: ['Escolha o novo saldo virtual. O histórico continua no extrato.', 'Choose the new virtual balance. Your history stays in the statement.', 'Elige el nuevo saldo virtual. El historial sigue en el extracto.'],
+    newBalance: ['Novo saldo', 'New balance', 'Nuevo saldo'],
+    suggested: ['Valores sugeridos', 'Suggested amounts', 'Montos sugeridos'],
+    cancel: ['Cancelar', 'Cancel', 'Cancelar'],
+    resetting: ['Reiniciando…', 'Resetting…', 'Reiniciando…'],
+    reset: ['Reiniciar saldo', 'Reset balance', 'Reiniciar saldo'],
+});
+
 export function DemoResetDialog({ open, onClose, limits }: { open: boolean; onClose: () => void; limits: DemoResetLimits }) {
     const push = useToasts((state) => state.push);
+    const t = useMessages(MESSAGES);
     const refreshWallet = useWallet((state) => state.refresh);
     const [amount, setAmount] = useState(() => typedAmount(limits.options_cents[1] ?? limits.min_cents));
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
     const amountCents = parseCents(amount);
-    const rangeError = amount === '' ? null : amountCents < limits.min_cents || amountCents > limits.max_cents ? `Escolha um valor entre ${formatCents(limits.min_cents)} e ${formatCents(limits.max_cents)}.` : null;
+    const rangeError = amount === '' ? null : amountCents < limits.min_cents || amountCents > limits.max_cents ? t('range', { min: formatCents(limits.min_cents), max: formatCents(limits.max_cents) }) : null;
     const shownError = error ?? rangeError;
 
     const close = () => {
@@ -38,27 +54,27 @@ export function DemoResetDialog({ open, onClose, limits }: { open: boolean; onCl
         try {
             await api('/wallet/demo/reset', { method: 'POST', body: { amount_cents: amountCents } });
             await refreshWallet();
-            push({ tone: 'up', title: 'Saldo demo reiniciado', detail: `Seu novo saldo é ${formatCents(amountCents)}.` });
+            push({ tone: 'up', title: t('resetDone'), detail: t('newBalanceIs', { amount: formatCents(amountCents) }) });
             router.reload({ only: ['wallet', 'entries', 'demoWallet', 'activeWallet'] });
             close();
         } catch (exception) {
-            setError(exception instanceof ApiError ? (exception.firstError('amount_cents') ?? exception.message) : 'Não foi possível reiniciar o saldo.');
+            setError(exception instanceof ApiError ? (exception.firstError('amount_cents') ?? exception.message) : t('resetFailed'));
         } finally {
             setBusy(false);
         }
     };
 
     return (
-        <Modal open={open} title="Reiniciar saldo demo" onClose={close}>
+        <Modal open={open} title={t('title')} onClose={close}>
             <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
-                <p className="-mt-2 text-[13px] leading-relaxed text-text-2">Escolha o novo saldo virtual. O histórico continua no extrato.</p>
+                <p className="-mt-2 text-[13px] leading-relaxed text-text-2">{t('intro')}</p>
 
                 <div>
                     <div
                         className={`rounded-2xl bg-ink-950/70 px-4 pt-3 pb-3.5 ring-1 transition-shadow duration-150 motion-reduce:transition-none ${shownError ? 'ring-down/70' : 'ring-ink-800 focus-within:ring-2 focus-within:ring-accent/60'}`}
                     >
                         <label htmlFor="demo-reset-amount" className="text-[11px] font-semibold text-text-3">
-                            Novo saldo
+                            {t('newBalance')}
                         </label>
                         <div className="mt-1 flex items-baseline gap-2">
                             <span className="text-[18px] font-semibold text-text-3">R$</span>
@@ -84,7 +100,7 @@ export function DemoResetDialog({ open, onClose, limits }: { open: boolean; onCl
                     </p>
                 </div>
 
-                <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Valores sugeridos">
+                <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t('suggested')}>
                     {limits.options_cents.map((cents) => (
                         <button
                             key={cents}
@@ -103,11 +119,11 @@ export function DemoResetDialog({ open, onClose, limits }: { open: boolean; onCl
 
                 <div className="mt-1 grid grid-cols-2 gap-2">
                     <button type="button" className="btn btn-ghost h-11 border border-ink-700" onClick={close}>
-                        Cancelar
+                        {t('cancel')}
                     </button>
                     <button type="submit" className="btn btn-primary h-11" disabled={busy || amount === '' || rangeError !== null}>
                         <RotateCcw size={16} className="shrink-0" aria-hidden="true" />
-                        {busy ? 'Reiniciando…' : 'Reiniciar saldo'}
+                        {busy ? t('resetting') : t('reset')}
                     </button>
                 </div>
             </form>

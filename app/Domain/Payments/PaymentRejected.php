@@ -6,7 +6,8 @@ use RuntimeException;
 
 /**
  * A deposit or withdrawal request refused by a platform rule or
- * by the provider. The code is stable for the client; the message is for people.
+ * by the provider. The code is stable for the client; the message is for people,
+ * in the language of the request.
  */
 final class PaymentRejected extends RuntimeException
 {
@@ -39,7 +40,7 @@ final class PaymentRejected extends RuntimeException
 
     public function __construct(public readonly string $reason, ?string $detail = null)
     {
-        $message = self::MESSAGES[$reason] ?? 'Solicitação recusada.';
+        $message = __(self::MESSAGES[$reason] ?? 'Solicitação recusada.');
 
         parent::__construct($detail === null ? $message : "{$message} {$detail}");
     }

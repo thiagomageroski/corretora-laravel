@@ -1,3 +1,10 @@
+import { activeIntl, pick, type Entry } from '@/lib/i18n';
+
+/**
+ * Amounts stay in the Brazilian format in every language: the platform trades in
+ * reais, and the amount fields parse what they show. Dates and words follow the
+ * language picked in the header.
+ */
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 let displayTimezone: string | undefined;
@@ -7,6 +14,20 @@ let displayTimezone: string | undefined;
  */
 export function setDisplayTimezone(timezone: string): void {
     displayTimezone = timezone === 'auto' ? undefined : timezone;
+}
+
+/**
+ * Labels that read in the active language whenever they are looked up, so they
+ * can be used like a plain map ("RESULT_LABELS[result]", "Object.values(...)").
+ */
+function localizedLabels(entries: Record<string, Entry>): Readonly<Record<string, string>> {
+    const labels: Record<string, string> = {};
+
+    for (const [code, entry] of Object.entries(entries)) {
+        Object.defineProperty(labels, code, { enumerable: true, get: () => pick(entry) });
+    }
+
+    return labels;
 }
 
 export function formatCents(cents: number): string {
@@ -54,15 +75,15 @@ export function changePercent(price: string | number, open: string | number | nu
 export function formatDateTime(iso: string | null | undefined): string {
     if (!iso) return '—';
 
-    return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium', timeZone: displayTimezone });
+    return new Date(iso).toLocaleString(activeIntl(), { dateStyle: 'short', timeStyle: 'medium', timeZone: displayTimezone });
 }
 
 export function formatChartTime(unixSeconds: number): string {
-    return new Date(unixSeconds * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium', timeZone: displayTimezone });
+    return new Date(unixSeconds * 1000).toLocaleString(activeIntl(), { dateStyle: 'short', timeStyle: 'medium', timeZone: displayTimezone });
 }
 
 export function formatClock(date: Date): string {
-    return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short', timeZone: displayTimezone });
+    return date.toLocaleTimeString(activeIntl(), { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short', timeZone: displayTimezone });
 }
 
 export function formatDuration(seconds: number): string {
@@ -96,13 +117,14 @@ export function breakEvenRate(payoutBps: number): number {
 export function formatTickMark(time: unknown, tickMarkType: number): string {
     const date = new Date((time as number) * 1000);
     const timeZone = displayTimezone;
+    const locale = activeIntl();
 
-    if (tickMarkType === 0) return date.toLocaleDateString('pt-BR', { year: 'numeric', timeZone });
-    if (tickMarkType === 1) return date.toLocaleDateString('pt-BR', { month: 'short', timeZone }).replace('.', '');
-    if (tickMarkType === 2) return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone });
-    if (tickMarkType === 4) return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone });
+    if (tickMarkType === 0) return date.toLocaleDateString(locale, { year: 'numeric', timeZone });
+    if (tickMarkType === 1) return date.toLocaleDateString(locale, { month: 'short', timeZone }).replace('.', '');
+    if (tickMarkType === 2) return date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', timeZone });
+    if (tickMarkType === 4) return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone });
 
-    return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone });
+    return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone });
 }
 
 const PROVIDER_NAMES: Record<string, string> = { binance: 'Binance', twelvedata: 'Twelve Data' };
@@ -112,11 +134,11 @@ export function providerName(code: string): string {
 }
 
 export function providerLabel(asset: { provider: string | null; provider_configured: boolean }): string {
-    if (!asset.provider) return 'Não configurada';
+    if (!asset.provider) return pick(['Não configurada', 'Not configured', 'No configurada']);
 
     const name = providerName(asset.provider);
 
-    return asset.provider_configured ? name : `${name} (sem chave)`;
+    return asset.provider_configured ? name : pick(['{name} (sem chave)', '{name} (no key)', '{name} (sin clave)'], { name });
 }
 
 /**
@@ -130,61 +152,61 @@ export function rangePosition(price: string | number | null | undefined, low: st
     return Math.min(100, Math.max(0, ((value - floor) / (ceiling - floor)) * 100));
 }
 
-export const RESULT_LABELS: Record<string, string> = {
-    won: 'Positivo',
-    lost: 'Negativo',
-    neutral: 'Neutro',
-    voided: 'Anulada',
-};
+export const RESULT_LABELS = localizedLabels({
+    won: ['Positivo', 'Win', 'Positivo'],
+    lost: ['Negativo', 'Loss', 'Negativo'],
+    neutral: ['Neutro', 'Neutral', 'Neutro'],
+    voided: ['Anulada', 'Voided', 'Anulada'],
+});
 
-export const ENTRY_LABELS: Record<string, string> = {
-    demo_grant: 'Saldo virtual inicial',
-    demo_reset: 'Reinício do saldo',
-    position_reserve: 'Reserva de operação',
-    position_settlement: 'Liquidação de operação',
-    deposit_credit: 'Depósito PIX',
-    deposit_reversal: 'Estorno de depósito',
-    withdrawal_reserve: 'Saque solicitado',
-    withdrawal_payout: 'Saque enviado',
-    withdrawal_release: 'Saque devolvido',
-    admin_adjustment: 'Ajuste administrativo',
-    tournament_grant: 'Saldo inicial do torneio',
-    tournament_fee: 'Inscrição em torneio',
-    tournament_refund: 'Devolução de inscrição em torneio',
-    tournament_prize: 'Prêmio de torneio',
-    bonus_credit: 'Bônus de depósito',
-    bonus_forfeit: 'Bônus cancelado',
-};
+export const ENTRY_LABELS = localizedLabels({
+    demo_grant: ['Saldo virtual inicial', 'Initial virtual balance', 'Saldo virtual inicial'],
+    demo_reset: ['Reinício do saldo', 'Balance reset', 'Reinicio del saldo'],
+    position_reserve: ['Reserva de operação', 'Trade reserve', 'Reserva de operación'],
+    position_settlement: ['Liquidação de operação', 'Trade settlement', 'Liquidación de operación'],
+    deposit_credit: ['Depósito PIX', 'PIX deposit', 'Depósito PIX'],
+    deposit_reversal: ['Estorno de depósito', 'Deposit reversal', 'Reversión de depósito'],
+    withdrawal_reserve: ['Saque solicitado', 'Withdrawal requested', 'Retiro solicitado'],
+    withdrawal_payout: ['Saque enviado', 'Withdrawal sent', 'Retiro enviado'],
+    withdrawal_release: ['Saque devolvido', 'Withdrawal returned', 'Retiro devuelto'],
+    admin_adjustment: ['Ajuste administrativo', 'Administrative adjustment', 'Ajuste administrativo'],
+    tournament_grant: ['Saldo inicial do torneio', 'Tournament starting balance', 'Saldo inicial del torneo'],
+    tournament_fee: ['Inscrição em torneio', 'Tournament entry fee', 'Inscripción en torneo'],
+    tournament_refund: ['Devolução de inscrição em torneio', 'Tournament entry refund', 'Devolución de inscripción en torneo'],
+    tournament_prize: ['Prêmio de torneio', 'Tournament prize', 'Premio de torneo'],
+    bonus_credit: ['Bônus de depósito', 'Deposit bonus', 'Bono de depósito'],
+    bonus_forfeit: ['Bônus cancelado', 'Bonus cancelled', 'Bono cancelado'],
+});
 
-export const CATEGORY_LABELS: Record<string, string> = {
-    forex: 'Pares de moedas',
-    crypto: 'Criptoativos',
-    stocks: 'Empresas globais',
-    indices: 'Bolsas mundiais',
-    commodities: 'Metais, energia e agro',
-    etfs: 'Fundos negociados',
-};
+export const CATEGORY_LABELS = localizedLabels({
+    forex: ['Pares de moedas', 'Currency pairs', 'Pares de divisas'],
+    crypto: ['Criptoativos', 'Crypto assets', 'Criptoactivos'],
+    stocks: ['Empresas globais', 'Global companies', 'Empresas globales'],
+    indices: ['Bolsas mundiais', 'World indices', 'Bolsas mundiales'],
+    commodities: ['Metais, energia e agro', 'Metals, energy and agriculture', 'Metales, energía y agro'],
+    etfs: ['Fundos negociados', 'Exchange-traded funds', 'Fondos cotizados'],
+});
 
 /** Hour and minute, for lists of operations and events. */
 export function formatTime(iso: string): string {
-    return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: displayTimezone });
+    return new Date(iso).toLocaleTimeString(activeIntl(), { hour: '2-digit', minute: '2-digit', timeZone: displayTimezone });
 }
 
 /** Day and short month, as in "10 set". */
 export function formatDayMonth(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: displayTimezone }).replace('.', '').replace(' de ', ' ');
+    return new Date(iso).toLocaleDateString(activeIntl(), { day: '2-digit', month: 'short', timeZone: displayTimezone }).replace('.', '').replace(' de ', ' ');
 }
 
 /** Day, short month and year, as in "21 dez 2026". */
 export function formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimezone }).replace(/\./g, '').replace(/ de /g, ' ');
+    return new Date(iso).toLocaleDateString(activeIntl(), { day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimezone }).replace(/\./g, '').replace(/ de /g, ' ');
 }
 
 /** Days, hours or minutes left, for tournaments and coupons. */
 export function formatTimeLeft(milliseconds: number): string {
     const minutes = Math.max(0, Math.floor(milliseconds / 60_000));
 
-    if (minutes >= 2 * 24 * 60) return `${Math.floor(minutes / (24 * 60))} dias`;
+    if (minutes >= 2 * 24 * 60) return pick(['{days} dias', '{days} days', '{days} días'], { days: Math.floor(minutes / (24 * 60)) });
     if (minutes >= 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 
     return formatCountdown(milliseconds);
@@ -197,5 +219,5 @@ export function dayKey(iso: string | Date): string {
 
 /** Weekday, day and month, as in "sexta-feira, 11 de dezembro". */
 export function formatWeekday(iso: string): string {
-    return new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: displayTimezone });
+    return new Date(iso).toLocaleDateString(activeIntl(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: displayTimezone });
 }

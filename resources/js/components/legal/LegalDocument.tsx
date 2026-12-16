@@ -2,11 +2,25 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Building2, CalendarDays, Info, Mail, Scale, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import PublicLayout from '@/layouts/PublicLayout';
-import { useTranslation } from '@/lib/i18n';
+import { defineMessages, useMessages, useTranslation } from '@/lib/i18n';
 import { LEGAL_DOCUMENTS, LEGAL_UPDATED_AT, type LegalEntity } from '@/lib/legal';
 import type { SharedProps } from '@/lib/types';
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
+
+const MESSAGES = defineMessages({
+    legalCenter: ['Central jurídica', 'Legal center', 'Centro legal'],
+    updatedAt: ['Última atualização: {date}', 'Last updated: {date}', 'Última actualización: {date}'],
+    documents: ['Documentos jurídicos', 'Legal documents', 'Documentos legales'],
+    onThisPage: ['Nesta página', 'On this page', 'En esta página'],
+    support: ['Atendimento', 'Support', 'Atención al cliente'],
+    privacy: ['Privacidade e dados pessoais', 'Privacy and personal data', 'Privacidad y datos personales'],
+    noEmail: [
+        'Pedidos sobre sua conta podem ser feitos, depois de entrar, em Minha conta.',
+        'Requests about your account can be made in My account after signing in.',
+        'Las solicitudes sobre tu cuenta se pueden hacer en Mi cuenta después de iniciar sesión.',
+    ],
+});
 
 /** The section being read: the last heading that has scrolled past the top third of the screen. */
 function useActiveSection(ids: string[]): string | null {
@@ -45,6 +59,8 @@ function useActiveSection(ids: string[]): string | null {
 export function LegalDocument({ title, summary, sections, children }: { title: string; summary: ReactNode; sections: LegalSection[]; children?: ReactNode }) {
     const { url } = usePage<SharedProps>();
     const { locale, intl, t } = useTranslation();
+    const m = useMessages(MESSAGES);
+    const updatedAt = new Date(`${LEGAL_UPDATED_AT}T12:00:00`).toLocaleDateString(intl, { dateStyle: 'long' });
     const [ids] = useState(() => sections.map((section) => section.id));
     const active = useActiveSection(ids);
     const path = url.split(/[?#]/)[0];
@@ -57,22 +73,22 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
                 <div className="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-text-2 uppercase">
                         <Scale size={13} className="text-accent" aria-hidden="true" />
-                        Central jurídica
+                        {m('legalCenter')}
                     </span>
                     <h1 className="mt-4 text-3xl font-bold tracking-tight text-text-1 sm:text-4xl">{title}</h1>
                     <div className="mt-4 max-w-3xl text-[15px] leading-relaxed text-text-2">{summary}</div>
                     <p className="mt-4 flex items-center gap-1.5 text-xs text-text-3">
                         <CalendarDays size={13} aria-hidden="true" />
-                        Última atualização: {LEGAL_UPDATED_AT}
+                        {m('updatedAt', { date: updatedAt })}
                     </p>
                     {locale !== 'pt_BR' && (
                         <p className="mt-4 flex max-w-3xl items-start gap-2 rounded-xl border border-ink-700 bg-ink-900 px-3.5 py-2.5 text-[13px] text-text-2" lang={intl}>
                             <Info size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                            {t('legal.onlyPortuguese')}
+                            {t('legal.translationNotice')}
                         </p>
                     )}
 
-                    <nav aria-label="Documentos jurídicos" className="thin-scroll -mx-4 mt-8 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+                    <nav aria-label={m('documents')} className="thin-scroll -mx-4 mt-8 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
                         {LEGAL_DOCUMENTS.map((document) => {
                             const current = document.href === path;
 
@@ -93,8 +109,8 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
 
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-14">
                 <aside className="hidden lg:block">
-                    <nav aria-label="Nesta página" className="sticky top-24 flex flex-col gap-0.5 border-l border-ink-800">
-                        <span className="mb-2 pl-4 text-[11px] font-semibold tracking-wide text-text-3 uppercase">Nesta página</span>
+                    <nav aria-label={m('onThisPage')} className="sticky top-24 flex flex-col gap-0.5 border-l border-ink-800">
+                        <span className="mb-2 pl-4 text-[11px] font-semibold tracking-wide text-text-3 uppercase">{m('onThisPage')}</span>
                         {sections.map((section, index) => (
                             <a
                                 key={section.id}
@@ -196,9 +212,10 @@ export function DocLink({ href, children }: { href: string; children: ReactNode 
 /** Who runs the platform and how to reach it, from what the admin panel has filled in. */
 export function CompanyCard({ company }: { company: LegalEntity }) {
     const { appName } = usePage<SharedProps>().props;
+    const m = useMessages(MESSAGES);
     const emails = [
-        company.contact_email && { label: 'Atendimento', email: company.contact_email },
-        company.privacy_email && company.privacy_email !== company.contact_email && { label: 'Privacidade e dados pessoais', email: company.privacy_email },
+        company.contact_email && { label: m('support'), email: company.contact_email },
+        company.privacy_email && company.privacy_email !== company.contact_email && { label: m('privacy'), email: company.privacy_email },
     ].filter((item): item is { label: string; email: string } => Boolean(item));
 
     return (
@@ -224,7 +241,7 @@ export function CompanyCard({ company }: { company: LegalEntity }) {
             ) : (
                 <div className="flex items-start gap-2.5 text-[13px] text-text-3">
                     <Mail size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                    Pedidos sobre sua conta podem ser feitos, depois de entrar, em Minha conta.
+                    {m('noEmail')}
                 </div>
             )}
         </div>

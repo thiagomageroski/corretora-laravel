@@ -13,6 +13,7 @@ import { useWallet } from '@/stores/wallet';
 import { PixMark } from './DepositPanel';
 import { WITHDRAWAL_STATUS } from './PaymentHistory';
 import { WalletDialog } from './WalletDialog';
+import { defineMessages, rich, translator } from '@/lib/i18n';
 
 /** Random PIX keys are UUIDs: 32 hex digits grouped 8-4-4-4-12. */
 function maskRandomKey(value: string): string {
@@ -39,11 +40,92 @@ type KeyType = {
     complete: (value: string) => boolean;
 };
 
+const MESSAGES = defineMessages({
+    phone: ['Celular', 'Mobile', 'Celular'],
+    random: ['Aleatória', 'Random', 'Aleatoria'],
+    frozen: ['Sua conta real está bloqueada para saques. Fale com o suporte.', 'Your real account is blocked for withdrawals. Contact support.', 'Tu cuenta real está bloqueada para retiros. Habla con soporte.'],
+    unavailable: ['Saques indisponíveis no momento. Tente de novo em alguns minutos.', 'Withdrawals are unavailable right now. Try again in a few minutes.', 'Retiros no disponibles por ahora. Inténtalo de nuevo en unos minutos.'],
+    minimum: ['O mínimo é {amount}.', 'The minimum is {amount}.', 'El mínimo es {amount}.'],
+    bonusLocked: ['Parte do saldo está bloqueada pelo bônus.', 'Part of the balance is locked by the bonus.', 'Parte del saldo está bloqueada por el bono.'],
+    overAvailable: ['Maior que o saldo disponível para saque.', 'More than the balance available to withdraw.', 'Mayor que el saldo disponible para retiro.'],
+    maximum: ['O máximo por saque é {amount}.', 'The maximum per withdrawal is {amount}.', 'El máximo por retiro es {amount}.'],
+    invalidCpf: ['CPF inválido. Confira os números.', 'Invalid CPF. Check the numbers.', 'CPF inválido. Revisa los números.'],
+    requestFailed: ['Não foi possível solicitar o saque. Tente de novo.', 'Could not request the withdrawal. Try again.', 'No se pudo solicitar el retiro. Inténtalo de nuevo.'],
+    canceled: ['Saque cancelado', 'Withdrawal canceled', 'Retiro cancelado'],
+    backToBalance: ['O valor voltou para o saldo disponível.', 'The amount went back to your available balance.', 'El monto volvió a tu saldo disponible.'],
+    cancelFailed: ['Não foi possível cancelar.', 'Could not cancel.', 'No se pudo cancelar.'],
+    received: ['Pedido recebido', 'Request received', 'Solicitud recibida'],
+    receivedText: ['O valor saiu do saldo disponível e ficou reservado.', 'The amount left your available balance and is reserved.', 'El monto salió del saldo disponible y quedó reservado.'],
+    sending: ['Verificação e envio', 'Review and sending', 'Verificación y envío'],
+    sendingText: ['Conferimos o pedido e enviamos o PIX para a sua chave.', 'We review the request and send the PIX to your key.', 'Revisamos la solicitud y enviamos el PIX a tu clave.'],
+    done: ['Concluído', 'Completed', 'Completado'],
+    doneText: ['Quando o banco confirma, o saque aparece como concluído.', 'Once the bank confirms, the withdrawal shows as completed.', 'Cuando el banco confirma, el retiro aparece como completado.'],
+    requested: ['Saque solicitado', 'Withdrawal requested', 'Retiro solicitado'],
+    to: ['Para {destination}', 'To {destination}', 'Para {destination}'],
+    cancelHint: ['Enquanto estiver em análise, você pode cancelar e o valor volta na hora.', 'While it is under review, you can cancel and the amount comes back right away.', 'Mientras esté en revisión, puedes cancelar y el monto vuelve al instante.'],
+    history: ['Ver histórico', 'See history', 'Ver historial'],
+    finish: ['Concluir', 'Done', 'Listo'],
+    locked: [
+        '<amount/> do seu saldo real (<balance/>) está preso ao bônus até você cumprir o rollover.',
+        '<amount/> of your real balance (<balance/>) is tied to the bonus until you meet the rollover.',
+        '<amount/> de tu saldo real (<balance/>) está ligado al bono hasta que cumplas el rollover.',
+    ],
+    inProgress: ['Saques em andamento', 'Withdrawals in progress', 'Retiros en curso'],
+    canceling: ['Cancelando…', 'Canceling…', 'Cancelando…'],
+    cancel: ['Cancelar', 'Cancel', 'Cancelar'],
+    amount: ['Valor', 'Amount', 'Monto'],
+    howMuch: ['Quanto você quer sacar?', 'How much do you want to withdraw?', '¿Cuánto quieres retirar?'],
+    range: ['De {min} a {max} por saque.', 'From {min} to {max} per withdrawal.', 'De {min} a {max} por retiro.'],
+    withdrawable: ['Disponível para saque', 'Available to withdraw', 'Disponible para retiro'],
+    pixKey: ['Chave PIX', 'PIX key', 'Clave PIX'],
+    destinationKey: ['Chave PIX de destino', 'Destination PIX key', 'Clave PIX de destino'],
+    otherKey: ['ou use outra chave', 'or use another key', 'o usa otra clave'],
+    keyType: ['Tipo de chave PIX', 'PIX key type', 'Tipo de clave PIX'],
+    keyOfType: ['Chave PIX ({type})', 'PIX key ({type})', 'Clave PIX ({type})'],
+    keyHint: ['A chave precisa estar registrada no seu CPF, o mesmo da conta real.', 'The key must be registered under your CPF, the same as the real account.', 'La clave debe estar registrada a tu CPF, el mismo de la cuenta real.'],
+    summary: ['Resumo do saque', 'Withdrawal summary', 'Resumen del retiro'],
+    youRequest: ['Você solicita', 'You request', 'Solicitas'],
+    destination: ['Destino', 'Destination', 'Destino'],
+    fee: ['Tarifa do PIX', 'PIX fee', 'Comisión del PIX'],
+    feeUser: ['Descontada do valor recebido', 'Deducted from the amount received', 'Descontada del monto recibido'],
+    feeNivora: ['Por conta da Nivora', 'Paid by Nivora', 'A cargo de Nivora'],
+    submitting: ['Enviando…', 'Sending…', 'Enviando…'],
+    withdrawAmount: ['Sacar {amount}', 'Withdraw {amount}', 'Retirar {amount}'],
+    request: ['Solicitar saque', 'Request withdrawal', 'Solicitar retiro'],
+    withdraw: ['Sacar', 'Withdraw', 'Retirar'],
+    title: ['Sacar via PIX', 'Withdraw via PIX', 'Retirar vía PIX'],
+    subtitle: ['Para uma chave PIX no seu CPF', 'To a PIX key under your CPF', 'A una clave PIX a tu CPF'],
+    footer: ['Saques só vão para chaves PIX no seu CPF. Transferência processada pela AmploPay.', 'Withdrawals only go to PIX keys under your CPF. Transfer processed by AmploPay.', 'Los retiros solo van a claves PIX a tu CPF. Transferencia procesada por AmploPay.'],
+});
+const t = translator(MESSAGES);
+
 const KEY_TYPES: KeyType[] = [
     { value: 'cpf', label: 'CPF', icon: IdCard, placeholder: '000.000.000-00', maxLength: 14, inputMode: 'numeric', mask: maskCpf, complete: (value) => isValidCpf(value) },
     { value: 'email', label: 'E-mail', icon: Mail, placeholder: 'voce@exemplo.com', maxLength: 77, inputMode: 'email', mask: (value) => value.replace(/\s/g, ''), complete: (value) => /^[^@]+@[^@]+\.[^@]+$/.test(value) },
-    { value: 'phone', label: 'Celular', icon: Smartphone, placeholder: '(11) 99999-9999', maxLength: 19, inputMode: 'tel', mask: formatPhone, complete: (value) => phoneDigits(value).length >= 10 },
-    { value: 'random', label: 'Aleatória', icon: Shuffle, placeholder: '00000000-0000-0000-0000-000000000000', maxLength: 36, inputMode: 'text', mask: maskRandomKey, complete: (value) => value.length === 36 },
+    {
+        value: 'phone',
+        get label() {
+            return t('phone');
+        },
+        icon: Smartphone,
+        placeholder: '(11) 99999-9999',
+        maxLength: 19,
+        inputMode: 'tel',
+        mask: formatPhone,
+        complete: (value) => phoneDigits(value).length >= 10,
+    },
+    {
+        value: 'random',
+        get label() {
+            return t('random');
+        },
+        icon: Shuffle,
+        placeholder: '00000000-0000-0000-0000-000000000000',
+        maxLength: 36,
+        inputMode: 'text',
+        mask: maskRandomKey,
+        complete: (value) => value.length === 36,
+    },
 ];
 
 const IN_PROGRESS: Withdrawal['status'][] = ['requested', 'sending', 'processing'];
@@ -56,8 +138,8 @@ function keyTypeOf(value: string): KeyType {
 
 /** Why the real account cannot send money out right now, if it cannot. */
 function withdrawBlockedReason(realAccount: RealAccountState): string | null {
-    if (realAccount.status === 'frozen') return 'Sua conta real está bloqueada para saques. Fale com o suporte.';
-    if (!realAccount.payments_configured || !realAccount.webhook_ready) return 'Saques indisponíveis no momento. Tente de novo em alguns minutos.';
+    if (realAccount.status === 'frozen') return t('frozen');
+    if (!realAccount.payments_configured || !realAccount.webhook_ready) return t('unavailable');
 
     return null;
 }
@@ -136,13 +218,13 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
         amount === ''
             ? null
             : amountCents < limits.min_cents
-              ? `O mínimo é ${formatCents(limits.min_cents)}.`
+              ? t('minimum', { amount: formatCents(limits.min_cents) })
               : amountCents > withdrawable
                 ? lockedCents > 0 && amountCents <= available
-                    ? 'Parte do saldo está bloqueada pelo bônus.'
-                    : 'Maior que o saldo disponível para saque.'
+                    ? t('bonusLocked')
+                    : t('overAvailable')
                 : amountCents > limits.max_cents
-                  ? `O máximo por saque é ${formatCents(limits.max_cents)}.`
+                  ? t('maximum', { amount: formatCents(limits.max_cents) })
                   : null;
     const amountShownError = errors.amount_cents ?? amountError;
     const amountDone = amountCents > 0 && amountError === null;
@@ -152,7 +234,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
     const savedValue = (saved: SavedPixKey) => keyTypeOf(saved.type).mask(saved.key ?? '');
     const chosenSaved = savedKeys.find((saved) => saved.type === keyType && savedValue(saved) === pixKey) ?? null;
     const keyComplete = selectedType.complete(pixKey);
-    const keyError = keyType === 'cpf' && pixKey.replace(/\D/g, '').length === 11 && !keyComplete ? 'CPF inválido. Confira os números.' : null;
+    const keyError = keyType === 'cpf' && pixKey.replace(/\D/g, '').length === 11 && !keyComplete ? t('invalidCpf') : null;
     const keyShownError = errors.pix_key ?? keyError;
     const destination = keyComplete ? (chosenSaved?.label ? `${chosenSaved.label} · ${selectedType.label}` : `${selectedType.label} ${pixKey}`) : null;
     const ready = blocked === null && amountDone && keyComplete;
@@ -179,7 +261,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                 setErrors(Object.fromEntries(Object.entries(exception.errors).map(([field, list]) => [field, list[0]])) as Errors);
                 setMessage(Object.keys(exception.errors).length === 0 ? exception.message : null);
             } else {
-                setMessage('Não foi possível solicitar o saque. Tente de novo.');
+                setMessage(t('requestFailed'));
             }
         } finally {
             setSubmitting(false);
@@ -191,11 +273,11 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
 
         try {
             await api(`/withdrawals/${id}`, { method: 'DELETE' });
-            push({ tone: 'neutral', title: 'Saque cancelado', detail: 'O valor voltou para o saldo disponível.' });
+            push({ tone: 'neutral', title: t('canceled'), detail: t('backToBalance') });
             void load();
             await afterChange();
         } catch (exception) {
-            push({ tone: 'down', title: exception instanceof ApiError ? exception.message : 'Não foi possível cancelar.' });
+            push({ tone: 'down', title: exception instanceof ApiError ? exception.message : t('cancelFailed') });
         } finally {
             setCanceling(null);
         }
@@ -203,9 +285,9 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
 
     if (requested !== null) {
         const steps = [
-            { title: 'Pedido recebido', text: 'O valor saiu do saldo disponível e ficou reservado.', done: true },
-            { title: 'Verificação e envio', text: 'Conferimos o pedido e enviamos o PIX para a sua chave.', done: false },
-            { title: 'Concluído', text: 'Quando o banco confirma, o saque aparece como concluído.', done: false },
+            { title: t('received'), text: t('receivedText'), done: true },
+            { title: t('sending'), text: t('sendingText'), done: false },
+            { title: t('done'), text: t('doneText'), done: false },
         ];
 
         return (
@@ -215,9 +297,9 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                         <CheckCircle2 size={30} aria-hidden="true" />
                     </span>
                     <div>
-                        <h3 className="text-[17px] font-bold">Saque solicitado</h3>
+                        <h3 className="text-[17px] font-bold">{t('requested')}</h3>
                         <div className="numeric mt-1 text-[30px] leading-tight font-semibold">{formatCents(requested.cents)}</div>
-                        <p className="mt-1 truncate text-xs text-text-3">Para {requested.destination}</p>
+                        <p className="mt-1 truncate text-xs text-text-3">{t('to', { destination: requested.destination })}</p>
                     </div>
                 </div>
 
@@ -238,16 +320,16 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
 
                 <p className="flex items-center justify-center gap-1.5 text-[11px] text-text-3">
                     <Info size={13} aria-hidden="true" />
-                    Enquanto estiver em análise, você pode cancelar e o valor volta na hora.
+                    {t('cancelHint')}
                 </p>
 
                 <div className="grid grid-cols-2 gap-2">
                     <Link href="/transacoes?conta=real" className="btn btn-ghost h-11 border border-ink-700" onClick={onDone}>
                         <ReceiptText size={16} aria-hidden="true" />
-                        Ver histórico
+                        {t('history')}
                     </Link>
                     <button type="button" className="btn btn-primary h-11" onClick={onDone}>
-                        Concluir
+                        {t('finish')}
                     </button>
                 </div>
             </div>
@@ -258,12 +340,12 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
         <div className="flex flex-col gap-5">
             {lockedCents > 0 && (
                 <Notice tone="demo" icon={Lock}>
-                    <Money cents={lockedCents} /> do seu saldo real (<Money cents={available} />) está preso ao bônus até você cumprir o rollover.
+                    {rich(t('locked'), { amount: () => <Money cents={lockedCents} />, balance: () => <Money cents={available} /> })}
                 </Notice>
             )}
 
             {inProgress.length > 0 && (
-                <section aria-label="Saques em andamento" className="flex flex-col gap-1.5">
+                <section aria-label={t('inProgress')} className="flex flex-col gap-1.5">
                     {inProgress.map((withdrawal) => (
                         <div key={withdrawal.id} className="flex items-center gap-3 rounded-xl bg-ink-950/60 p-3 ring-1 ring-ink-800">
                             <Clock3 size={17} className="shrink-0 text-info" aria-hidden="true" />
@@ -278,7 +360,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                             </div>
                             {withdrawal.status === 'requested' && (
                                 <button type="button" className="btn btn-ghost btn-sm shrink-0" disabled={canceling === withdrawal.id} onClick={() => void cancel(withdrawal.id)}>
-                                    {canceling === withdrawal.id ? 'Cancelando…' : 'Cancelar'}
+                                    {canceling === withdrawal.id ? t('canceling') : t('cancel')}
                                 </button>
                             )}
                         </div>
@@ -294,12 +376,12 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
 
             <form className="flex flex-col gap-5" onSubmit={(event) => void submit(event)}>
                 <fieldset disabled={blocked !== null} className="flex flex-col gap-5 disabled:opacity-60">
-                    <Step number={1} done={amountDone} title="Valor">
+                    <Step number={1} done={amountDone} title={t('amount')}>
                         <div
                             className={`rounded-2xl bg-ink-950/70 px-4 pt-3 pb-3.5 ring-1 transition-shadow duration-150 motion-reduce:transition-none ${amountShownError ? 'ring-down/70' : 'ring-ink-800 focus-within:ring-2 focus-within:ring-accent/60'}`}
                         >
                             <label htmlFor="withdraw-amount" className="text-[11px] font-semibold text-text-3">
-                                Quanto você quer sacar?
+                                {t('howMuch')}
                             </label>
                             <div className="mt-1 flex items-baseline gap-2">
                                 <span className="text-[20px] font-semibold text-text-3">R$</span>
@@ -316,21 +398,21 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                                 />
                             </div>
                             <p id="withdraw-amount-hint" className={`mt-1.5 text-xs ${amountShownError ? 'text-down' : 'text-text-3'}`}>
-                                {amountShownError ?? `De ${formatCents(limits.min_cents)} a ${formatCents(limits.max_cents)} por saque.`}
+                                {amountShownError ?? t('range', { min: formatCents(limits.min_cents), max: formatCents(limits.max_cents) })}
                             </p>
                         </div>
                         <p className="mt-2 flex items-center justify-between gap-3 px-1 text-xs text-text-3" aria-live="polite">
                             <span className="flex items-center gap-1.5">
                                 <Wallet size={13} className="text-real" aria-hidden="true" />
-                                Disponível para saque
+                                {t('withdrawable')}
                             </span>
                             <Money cents={withdrawable} className="text-[13px] font-semibold text-text-1" />
                         </p>
                     </Step>
 
-                    <Step number={2} done={keyComplete} title="Chave PIX">
+                    <Step number={2} done={keyComplete} title={t('pixKey')}>
                         {savedKeys.length > 0 && (
-                            <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Chave PIX de destino">
+                            <div className="flex flex-col gap-1.5" role="radiogroup" aria-label={t('destinationKey')}>
                                 {savedKeys.map((saved) => {
                                     const chosen = chosenSaved?.id === saved.id;
                                     const type = keyTypeOf(saved.type);
@@ -362,13 +444,13 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                                 })}
                                 <div className="flex items-center gap-3 pt-1.5 text-[11px] text-text-3" aria-hidden="true">
                                     <span className="h-px flex-1 bg-ink-800" />
-                                    ou use outra chave
+                                    {t('otherKey')}
                                     <span className="h-px flex-1 bg-ink-800" />
                                 </div>
                             </div>
                         )}
 
-                        <div className="segmented flex w-full" role="group" aria-label="Tipo de chave PIX">
+                        <div className="segmented flex w-full" role="group" aria-label={t('keyType')}>
                             {KEY_TYPES.map((type) => (
                                 <button
                                     key={type.value}
@@ -391,7 +473,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                                 id="withdraw-key"
                                 className="field !pl-10 text-[16px] sm:text-[14px]"
                                 autoComplete="off"
-                                aria-label={`Chave PIX (${selectedType.label})`}
+                                aria-label={t('keyOfType', { type: selectedType.label })}
                                 placeholder={selectedType.placeholder}
                                 inputMode={selectedType.inputMode}
                                 maxLength={selectedType.maxLength}
@@ -403,22 +485,22 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                             />
                         </div>
                         <p id="withdraw-key-hint" className={`-mt-1 text-xs ${keyShownError ? 'text-down' : 'text-text-3'}`}>
-                            {keyShownError ?? 'A chave precisa estar registrada no seu CPF, o mesmo da conta real.'}
+                            {keyShownError ?? t('keyHint')}
                         </p>
                     </Step>
 
-                    <dl className="flex flex-col divide-y divide-ink-800/80 rounded-2xl bg-ink-950/50 px-4 text-[12.5px]" aria-label="Resumo do saque">
+                    <dl className="flex flex-col divide-y divide-ink-800/80 rounded-2xl bg-ink-950/50 px-4 text-[12.5px]" aria-label={t('summary')}>
                         <div className="flex items-center justify-between gap-3 py-2.5">
-                            <dt className="text-text-3">Você solicita</dt>
+                            <dt className="text-text-3">{t('youRequest')}</dt>
                             <dd className="numeric text-[14px] font-semibold">{amountDone ? formatCents(amountCents) : '—'}</dd>
                         </div>
                         <div className="flex items-center justify-between gap-3 py-2.5">
-                            <dt className="shrink-0 text-text-3">Destino</dt>
+                            <dt className="shrink-0 text-text-3">{t('destination')}</dt>
                             <dd className="min-w-0 truncate text-right text-text-1">{destination ?? '—'}</dd>
                         </div>
                         <div className="flex items-center justify-between gap-3 py-2.5">
-                            <dt className="text-text-3">Tarifa do PIX</dt>
-                            <dd className="text-right text-text-2">{limits.fee_paid_by_user ? 'Descontada do valor recebido' : 'Por conta da Nivora'}</dd>
+                            <dt className="text-text-3">{t('fee')}</dt>
+                            <dd className="text-right text-text-2">{limits.fee_paid_by_user ? t('feeUser') : t('feeNivora')}</dd>
                         </div>
                     </dl>
 
@@ -432,7 +514,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                     <div className="sticky bottom-0 z-10 -mx-5 -mb-5 bg-gradient-to-t from-ink-900 from-70% to-transparent px-5 pt-4 pb-5">
                         <button type="submit" className="btn btn-primary h-12 w-full text-[15px]" disabled={submitting || !ready}>
                             <ArrowUpFromLine size={17} aria-hidden="true" />
-                            {submitting ? 'Enviando…' : amountDone ? `Sacar ${formatCents(amountCents)}` : 'Solicitar saque'}
+                            {submitting ? t('submitting') : amountDone ? t('withdrawAmount', { amount: formatCents(amountCents) }) : t('request')}
                         </button>
                     </div>
                 </fieldset>
@@ -452,14 +534,14 @@ export function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () =
         <WalletDialog
             open={open}
             onClose={onClose}
-            label="Sacar"
+            label={t('withdraw')}
             icon={<PixMark size={22} />}
-            title="Sacar via PIX"
-            subtitle="Para uma chave PIX no seu CPF"
+            title={t('title')}
+            subtitle={t('subtitle')}
             footer={
                 <>
                     <ShieldCheck size={14} className="shrink-0 text-up" aria-hidden="true" />
-                    Saques só vão para chaves PIX no seu CPF. Transferência processada pela AmploPay.
+                    {t('footer')}
                 </>
             }
         >

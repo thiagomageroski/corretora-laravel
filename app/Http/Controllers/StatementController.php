@@ -50,7 +50,7 @@ class StatementController extends Controller
         return response()->streamDownload(function () use ($wallet, $start): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Data', 'Movimentação', 'Disponível (R$)', 'Reservado (R$)', 'Saldo disponível após (R$)', 'Observação'], ';');
+            fputcsv($out, [__('Data'), __('Movimentação'), __('Disponível (R$)'), __('Reservado (R$)'), __('Saldo disponível após (R$)'), __('Observação')], ';');
 
             $money = fn (int $cents): string => number_format($cents / 100, 2, ',', '.');
 
@@ -61,7 +61,7 @@ class StatementController extends Controller
                 ->each(function (WalletTransaction $entry) use ($out, $money): void {
                     fputcsv($out, [
                         $entry->created_at?->format('d/m/Y H:i:s'),
-                        self::LABELS[$entry->type->value] ?? $entry->type->value,
+                        __(self::LABELS[$entry->type->value] ?? $entry->type->value),
                         $money($entry->available_delta_cents),
                         $money($entry->reserved_delta_cents),
                         $money($entry->available_after_cents),

@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { ArrowRight, ChevronDown, ChevronLeft, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useSidePanel } from '@/stores/sidePanel';
+import { pick } from '@/lib/i18n';
+import { COMMON } from '@/lib/i18n/common';
 
 /**
  * The frame every side container shares: a title with a close button, an
@@ -14,12 +16,12 @@ export function PanelShell({ title, onBack, toolbar, footer, children }: { title
         <div className="flex h-full min-h-0 flex-col">
             <header className="flex h-14 shrink-0 items-center gap-1 border-b border-ink-800 pr-2 pl-4">
                 {onBack && (
-                    <button type="button" aria-label="Voltar" className="-ml-2 grid size-8 shrink-0 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onBack}>
+                    <button type="button" aria-label={pick(COMMON.back)} className="-ml-2 grid size-8 shrink-0 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onBack}>
                         <ChevronLeft size={18} aria-hidden="true" />
                     </button>
                 )}
                 <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold">{title}</h2>
-                <button type="button" aria-label="Fechar" className="grid size-8 shrink-0 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1" onClick={close}>
+                <button type="button" aria-label={pick(COMMON.close)} className="grid size-8 shrink-0 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1" onClick={close}>
                     <X size={17} aria-hidden="true" />
                 </button>
             </header>
@@ -87,7 +89,7 @@ export function FullPageLink({ href, children }: { href: string; children: React
 
 export function PanelSkeleton({ rows = 6 }: { rows?: number }) {
     return (
-        <div className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Carregando">
+        <div className="flex flex-col gap-2 p-3" aria-busy="true" aria-label={pick(COMMON.loading)}>
             {Array.from({ length: rows }, (_, index) => (
                 <div key={index} className="skeleton h-14 rounded-xl" />
             ))}

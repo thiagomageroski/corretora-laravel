@@ -1,5 +1,8 @@
+import { defineMessages, getActiveLocale, pick } from '@/lib/i18n';
+
 /**
- * Portuguese names and short explanations for the economic calendar's events.
+ * Portuguese names for the economic calendar's events, and short explanations
+ * of them in every language.
  * The feed (Forex Factory) titles events in English with a fairly fixed
  * vocabulary, so known titles are translated piece by piece; anything not
  * recognised keeps its original title. Explanations describe what kind of
@@ -159,8 +162,13 @@ const PERIODS: [string, string][] = [
     [' 3m/3m', 'trimestral'],
 ];
 
-/** The event's name in Portuguese, or null when the title is not recognised. */
+/**
+ * The event's name in Portuguese, or null when the title is not recognised.
+ * Other languages keep the feed's English title, the name traders know.
+ */
 export function translatedEventTitle(title: string): string | null {
+    if (getActiveLocale() !== 'pt_BR') return null;
+
     const trimmed = title.trim();
     const speaks = trimmed.match(/^(.+) Speaks$/);
 
@@ -213,91 +221,159 @@ export function translatedEventTitle(title: string): string | null {
     return `${place ? `${place}: ` : ''}${name}${details ? ` (${details})` : ''}`;
 }
 
-const COUNTRIES: Record<string, string> = {
-    USD: 'dos Estados Unidos',
-    EUR: 'da Zona do Euro',
-    GBP: 'do Reino Unido',
-    JPY: 'do Japão',
-    AUD: 'da Austrália',
-    NZD: 'da Nova Zelândia',
-    CAD: 'do Canadá',
-    CHF: 'da Suíça',
-    CNY: 'da China',
-};
+const COUNTRIES = defineMessages({
+    USD: [' dos Estados Unidos', ' in the United States', ' de Estados Unidos'],
+    EUR: [' da Zona do Euro', ' in the Eurozone', ' de la zona del euro'],
+    GBP: [' do Reino Unido', ' in the United Kingdom', ' del Reino Unido'],
+    JPY: [' do Japão', ' in Japan', ' de Japón'],
+    AUD: [' da Austrália', ' in Australia', ' de Australia'],
+    NZD: [' da Nova Zelândia', ' in New Zealand', ' de Nueva Zelanda'],
+    CAD: [' do Canadá', ' in Canada', ' de Canadá'],
+    CHF: [' da Suíça', ' in Switzerland', ' de Suiza'],
+    CNY: [' da China', ' in China', ' de China'],
+});
+
+const DESCRIPTIONS = defineMessages({
+    currency: ['o {code}', 'the {code}', 'el {code}'],
+    holidayAll: [
+        'Feriado em vários mercados. A liquidez fica menor e os movimentos podem ser mais lentos ou irregulares.',
+        'Holiday in several markets. Liquidity is thinner and moves can be slower or choppier.',
+        'Feriado en varios mercados. La liquidez es menor y los movimientos pueden ser más lentos o irregulares.',
+    ],
+    eventAll: [
+        'Evento que afeta vários mercados ao mesmo tempo. Quando o resultado foge do esperado, as moedas costumam se mover.',
+        'Event that affects several markets at once. When the outcome differs from expectations, currencies tend to move.',
+        'Evento que afecta a varios mercados a la vez. Cuando el resultado se aleja de lo esperado, las monedas suelen moverse.',
+    ],
+    holiday: [
+        'Feriado{where}. Os mercados locais ficam fechados ou com pouca liquidez, e os movimentos podem ser mais lentos ou irregulares.',
+        'Holiday{where}. Local markets are closed or thin, and moves can be slower or choppier.',
+        'Feriado{where}. Los mercados locales cierran o tienen poca liquidez, y los movimientos pueden ser más lentos o irregulares.',
+    ],
+    rate: [
+        'Decisão do banco central{where} sobre a taxa básica de juros. Juros acima do esperado costumam fortalecer {currency}; abaixo do esperado, enfraquecê-lo. Está entre os eventos de maior volatilidade.',
+        'Central bank decision{where} on the policy interest rate. Rates above expectations tend to strengthen {currency}; below expectations, to weaken it. It is among the most volatile events.',
+        'Decisión del banco central{where} sobre la tasa de interés de referencia. Tasas por encima de lo esperado suelen fortalecer {currency}; por debajo, debilitarlo. Está entre los eventos de mayor volatilidad.',
+    ],
+    talk: [
+        'Comunicação de autoridades econômicas{where}. Não traz um número, mas sinais sobre os próximos passos dos juros e da economia podem mover {currency} com força enquanto acontece.',
+        'Communication from economic authorities{where}. It brings no figure, but hints about the next steps for rates and the economy can move {currency} strongly while it happens.',
+        'Comunicación de autoridades económicas{where}. No trae un número, pero las señales sobre los próximos pasos de las tasas y la economía pueden mover {currency} con fuerza mientras ocurre.',
+    ],
+    inflation: [
+        'Mede a variação de preços{where}. Inflação acima da previsão aumenta a chance de juros mais altos, o que costuma fortalecer {currency}; abaixo da previsão, o efeito tende a ser o contrário.',
+        'Measures the change in prices{where}. Inflation above the forecast raises the chance of higher rates, which tends to strengthen {currency}; below the forecast, the effect tends to be the opposite.',
+        'Mide la variación de precios{where}. Una inflación por encima de la previsión aumenta la probabilidad de tasas más altas, lo que suele fortalecer {currency}; por debajo, el efecto tiende a ser el contrario.',
+    ],
+    unemployment: [
+        'Mostra quantas pessoas estão sem emprego{where}. Um número acima da previsão indica economia mais fraca e costuma pesar sobre {currency}; abaixo da previsão, tende a ajudar.',
+        'Shows how many people are out of work{where}. A figure above the forecast signals a weaker economy and tends to weigh on {currency}; below the forecast, it tends to help.',
+        'Muestra cuántas personas están sin empleo{where}. Un número por encima de la previsión indica una economía más débil y suele pesar sobre {currency}; por debajo, tiende a ayudar.',
+    ],
+    employment: [
+        'Mostra a saúde do mercado de trabalho{where}. Mais empregos e salários acima da previsão costumam fortalecer {currency}; números fracos tendem a enfraquecê-lo.',
+        'Shows the health of the labor market{where}. More jobs and wages above the forecast tend to strengthen {currency}; weak numbers tend to weaken it.',
+        'Muestra la salud del mercado laboral{where}. Más empleos y salarios por encima de la previsión suelen fortalecer {currency}; números débiles tienden a debilitarlo.',
+    ],
+    gdp: [
+        'Mede o crescimento da economia{where}, a visão mais ampla da atividade. Crescimento acima da previsão costuma fortalecer {currency}; abaixo, enfraquecê-lo.',
+        'Measures economic growth{where}, the broadest view of activity. Growth above the forecast tends to strengthen {currency}; below, to weaken it.',
+        'Mide el crecimiento de la economía{where}, la visión más amplia de la actividad. Un crecimiento por encima de la previsión suele fortalecer {currency}; por debajo, debilitarlo.',
+    ],
+    pmi: [
+        'Pesquisa com empresas{where} sobre produção, encomendas e emprego. Nos PMIs, acima de 50 indica expansão e abaixo de 50, contração. Resultado melhor que a previsão costuma favorecer {currency}.',
+        'Survey of businesses{where} on output, orders and employment. In PMIs, above 50 means expansion and below 50, contraction. A result better than the forecast tends to favor {currency}.',
+        'Encuesta a empresas{where} sobre producción, pedidos y empleo. En los PMI, por encima de 50 indica expansión y por debajo de 50, contracción. Un resultado mejor que la previsión suele favorecer {currency}.',
+    ],
+    sentiment: [
+        'Pesquisa de confiança{where}: como consumidores ou empresas veem a economia. Confiança acima da previsão costuma antecipar mais gastos e investimento, o que favorece {currency}.',
+        'Confidence survey{where}: how consumers or businesses see the economy. Confidence above the forecast tends to signal more spending and investment, which favors {currency}.',
+        'Encuesta de confianza{where}: cómo ven la economía los consumidores o las empresas. Una confianza por encima de la previsión suele anticipar más gasto e inversión, lo que favorece {currency}.',
+    ],
+    retail: [
+        'Mostra o consumo{where}, um dos motores da economia. Vendas e gastos acima da previsão costumam fortalecer {currency}; abaixo, enfraquecê-lo.',
+        'Shows consumption{where}, one of the engines of the economy. Sales and spending above the forecast tend to strengthen {currency}; below, to weaken it.',
+        'Muestra el consumo{where}, uno de los motores de la economía. Ventas y gastos por encima de la previsión suelen fortalecer {currency}; por debajo, debilitarlo.',
+    ],
+    housing: [
+        'Indicador do setor imobiliário{where}, sensível aos juros e à confiança das famílias. Números acima da previsão costumam favorecer {currency}.',
+        'Housing sector indicator{where}, sensitive to rates and household confidence. Figures above the forecast tend to favor {currency}.',
+        'Indicador del sector inmobiliario{where}, sensible a las tasas y a la confianza de los hogares. Números por encima de la previsión suelen favorecer {currency}.',
+    ],
+    balance: [
+        'Mostra o saldo entre o que entra e o que sai{where}. Um saldo melhor que a previsão costuma aumentar a procura pela moeda e favorecer {currency}.',
+        'Shows the balance between what comes in and what goes out{where}. A balance better than the forecast tends to raise demand for the currency and favor {currency}.',
+        'Muestra el saldo entre lo que entra y lo que sale{where}. Un saldo mejor que la previsión suele aumentar la demanda de la moneda y favorecer {currency}.',
+    ],
+    energy: [
+        'Mostra a variação dos estoques de energia nos Estados Unidos. Estoques acima da previsão costumam pressionar o preço do petróleo para baixo; abaixo, para cima. Afeta também moedas ligadas a commodities, como o CAD.',
+        'Shows the change in U.S. energy inventories. Inventories above the forecast tend to push oil prices down; below, up. It also affects commodity-linked currencies such as the CAD.',
+        'Muestra la variación de las existencias de energía en Estados Unidos. Existencias por encima de la previsión suelen presionar el precio del petróleo a la baja; por debajo, al alza. También afecta a monedas ligadas a materias primas, como el CAD.',
+    ],
+    auction: [
+        'Venda de títulos do governo{where}. A procura e os juros pagos no leilão indicam a confiança dos investidores e podem mover {currency}.',
+        'Sale of government bonds{where}. Demand and the yields paid at the auction show investor confidence and can move {currency}.',
+        'Venta de bonos del gobierno{where}. La demanda y los rendimientos pagados en la subasta indican la confianza de los inversores y pueden mover {currency}.',
+    ],
+    generic: [
+        'Indicador econômico{where}. Quando o resultado sai diferente da previsão, {currency} costuma se mover, e quanto maior a importância do evento, maior tende a ser o movimento.',
+        'Economic indicator{where}. When the result differs from the forecast, {currency} tends to move, and the more important the event, the bigger the move tends to be.',
+        'Indicador económico{where}. Cuando el resultado difiere de la previsión, {currency} suele moverse, y cuanto mayor es la importancia del evento, mayor tiende a ser el movimiento.',
+    ],
+});
+
+/** Which explanation fits a title, by the words the feed uses. */
+const KINDS: [RegExp, keyof typeof DESCRIPTIONS][] = [
+    [/(funds rate|refinancing rate|cash rate|overnight rate|policy rate|bank rate)$|rate votes$/, 'rate'],
+    [/speaks|press conference|statement|minutes|projections|monetary policy|accounts|report|assessment|summary/, 'talk'],
+    [/cpi|ppi|pce|inflation|price index|hpi/, 'inflation'],
+    [/unemployment|claimant|claims/, 'unemployment'],
+    [/employment|payroll|earnings|job|wage|labor/, 'employment'],
+    [/gdp/, 'gdp'],
+    [/pmi|manufacturing|tankan|ism|ivey/, 'pmi'],
+    [/sentiment|confidence|climate|zew|ifo|sentix/, 'sentiment'],
+    [/retail|spending|income|sales/, 'retail'],
+    [/home|housing|building|construction/, 'housing'],
+    [/trade balance|current account|budget/, 'balance'],
+    [/crude|oil|natural gas/, 'energy'],
+    [/auction/, 'auction'],
+];
 
 /** A short explanation of what kind of release this is and why it moves the currency. */
 export function describeEvent(title: string, currency: string): string {
     const text = title.toLowerCase();
-    const country = COUNTRIES[currency];
-    const where = country ? ` ${country}` : '';
-    const currencyName = `o ${currency}`;
 
     if (currency === 'ALL') {
-        return text.includes('holiday') ? 'Feriado em vários mercados. A liquidez fica menor e os movimentos podem ser mais lentos ou irregulares.' : 'Evento que afeta vários mercados ao mesmo tempo. Quando o resultado foge do esperado, as moedas costumam se mover.';
+        return pick(text.includes('holiday') ? DESCRIPTIONS.holidayAll : DESCRIPTIONS.eventAll);
     }
 
-    if (text.includes('holiday')) {
-        return `Feriado${where}. Os mercados locais ficam fechados ou com pouca liquidez, e os movimentos podem ser mais lentos ou irregulares.`;
-    }
+    const values = {
+        where: currency in COUNTRIES ? pick(COUNTRIES[currency as keyof typeof COUNTRIES]) : '',
+        currency: pick(DESCRIPTIONS.currency, { code: currency }),
+    };
+    const kind = text.includes('holiday') ? 'holiday' : (KINDS.find(([pattern]) => pattern.test(text))?.[1] ?? 'generic');
 
-    if (/(funds rate|refinancing rate|cash rate|overnight rate|policy rate|bank rate)$/.test(text) || text.endsWith('rate votes')) {
-        return `Decisão do banco central${where} sobre a taxa básica de juros. Juros acima do esperado costumam fortalecer ${currencyName}; abaixo do esperado, enfraquecê-lo. Está entre os eventos de maior volatilidade.`;
-    }
-
-    if (/speaks|press conference|statement|minutes|projections|monetary policy|accounts|report|assessment|summary/.test(text)) {
-        return `Comunicação de autoridades econômicas${where}. Não traz um número, mas sinais sobre os próximos passos dos juros e da economia podem mover ${currencyName} com força enquanto acontece.`;
-    }
-
-    if (/cpi|ppi|pce|inflation|price index|hpi/.test(text)) {
-        return `Mede a variação de preços${where}. Inflação acima da previsão aumenta a chance de juros mais altos, o que costuma fortalecer ${currencyName}; abaixo da previsão, o efeito tende a ser o contrário.`;
-    }
-
-    if (/unemployment|claimant|claims/.test(text)) {
-        return `Mostra quantas pessoas estão sem emprego${where}. Um número acima da previsão indica economia mais fraca e costuma pesar sobre ${currencyName}; abaixo da previsão, tende a ajudar.`;
-    }
-
-    if (/employment|payroll|earnings|job|wage|labor/.test(text)) {
-        return `Mostra a saúde do mercado de trabalho${where}. Mais empregos e salários acima da previsão costumam fortalecer ${currencyName}; números fracos tendem a enfraquecê-lo.`;
-    }
-
-    if (/gdp/.test(text)) {
-        return `Mede o crescimento da economia${where}, a visão mais ampla da atividade. Crescimento acima da previsão costuma fortalecer ${currencyName}; abaixo, enfraquecê-lo.`;
-    }
-
-    if (/pmi|manufacturing|tankan|ism|ivey/.test(text)) {
-        return `Pesquisa com empresas${where} sobre produção, encomendas e emprego. Nos PMIs, acima de 50 indica expansão e abaixo de 50, contração. Resultado melhor que a previsão costuma favorecer ${currencyName}.`;
-    }
-
-    if (/sentiment|confidence|climate|zew|ifo|sentix/.test(text)) {
-        return `Pesquisa de confiança${where}: como consumidores ou empresas veem a economia. Confiança acima da previsão costuma antecipar mais gastos e investimento, o que favorece ${currencyName}.`;
-    }
-
-    if (/retail|spending|income|sales/.test(text)) {
-        return `Mostra o consumo${where}, um dos motores da economia. Vendas e gastos acima da previsão costumam fortalecer ${currencyName}; abaixo, enfraquecê-lo.`;
-    }
-
-    if (/home|housing|building|construction/.test(text)) {
-        return `Indicador do setor imobiliário${where}, sensível aos juros e à confiança das famílias. Números acima da previsão costumam favorecer ${currencyName}.`;
-    }
-
-    if (/trade balance|current account|budget/.test(text)) {
-        return `Mostra o saldo entre o que entra e o que sai${where}. Um saldo melhor que a previsão costuma aumentar a procura pela moeda e favorecer ${currencyName}.`;
-    }
-
-    if (/crude|oil|natural gas/.test(text)) {
-        return 'Mostra a variação dos estoques de energia nos Estados Unidos. Estoques acima da previsão costumam pressionar o preço do petróleo para baixo; abaixo, para cima. Afeta também moedas ligadas a commodities, como o CAD.';
-    }
-
-    if (/auction/.test(text)) {
-        return `Venda de títulos do governo${where}. A procura e os juros pagos no leilão indicam a confiança dos investidores e podem mover ${currencyName}.`;
-    }
-
-    return `Indicador econômico${where}. Quando o resultado sai diferente da previsão, ${currencyName} costuma se mover, e quanto maior a importância do evento, maior tende a ser o movimento.`;
+    return pick(DESCRIPTIONS[kind], values);
 }
 
+const IMPACTS = defineMessages({
+    holiday: ['Feriado', 'Holiday', 'Feriado'],
+    low: ['Importância baixa', 'Low importance', 'Importancia baja'],
+    medium: ['Importância média', 'Medium importance', 'Importancia media'],
+    high: ['Importância elevada', 'High importance', 'Importancia alta'],
+});
+
 export const IMPACT_LABELS: Record<number, string> = {
-    0: 'Feriado',
-    1: 'Importância baixa',
-    2: 'Importância média',
-    3: 'Importância elevada',
+    get 0() {
+        return pick(IMPACTS.holiday);
+    },
+    get 1() {
+        return pick(IMPACTS.low);
+    },
+    get 2() {
+        return pick(IMPACTS.medium);
+    },
+    get 3() {
+        return pick(IMPACTS.high);
+    },
 };

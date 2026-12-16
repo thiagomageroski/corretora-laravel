@@ -148,7 +148,7 @@ class Leaderboard
         $visible = $user->preference?->show_on_leaderboard ?? UserPreference::DEFAULTS['show_on_leaderboard'];
 
         if (! $visible) {
-            return ['name' => 'Trader anônimo', 'initials' => '?'];
+            return ['name' => __('Trader anônimo'), 'initials' => '?'];
         }
 
         $first = trim((string) $user->first_name);

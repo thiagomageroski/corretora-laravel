@@ -6,7 +6,7 @@ use RuntimeException;
 
 /**
  * A tournament action refused by a rule. The code is stable for the client;
- * the message is for people.
+ * the message is for people, in the language of the request.
  */
 final class TournamentRejected extends RuntimeException
 {
@@ -24,6 +24,6 @@ final class TournamentRejected extends RuntimeException
 
     public function __construct(public readonly string $reason)
     {
-        parent::__construct(self::MESSAGES[$reason] ?? 'Ação recusada.');
+        parent::__construct(__(self::MESSAGES[$reason] ?? 'Ação recusada.'));
     }
 }

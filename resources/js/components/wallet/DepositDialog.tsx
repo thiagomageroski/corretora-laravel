@@ -6,6 +6,18 @@ import { api } from '@/lib/api';
 import type { Deposit, SharedProps } from '@/lib/types';
 import { DepositPanel, depositBlockedReason } from './DepositPanel';
 import { WalletDialog } from './WalletDialog';
+import { defineMessages, useMessages } from '@/lib/i18n';
+
+const MESSAGES = defineMessages({
+    deposit: ['Depositar', 'Deposit', 'Depositar'],
+    realAccount: ['Conta real', 'Real account', 'Cuenta real'],
+    balance: [' · saldo ', ' · balance ', ' · saldo '],
+    footer: [
+        'PIX processado pela AmploPay. Você paga no app do seu banco; a Nivora nunca pede sua senha bancária.',
+        'PIX processed by AmploPay. You pay in your banking app; Nivora never asks for your bank password.',
+        'PIX procesado por AmploPay. Pagas en la app de tu banco; Nivora nunca pide tu contraseña bancaria.',
+    ],
+});
 
 /**
  * PIX deposit in a card over the current page. The money always goes to the
@@ -13,6 +25,7 @@ import { WalletDialog } from './WalletDialog';
  */
 export function DepositDialog({ open, onClose, coupon = null }: { open: boolean; onClose: () => void; coupon?: string | null }) {
     const { props } = usePage<SharedProps>();
+    const t = useMessages(MESSAGES);
     const realAccount = props.realAccount;
     const [pending, setPending] = useState<Deposit | null | undefined>(undefined);
 
@@ -34,19 +47,20 @@ export function DepositDialog({ open, onClose, coupon = null }: { open: boolean;
         <WalletDialog
             open={open}
             onClose={onClose}
-            label="Depositar"
+            label={t('deposit')}
             icon={<Landmark size={19} aria-hidden="true" />}
-            title="Depositar"
+            title={t('deposit')}
             subtitle={
                 <>
-                    Conta real{realAccount?.wallet ? ' · saldo ' : ''}
+                    {t('realAccount')}
+                    {realAccount?.wallet ? t('balance') : ''}
                     {realAccount?.wallet && <Money cents={realAccount.wallet.available_cents} />}
                 </>
             }
             footer={
                 <>
                     <ShieldCheck size={14} className="shrink-0 text-up" aria-hidden="true" />
-                    PIX processado pela AmploPay. Você paga no app do seu banco; a Nivora nunca pede sua senha bancária.
+                    {t('footer')}
                 </>
             }
         >

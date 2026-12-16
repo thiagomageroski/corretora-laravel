@@ -3,8 +3,30 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
 import { formatCents } from '@/lib/format';
 import type { Coupon, PromotionsOverview } from '@/lib/types';
+import { rich, defineMessages, translator } from '@/lib/i18n';
 
 /** Bonus a coupon gives on a deposit, as the server computes it. */
+const MESSAGES = defineMessages({
+    checkFailed: ['Não foi possível verificar o cupom.', 'Could not check the coupon.', 'No se pudo verificar el cupón.'],
+    useCoupon: ['Usar um cupom de bônus (você tem {count})', 'Use a bonus coupon (you have {count})', 'Usar un cupón de bono (tienes {count})'],
+    haveCoupon: ['Tenho um cupom de bônus', 'I have a bonus coupon', 'Tengo un cupón de bono'],
+    applied: ['Cupom aplicado', 'Coupon applied', 'Cupón aplicado'],
+    minimum: ['Este cupom vale para depósitos a partir de {amount}.', 'This coupon applies to deposits from {amount}.', 'Este cupón vale para depósitos desde {amount}.'],
+    receive: [
+        'Você recebe <strong>+{amount}</strong> de bônus quando o PIX for confirmado.',
+        'You get a <strong>+{amount}</strong> bonus when the PIX is confirmed.',
+        'Recibes <strong>+{amount}</strong> de bono cuando se confirme el PIX.',
+    ],
+    remove: ['Remover cupom', 'Remove coupon', 'Quitar cupón'],
+    yours: ['Seus cupons', 'Your coupons', 'Tus cupones'],
+    upTo: ['até {amount}', 'up to {amount}', 'hasta {amount}'],
+    checking: ['Verificando…', 'Checking…', 'Verificando…'],
+    apply: ['Aplicar', 'Apply', 'Aplicar'],
+    label: ['Cupom de bônus (opcional)', 'Bonus coupon (optional)', 'Cupón de bono (opcional)'],
+    placeholder: ['EX.: BONUS100', 'E.G. BONUS100', 'EJ.: BONUS100'],
+});
+const t = translator(MESSAGES);
+
 export function bonusFor(coupon: Pick<Coupon, 'bonus_bps' | 'max_bonus_cents'>, depositCents: number): number {
     return Math.min(coupon.max_bonus_cents, Math.floor((depositCents * coupon.bonus_bps) / 10_000));
 }
@@ -36,7 +58,7 @@ export function useCoupon(initialCode: string | null) {
             setApplied(await api<Coupon>('/promotions/check', { method: 'POST', body: { code: trimmed } }));
         } catch (exception) {
             setApplied(null);
-            setError(exception instanceof ApiError ? exception.message : 'Não foi possível verificar o cupom.');
+            setError(exception instanceof ApiError ? exception.message : t('checkFailed'));
         } finally {
             setChecking(false);
         }
@@ -83,7 +105,7 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
         return (
             <button type="button" className="-mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-accent hover:underline" onClick={() => coupon.setOpen(true)}>
                 <Gift size={14} aria-hidden="true" />
-                {mine.length > 0 ? `Usar um cupom de bônus (você tem ${mine.length})` : 'Tenho um cupom de bônus'}
+                {mine.length > 0 ? t('useCoupon', { count: mine.length }) : t('haveCoupon')}
             </button>
         );
     }
@@ -100,20 +122,18 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
                     <div className="flex min-w-0 items-start gap-2.5">
                         <CheckCircle2 size={17} className={`mt-0.5 shrink-0 ${belowMinimum ? 'text-down' : 'text-accent'}`} aria-hidden="true" />
                         <div className="min-w-0">
-                            <div className={`text-[10.5px] font-bold tracking-wider uppercase ${belowMinimum ? 'text-down' : 'text-accent'}`}>Cupom aplicado</div>
+                            <div className={`text-[10.5px] font-bold tracking-wider uppercase ${belowMinimum ? 'text-down' : 'text-accent'}`}>{t('applied')}</div>
                             <div className="mt-0.5 text-[13px] font-bold">{applied.title}</div>
                             <p className="mt-0.5 text-xs leading-relaxed text-text-2">
                                 {belowMinimum ? (
-                                    `Este cupom vale para depósitos a partir de ${formatCents(applied.min_deposit_cents)}.`
+                                    t('minimum', { amount: formatCents(applied.min_deposit_cents) })
                                 ) : (
-                                    <>
-                                        Você recebe <strong className="numeric text-text-1">+{formatCents(bonus)}</strong> de bônus quando o PIX for confirmado.
-                                    </>
+                                    rich(t('receive', { amount: formatCents(bonus) }), { strong: (chunk) => <strong className="numeric text-text-1">{chunk}</strong> })
                                 )}
                             </p>
                         </div>
                     </div>
-                    <button type="button" aria-label="Remover cupom" className="grid size-7 shrink-0 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1" onClick={coupon.remove}>
+                    <button type="button" aria-label={t('remove')} className="grid size-7 shrink-0 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1" onClick={coupon.remove}>
                         <X size={15} aria-hidden="true" />
                     </button>
                 </div>
@@ -125,7 +145,7 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
         <div>
             {mine.length > 0 && (
                 <div className="mb-3">
-                    <div className="label">Seus cupons</div>
+                    <div className="label">{t('yours')}</div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {mine.map((option) => (
                             <button
@@ -139,14 +159,14 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
                                 }}
                             >
                                 <span className="numeric text-accent">+{bonusPercent(option.bonus_bps)}</span>
-                                <span className="text-text-2">até {formatCents(option.max_bonus_cents)}</span>
+                                <span className="text-text-2">{t('upTo', { amount: formatCents(option.max_bonus_cents) })}</span>
                             </button>
                         ))}
                     </div>
                 </div>
             )}
             <label className="label" htmlFor="deposit-coupon">
-                Cupom de bônus (opcional)
+                {t('label')}
             </label>
             <div className="mt-1.5 flex gap-1.5">
                 <input
@@ -154,7 +174,7 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
                     className="field min-w-0 flex-1 uppercase"
                     autoComplete="off"
                     maxLength={32}
-                    placeholder="EX.: BONUS100"
+                    placeholder={t('placeholder')}
                     value={coupon.code}
                     aria-invalid={coupon.error !== null ? true : undefined}
                     onChange={(event) => coupon.setCode(event.target.value.toUpperCase())}
@@ -166,7 +186,7 @@ export function CouponField({ coupon, amountCents }: { coupon: CouponState; amou
                     }}
                 />
                 <button type="button" className="btn btn-ghost shrink-0" disabled={coupon.checking || coupon.code.trim() === ''} onClick={() => void coupon.apply(coupon.code)}>
-                    {coupon.checking ? 'Verificando…' : 'Aplicar'}
+                    {coupon.checking ? t('checking') : t('apply')}
                 </button>
             </div>
             {coupon.error && (

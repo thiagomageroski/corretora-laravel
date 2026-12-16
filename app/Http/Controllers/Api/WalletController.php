@@ -21,7 +21,7 @@ class WalletController extends Controller
         $environment = isset($validated['environment']) ? Environment::from($validated['environment']) : TradingEnvironment::current($request);
         $wallet = $request->user()->findWallet($environment);
 
-        abort_if($wallet === null, 404, 'Conta não encontrada.');
+        abort_if($wallet === null, 404, __('Conta não encontrada.'));
 
         return response()->json(WalletSummary::of($wallet));
     }
@@ -38,7 +38,7 @@ class WalletController extends Controller
         $environment = Environment::from($validated['environment']);
 
         if ($environment === Environment::Real && $request->user()->findRealWallet() === null) {
-            return response()->json(['code' => 'real_account_missing', 'message' => 'Conta real indisponível. Fale com o suporte.'], 422);
+            return response()->json(['code' => 'real_account_missing', 'message' => __('Conta real indisponível. Fale com o suporte.')], 422);
         }
 
         TradingEnvironment::select($request, $environment);

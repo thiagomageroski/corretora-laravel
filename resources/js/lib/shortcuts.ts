@@ -1,15 +1,54 @@
+import { defineMessages, translator } from '@/lib/i18n';
 /**
  * Keyboard shortcuts of the trading screen. Kept in one place so the settings
  * page lists exactly what the screen does.
  */
 export type ShortcutAction = 'call' | 'put' | 'stake-up' | 'stake-down' | 'duration';
 
+const MESSAGES = defineMessages({
+    call: ['Operar CALL (alta)', 'Trade CALL (up)', 'Operar CALL (sube)'],
+    put: ['Operar PUT (baixa)', 'Trade PUT (down)', 'Operar PUT (baja)'],
+    increase: ['Aumentar valor', 'Increase amount', 'Aumentar monto'],
+    decrease: ['Diminuir valor', 'Decrease amount', 'Disminuir monto'],
+    duration: ['Escolher prazo', 'Pick duration', 'Elegir plazo'],
+});
+const t = translator(MESSAGES);
+
 export const SHORTCUTS: { label: string; keys: string[] }[] = [
-    { label: 'Operar CALL (alta)', keys: ['Shift', '↑'] },
-    { label: 'Operar PUT (baixa)', keys: ['Shift', '↓'] },
-    { label: 'Aumentar valor', keys: ['+'] },
-    { label: 'Diminuir valor', keys: ['-'] },
-    { label: 'Escolher prazo', keys: ['1', '…', '5'] },
+    {
+        get label() {
+            return t('call');
+        },
+        keys: ['Shift',
+        '↑'],
+    },
+    {
+        get label() {
+            return t('put');
+        },
+        keys: ['Shift',
+        '↓'],
+    },
+    {
+        get label() {
+            return t('increase');
+        },
+        keys: ['+'],
+    },
+    {
+        get label() {
+            return t('decrease');
+        },
+        keys: ['-'],
+    },
+    {
+        get label() {
+            return t('duration');
+        },
+        keys: ['1',
+        '…',
+        '5'],
+    },
 ];
 
 /**

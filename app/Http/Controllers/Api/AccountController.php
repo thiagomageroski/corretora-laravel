@@ -135,7 +135,7 @@ class AccountController extends Controller
 
     public function close(Request $request, AccountClosure $closure): JsonResponse
     {
-        $request->validate(['password' => ['required', 'string', 'current_password:web']], ['password.current_password' => 'Senha incorreta.']);
+        $request->validate(['password' => ['required', 'string', 'current_password:web']], ['password.current_password' => __('Senha incorreta.')]);
 
         $closure->close($request->user());
         Auth::guard('web')->logout();
@@ -147,7 +147,7 @@ class AccountController extends Controller
 
     public function requestDeletion(Request $request, AccountClosure $closure): JsonResponse
     {
-        $request->validate(['password' => ['required', 'string', 'current_password:web']], ['password.current_password' => 'Senha incorreta.']);
+        $request->validate(['password' => ['required', 'string', 'current_password:web']], ['password.current_password' => __('Senha incorreta.')]);
 
         $closure->requestDeletion($request->user());
 
