@@ -177,6 +177,7 @@ const MESSAGES = defineMessages({
     notFound: ['Nenhuma pergunta encontrada', 'No questions found', 'Ninguna pregunta encontrada'],
     notFoundHint: ['Tente outra palavra ou fale com o suporte.', 'Try another word or contact support.', 'Prueba otra palabra o habla con soporte.'],
     stillNeedHelp: ['Não encontrou o que procurava?', 'Didn’t find what you were looking for?', '¿No encontraste lo que buscabas?'],
+    talkToSupport: ['Falar com o suporte', 'Talk to support', 'Hablar con soporte'],
     seeTerms: ['Veja os <doc>termos de uso</doc>.', 'See the <doc>terms of use</doc>.', 'Mira los <doc>términos de uso</doc>.'],
 });
 const t = translator(MESSAGES);
@@ -446,6 +447,7 @@ export function HelpPanel() {
     const { props } = usePage<SharedProps>();
     const { locale } = useTranslation();
     const close = useSidePanel((state) => state.close);
+    const openPanel = useSidePanel((state) => state.open);
     const [query, setQuery] = useState('');
     const [openId, setOpenId] = useState<string | null>(null);
     const supportEmail = props.supportEmail ?? null;
@@ -515,6 +517,9 @@ export function HelpPanel() {
                     </span>
                     <div className="min-w-0 flex-1">
                         <p className="text-[13px] font-semibold">{t('stillNeedHelp')}</p>
+                        <p className="mt-0.5 text-xs">
+                            <ActionLink onClick={() => openPanel('support')}>{t('talkToSupport')}</ActionLink>
+                        </p>
                         {supportEmail ? (
                             <a href={`mailto:${supportEmail}`} className="mt-0.5 inline-flex items-center gap-1 truncate text-xs font-semibold text-accent hover:underline">
                                 <Mail size={12} aria-hidden="true" />

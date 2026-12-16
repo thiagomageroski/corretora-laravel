@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\PixKeyController;
 use App\Http\Controllers\Api\PositionController;
 use App\Http\Controllers\Api\PromotionController;
 use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\SupportChatController;
 use App\Http\Controllers\Api\TournamentController;
 use App\Http\Controllers\Api\WalletController;
 use App\Http\Controllers\Api\WithdrawalController;
@@ -97,6 +98,8 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('market/calendar', [MarketAnalysisController::class, 'calendar'])->middleware('throttle:30,1,market.calendar:')->name('market.calendar');
         Route::get('leaderboard', [MarketAnalysisController::class, 'leaderboard'])->middleware('throttle:60,1,leaderboard:')->name('leaderboard');
+
+        Route::post('support/messages', SupportChatController::class)->middleware('throttle:10,1,support.messages:')->name('support.messages');
     });
 });
 

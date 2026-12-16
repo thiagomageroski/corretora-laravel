@@ -54,6 +54,8 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name'),
             'locale' => app()->getLocale(),
             'supportEmail' => fn () => config('platform.legal.contact_email') ?: null,
+            // Off, the support chat only searches the help center, and says so.
+            'supportAssistant' => fn () => filled(config('services.groq.key')),
             'auth' => [
                 'user' => $user === null ? null : [
                     'id' => $user->id,

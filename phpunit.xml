@@ -37,6 +37,7 @@
         <env name="AMPLOPAY_PUBLIC_KEY" value=""/>
         <env name="AMPLOPAY_SECRET_KEY" value=""/>
         <env name="AMPLOPAY_WEBHOOK_TOKEN" value=""/>
+        <env name="GROQ_API_KEY" value=""/>
         <env name="REAL_AUTO_APPROVE_WITHDRAWAL_MAX_CENTS" value="0"/>
     </php>
 </phpunit>

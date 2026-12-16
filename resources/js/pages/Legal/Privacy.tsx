@@ -81,6 +81,7 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                             ['Guardar registros de acesso e de transações pelos prazos legais.', 'Cumprimento de obrigação legal (inciso II).'],
                             ['Proteger a conta, detectar acessos suspeitos e abusos, manter a plataforma estável.', 'Legítimo interesse (inciso IX).'],
                             ['Enviar avisos da conta, de pagamentos e de segurança.', 'Execução de contrato (inciso V).'],
+                            ['Responder às suas dúvidas no chat de suporte, com apoio de inteligência artificial.', 'Execução de contrato (inciso V).'],
                             ['Enviar novidades e ofertas.', 'Consentimento (inciso I), que você controla em Minha conta.'],
                             ['Defender direitos em processos judiciais, administrativos ou arbitrais.', 'Exercício regular de direitos (inciso VI).'],
                         ],
@@ -90,6 +91,7 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                             ['Keep access and transaction records for the legal periods.', 'Compliance with a legal obligation (item II).'],
                             ['Protect the account, detect suspicious access and abuse, keep the platform stable.', 'Legitimate interest (item IX).'],
                             ['Send account, payment and security notices.', 'Performance of a contract (item V).'],
+                            ['Answer your questions in the support chat, with the help of artificial intelligence.', 'Performance of a contract (item V).'],
                             ['Send news and offers.', 'Consent (item I), which you control in My account.'],
                             ['Defend rights in judicial, administrative or arbitration proceedings.', 'Regular exercise of rights (item VI).'],
                         ],
@@ -99,6 +101,7 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                             ['Guardar registros de acceso y de transacciones durante los plazos legales.', 'Cumplimiento de obligación legal (inciso II).'],
                             ['Proteger la cuenta, detectar accesos sospechosos y abusos, mantener la plataforma estable.', 'Interés legítimo (inciso IX).'],
                             ['Enviar avisos de la cuenta, de pagos y de seguridad.', 'Ejecución de contrato (inciso V).'],
+                            ['Responder a tus dudas en el chat de soporte, con apoyo de inteligencia artificial.', 'Ejecución de contrato (inciso V).'],
                             ['Enviar novedades y ofertas.', 'Consentimiento (inciso I), que controlas en Mi cuenta.'],
                             ['Defender derechos en procesos judiciales, administrativos o arbitrales.', 'Ejercicio regular de derechos (inciso VI).'],
                         ],
@@ -128,6 +131,9 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                                     <Lead>Provedores de infraestrutura:</Lead> hospedagem, banco de dados e envio de e-mails, que tratam os dados apenas em nosso nome e sob nossas instruções.
                                 </>,
                                 <>
+                                    <Lead>Assistente de suporte por inteligência artificial (Groq, Inc., Estados Unidos):</Lead> quando você usa o chat de suporte, as mensagens que você escreve e, se a pergunta for sobre a sua conta, os dados consultados para respondê-la (operações, saldo, depósitos, saques e bônus). Não enviamos seu nome, CPF, e-mail, telefone, senha nem chaves PIX, e ocultamos automaticamente os que forem digitados na conversa quando reconhecidos. Não escreva dados sensíveis no chat.
+                                </>,
+                                <>
                                     <Lead>Autoridades públicas:</Lead> quando houver obrigação legal, ordem judicial ou requisição de autoridade competente.
                                 </>,
                             ],
@@ -139,6 +145,9 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                                     <Lead>Infrastructure providers:</Lead> hosting, database and e-mail delivery, which process data only on our behalf and under our instructions.
                                 </>,
                                 <>
+                                    <Lead>Artificial intelligence support assistant (Groq, Inc., United States):</Lead> when you use the support chat, the messages you write and, if the question is about your account, the data looked up to answer it (trades, balance, deposits, withdrawals and bonuses). We do not send your name, CPF, e-mail, phone, password or PIX keys, and we automatically hide those typed in the conversation when recognized. Do not write sensitive data in the chat.
+                                </>,
+                                <>
                                     <Lead>Public authorities:</Lead> when there is a legal obligation, a court order or a request from a competent authority.
                                 </>,
                             ],
@@ -148,6 +157,9 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                                 </>,
                                 <>
                                     <Lead>Proveedores de infraestructura:</Lead> alojamiento, base de datos y envío de correos, que tratan los datos solo en nuestro nombre y bajo nuestras instrucciones.
+                                </>,
+                                <>
+                                    <Lead>Asistente de soporte por inteligencia artificial (Groq, Inc., Estados Unidos):</Lead> cuando usas el chat de soporte, los mensajes que escribes y, si la pregunta es sobre tu cuenta, los datos consultados para responderla (operaciones, saldo, depósitos, retiros y bonos). No enviamos tu nombre, CPF, correo, teléfono, contraseña ni claves PIX, y ocultamos automáticamente los que se escriban en la conversación cuando se reconocen. No escribas datos sensibles en el chat.
                                 </>,
                                 <>
                                     <Lead>Autoridades públicas:</Lead> cuando haya obligación legal, orden judicial o requerimiento de autoridad competente.
@@ -171,9 +183,9 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
             body: (
                 <p>
                     {l(
-                        'Alguns prestadores podem armazenar ou processar dados fora do Brasil. Quando isso acontece, a transferência segue as hipóteses do art. 33 da LGPD, com garantias de proteção compatíveis com as exigidas no Brasil.',
-                        'Some providers may store or process data outside Brazil. When that happens, the transfer follows the cases set out in art. 33 of the LGPD, with protection safeguards equivalent to those required in Brazil.',
-                        'Algunos proveedores pueden almacenar o procesar datos fuera de Brasil. Cuando eso ocurre, la transferencia sigue los supuestos del art. 33 de la LGPD, con garantías de protección compatibles con las exigidas en Brasil.',
+                        'Alguns prestadores podem armazenar ou processar dados fora do Brasil, como o assistente de suporte por inteligência artificial, que processa as conversas nos Estados Unidos. Quando isso acontece, a transferência segue as hipóteses do art. 33 da LGPD, com garantias de proteção compatíveis com as exigidas no Brasil.',
+                        'Some providers may store or process data outside Brazil, such as the artificial intelligence support assistant, which processes conversations in the United States. When that happens, the transfer follows the cases set out in art. 33 of the LGPD, with protection safeguards equivalent to those required in Brazil.',
+                        'Algunos proveedores pueden almacenar o procesar datos fuera de Brasil, como el asistente de soporte por inteligencia artificial, que procesa las conversaciones en Estados Unidos. Cuando eso ocurre, la transferencia sigue los supuestos del art. 33 de la LGPD, con garantías de protección compatibles con las exigidas en Brasil.',
                     )}
                 </p>
             ),
@@ -190,18 +202,21 @@ export default function Privacy({ real, company }: { real: RealLimits; company: 
                                 'Registros de acesso (IP, data e hora): pelo menos 6 meses, como exige o Marco Civil da Internet (Lei nº 12.965/2014, art. 15).',
                                 'Cadastro do titular e registros de depósitos, saques e operações da conta real: pelo menos 5 anos após o encerramento da conta, como exige a lei de prevenção à lavagem de dinheiro (Lei nº 9.613/1998, art. 10).',
                                 'Dados de quem pediu para receber ofertas: até a revogação do consentimento.',
+                                'Conversas com o assistente de suporte: não são guardadas por nós. O provedor de inteligência artificial pode manter registros temporários, por até 30 dias, para segurança e estabilidade do serviço.',
                             ],
                             [
                                 'Registration data, preferences and trades: for as long as the account exists.',
                                 'Access records (IP, date and time): at least 6 months, as required by Brazil’s Internet Civil Framework (Law No. 12,965/2014, art. 15).',
                                 'Holder registration and records of real-account deposits, withdrawals and trades: at least 5 years after the account is closed, as required by the anti-money laundering law (Law No. 9,613/1998, art. 10).',
                                 'Data of those who asked to receive offers: until consent is withdrawn.',
+                                'Conversations with the support assistant: not stored by us. The artificial intelligence provider may keep temporary records, for up to 30 days, for the security and stability of its service.',
                             ],
                             [
                                 'Datos de registro, preferencias y operaciones: mientras exista la cuenta.',
                                 'Registros de acceso (IP, fecha y hora): al menos 6 meses, como exige el Marco Civil de Internet de Brasil (Ley n.º 12.965/2014, art. 15).',
                                 'Registro del titular y registros de depósitos, retiros y operaciones de la cuenta real: al menos 5 años tras el cierre de la cuenta, como exige la ley de prevención del lavado de dinero (Ley n.º 9.613/1998, art. 10).',
                                 'Datos de quien pidió recibir ofertas: hasta la revocación del consentimiento.',
+                                'Conversaciones con el asistente de soporte: no las guardamos. El proveedor de inteligencia artificial puede mantener registros temporales, por hasta 30 días, para la seguridad y estabilidad de su servicio.',
                             ],
                         )}
                     />

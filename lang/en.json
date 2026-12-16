@@ -120,5 +120,8 @@
     "Seu saque por PIX de :amount foi concluído para a chave :key.": "Your PIX withdrawal of :amount was completed to the key :key.",
     "Valor recebido após tarifas: :amount.": "Amount received after fees: :amount.",
     "Código da transação (E2E): :code": "Transaction code (E2E): :code",
-    "Ver histórico de transações": "View transaction history"
+    "Ver histórico de transações": "View transaction history",
+    "Aqui está o que encontrei na sua conta:": "Here is what I found in your account:",
+    "Não encontrei uma resposta para isso na central de ajuda. Tente perguntar com outras palavras.": "I couldn’t find an answer to that in the help center. Try asking in other words.",
+    "Encontrei isto na central de ajuda:": "I found this in the help center:"
 }

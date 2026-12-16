@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, CircleHelp, History, Medal, TicketPercent, Trophy, type LucideIcon } from 'lucide-react';
+import { ChartNoAxesCombined, CircleHelp, Headset, History, Medal, TicketPercent, Trophy, type LucideIcon } from 'lucide-react';
 import type { Entry } from '@/lib/i18n';
 import type { PanelKey } from '@/stores/sidePanel';
 
@@ -13,4 +13,5 @@ export const PANEL_ITEMS: PanelItem[] = [
     { key: 'analysis', label: ['Análise', 'Analysis', 'Análisis'], title: ['Calendário econômico', 'Economic calendar', 'Calendario económico'], icon: ChartNoAxesCombined },
     { key: 'leaders', label: ['Líderes', 'Leaders', 'Líderes'], title: ['Tabela de líderes', 'Leaderboard', 'Tabla de líderes'], icon: Medal },
     { key: 'help', label: ['Ajuda', 'Help', 'Ayuda'], title: ['Central de ajuda', 'Help center', 'Centro de ayuda'], icon: CircleHelp },
+    { key: 'support', label: ['Suporte', 'Support', 'Soporte'], title: ['Suporte', 'Support', 'Soporte'], icon: Headset },
 ];

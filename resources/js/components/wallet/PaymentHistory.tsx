@@ -42,7 +42,7 @@ export const MESSAGES = defineMessages({
 });
 const t = translator(MESSAGES);
 
-const DEPOSIT_STATUS: Record<Deposit['status'], { label: string; tone: string }> = {
+export const DEPOSIT_STATUS: Record<Deposit['status'], { label: string; tone: string }> = {
     pending: labelled(() => t('pending'), { tone: 'text-demo' }),
     completed: labelled(() => t('confirmed'), { tone: 'text-up' }),
     review: labelled(() => t('review'), { tone: 'text-demo' }),

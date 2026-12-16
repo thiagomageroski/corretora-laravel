@@ -15,6 +15,7 @@ Feita em **Laravel 13**, **Inertia** e **React 19** (TypeScript, Tailwind 4).
 - **Bônus e promoções:** cupons de bônus de depósito por nível de fidelidade, com rollover. O saldo de bônus fica bloqueado para saque até o volume exigido ser cumprido.
 - **Torneios:** disputados na conta real, pelo lucro líquido das operações feitas durante o torneio. Cada torneio pode ter taxa de inscrição, saldo real mínimo para participar e limite de participantes. Os prêmios caem no saldo real.
 - **Painéis laterais:** histórico de trading, promoções, torneios, calendário econômico (exportação gratuita e não oficial da Forex Factory), tabela de líderes da conta real e central de ajuda com perguntas frequentes.
+- **Chat de suporte por IA:** botão Suporte no menu lateral. A assistente responde com base na central de ajuda (`lang/*/support.php`) e nas configurações vigentes, e consulta, só para leitura, operações, saldo, depósitos, saques e bônus de quem está logado. Sem chave da Groq, ou com o limite gratuito esgotado, responde com os textos da central de ajuda.
 - **Segurança:** verificação em duas etapas, histórico de acessos, dispositivos conectados, CPF e chaves PIX criptografados e trilha de auditoria.
 - **Painel administrativo:** clientes (busca por e-mail, nome ou ID de perfil), depósitos, saques, operações, ativos (retorno e ativação), promoções, torneios, configurações da plataforma e auditoria.
 - **Central jurídica:** termos de uso, política de privacidade (LGPD), política de cookies, divulgação de riscos e prevenção à lavagem de dinheiro.
@@ -74,6 +75,8 @@ As principais variáveis do `.env`:
 | `REAL_MIN_WITHDRAWAL_CENTS`, `REAL_MAX_WITHDRAWAL_CENTS`, `REAL_DAILY_WITHDRAWAL_LIMIT_CENTS` | Saque mínimo, máximo por pedido e limite em 24 horas. Padrão: R$ 20, R$ 50.000 e R$ 100.000. |
 | `REAL_AUTO_APPROVE_WITHDRAWAL_MAX_CENTS` | Saques até esse valor saem sem aprovação manual. `0` = todo saque espera aprovação. |
 | `DEMO_INITIAL_BALANCE_CENTS`, `DEMO_DEFAULT_PAYOUT_BPS` | Saldo inicial da conta demo e retorno padrão das operações. |
+| `GROQ_API_KEY` | Assistente do chat de suporte. Sem ela, o chat responde só com a central de ajuda. |
+| `GROQ_DAILY_ANSWERS_PER_USER` | Respostas da IA por cliente a cada 24 horas. Padrão: 20. |
 | `TWELVEDATA_API_KEY` | Cotações de forex, ações e ETFs. |
 | `REVERB_APP_KEY`, `REVERB_APP_SECRET` | WebSocket do navegador. Troque o segredo. Depois de mudar qualquer `VITE_*`, rode `npm run build`. |
 
