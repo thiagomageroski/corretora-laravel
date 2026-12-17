@@ -153,7 +153,7 @@ class KnowledgeBase
         return array_values(array_unique(array_map(fn (string $word): string => substr($word, 0, self::STEM_LENGTH), $words)));
     }
 
-    private static function duration(int $seconds): string
+    public static function duration(int $seconds): string
     {
         return $seconds < 3600 ? intdiv($seconds, 60).' min' : intdiv($seconds, 3600).' h';
     }

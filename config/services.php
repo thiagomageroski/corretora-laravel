@@ -51,11 +51,11 @@ return [
     'groq' => [
         'base_url' => env('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'),
         'key' => env('GROQ_API_KEY'),
-        // Tried in order: each model has free limits of its own.
-        'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_MODELS', 'openai/gpt-oss-120b,openai/gpt-oss-20b'))))),
+        // Tried in order: each model has free limits of its own. The smaller gpt-oss-20b made up platform rules in tests, so it stays out.
+        'models' => array_values(array_filter(array_map('trim', explode(',', (string) env('GROQ_MODELS', 'openai/gpt-oss-120b,qwen/qwen3.8-27b'))))),
         'timeout_seconds' => (int) env('GROQ_TIMEOUT_SECONDS', 15),
         // Answers written by the model for each client in 24 hours; past that, the help center answers.
-        'daily_answers_per_user' => (int) env('GROQ_DAILY_ANSWERS_PER_USER', 20),
+        'daily_answers_per_user' => (int) env('GROQ_DAILY_ANSWERS_PER_USER', 30),
     ],
 
     'slack' => [

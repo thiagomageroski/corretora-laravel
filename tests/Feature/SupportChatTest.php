@@ -152,6 +152,7 @@ class SupportChatTest extends TestCase
 
         // The times the model reads are in the client's timezone: 12:00 UTC is 09:00 in São Paulo.
         $this->assertStringContainsString('15/12/2026 09:00:00', $this->sentToModel());
+        $this->assertStringContainsString('"duration":"1 min"', stripslashes($this->sentToModel()));
     }
 
     #[Test]
@@ -374,6 +375,97 @@ class SupportChatTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.text', 'Aqui está o que encontrei na sua conta:')
             ->assertJsonPath('data.cards.0.type', 'balance');
+    }
+
+    #[Test]
+    public function the_assistant_can_search_the_help_center_with_other_words(): void
+    {
+        Http::fake([self::CHAT_URL => Http::sequence()
+            ->push($this->looksUp('search_help', ['query' => 'verificação duas etapas']))
+            ->push($this->says('Ative a verificação em duas etapas em Minha conta.'))]);
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->ask($user, 'Oi, tudo bem?')
+            ->assertOk()
+            ->assertJsonPath('data.text', 'Ative a verificação em duas etapas em Minha conta.')
+            ->assertJsonPath('data.cards', []);
+
+        $this->assertStringContainsString('Como deixo minha conta mais segura?', $this->sentToModel());
+    }
+
+    #[Test]
+    public function a_follow_up_question_keeps_the_subject_of_the_one_before(): void
+    {
+        Http::fake([self::CHAT_URL => Http::response($this->says('Depende da verificação.'))]);
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->ask($user, 'E demora?', [['role' => 'user', 'text' => 'Como faço para sacar?'], ['role' => 'assistant', 'text' => 'Use Sacar fundos.']])->assertOk();
+
+        $this->assertStringContainsString('No menu da sua conta, escolha Sacar fundos', $this->sentToModel());
+    }
+
+    #[Test]
+    public function each_model_family_receives_only_the_reasoning_options_it_accepts(): void
+    {
+        config(['services.groq.models' => ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']]);
+        Http::fake([self::CHAT_URL => Http::sequence()
+            ->push(['error' => ['code' => 'rate_limit_exceeded']], 429, ['Retry-After' => '20'])
+            ->push($this->says('Resposta do segundo modelo.'))]);
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->ask($user, 'Como faço para sacar?')->assertOk()->assertJsonPath('data.text', 'Resposta do segundo modelo.');
+
+        [$first, $second] = Http::recorded()->map(fn (array $pair): array => $pair[0]->data())->all();
+        $this->assertSame('low', $first['reasoning_effort']);
+        $this->assertArrayNotHasKey('reasoning_format', $first);
+        $this->assertSame('hidden', $second['reasoning_format']);
+        $this->assertArrayNotHasKey('reasoning_effort', $second);
+        $this->assertArrayNotHasKey('include_reasoning', $second);
+    }
+
+    #[Test]
+    public function empty_filters_from_the_model_find_every_trade(): void
+    {
+        $asset = Asset::factory()->withQuote()->create();
+        $user = User::factory()->withDemoWallet()->create();
+        $this->openTrade($user, $asset, 1_100);
+        Http::fake([self::CHAT_URL => Http::sequence()
+            ->push($this->looksUp('get_trades', ['asset' => null, 'days' => null, 'result' => null, 'account' => null, 'limit' => null]))
+            ->push($this->says('Você tem uma operação.'))]);
+
+        $this->ask($user, 'Quais foram minhas operações?')->assertOk()->assertJsonPath('data.cards.0.total', 1);
+
+        // The provider refuses a null the schema does not allow.
+        $tool = collect(Http::recorded()->first()[0]['tools'])->firstWhere('function.name', 'get_trades');
+
+        foreach ($tool['function']['parameters']['properties'] as $property) {
+            $this->assertContains('null', $property['type']);
+        }
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function questionsOnceAnsweredWrong(): array
+    {
+        return [
+            'indicators' => ['Vocês têm RSI no gráfico?', 'RSI 14'],
+            'mobile app' => ['Tem aplicativo para celular?', 'Não há aplicativo para baixar'],
+            'early close' => ['Posso fechar a operação antes?', 'não pode ser cancelada nem encerrada antes'],
+            'PIX key' => ['Como removo uma chave PIX salva?', 'até 5 chaves'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('questionsOnceAnsweredWrong')]
+    public function the_model_receives_the_fact_behind_the_question(string $question, string $fact): void
+    {
+        Http::fake([self::CHAT_URL => Http::response($this->says('Certo.'))]);
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->ask($user, $question)->assertOk();
+
+        $this->assertStringContainsString($fact, $this->sentToModel());
     }
 
     #[Test]

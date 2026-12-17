@@ -76,7 +76,7 @@ As principais variáveis do `.env`:
 | `REAL_AUTO_APPROVE_WITHDRAWAL_MAX_CENTS` | Saques até esse valor saem sem aprovação manual. `0` = todo saque espera aprovação. |
 | `DEMO_INITIAL_BALANCE_CENTS`, `DEMO_DEFAULT_PAYOUT_BPS` | Saldo inicial da conta demo e retorno padrão das operações. |
 | `GROQ_API_KEY` | Assistente do chat de suporte. Sem ela, o chat responde só com a central de ajuda. |
-| `GROQ_DAILY_ANSWERS_PER_USER` | Respostas da IA por cliente a cada 24 horas. Padrão: 20. |
+| `GROQ_DAILY_ANSWERS_PER_USER` | Respostas da IA por cliente a cada 24 horas. Padrão: 30. |
 | `TWELVEDATA_API_KEY` | Cotações de forex, ações e ETFs. |
 | `REVERB_APP_KEY`, `REVERB_APP_SECRET` | WebSocket do navegador. Troque o segredo. Depois de mudar qualquer `VITE_*`, rode `npm run build`. |
 

@@ -74,15 +74,16 @@ class AccountLookups
      */
     public function definitions(): array
     {
-        $account = ['type' => 'string', 'enum' => ['current', 'demo', 'real'], 'description' => 'Default: current, the account on screen.'];
-        $days = ['type' => 'integer', 'description' => 'Only the last N days.'];
-        $limit = ['type' => 'integer', 'description' => 'How many rows, 1 to '.self::MAX_ROWS.'.'];
+        // Models often fill an optional argument with null, and the provider refuses the whole call if the schema does not allow it.
+        $account = ['type' => ['string', 'null'], 'description' => 'current (default, the account on screen), demo or real.'];
+        $days = ['type' => ['integer', 'null'], 'description' => 'Only the last N days. Leave out unless the customer gives a period.'];
+        $limit = ['type' => ['integer', 'null'], 'description' => 'How many rows, 1 to '.self::MAX_ROWS.'.'];
 
         return [
             $this->tool('get_trades', 'The customer\'s own trades, newest first, with totals.', [
-                'asset' => ['type' => 'string', 'description' => 'Asset name or symbol, such as Bitcoin, BTC or EUR/USD.'],
+                'asset' => ['type' => ['string', 'null'], 'description' => 'Asset name or symbol, such as Bitcoin, BTC or EUR/USD.'],
                 'days' => $days,
-                'result' => ['type' => 'string', 'enum' => ['open', ...array_column(TradeResult::cases(), 'value')]],
+                'result' => ['type' => ['string', 'null'], 'description' => 'any (default), '.implode(', ', ['open', ...array_column(TradeResult::cases(), 'value')]).'. Leave out unless the customer asks for only one of them.'],
                 'account' => $account,
                 'limit' => $limit,
             ]),
@@ -149,12 +150,13 @@ class AccountLookups
             ->selectRaw('SUM(CASE WHEN returned_cents IS NOT NULL THEN returned_cents - stake_cents ELSE 0 END) as net_cents')
             ->first();
 
-        $positions = $query->with('asset')->orderByDesc('opened_at')->orderByDesc('id')->limit(self::rows($arguments['limit'] ?? null))->get();
+        $positions = $query->with(['asset', 'order'])->orderByDesc('opened_at')->orderByDesc('id')->limit(self::rows($arguments['limit'] ?? null))->get();
 
         return new LookupResult(
             forModel: [
                 'account' => $environment->value,
                 'period' => $days === null ? 'all time' : "last {$days} days",
+                'only_with_result' => $result?->value ?? ($outcome === 'open' ? 'open' : 'any'),
                 'total_trades' => (int) $totals->trades,
                 'won' => (int) $totals->won,
                 'lost' => (int) $totals->lost,
@@ -165,6 +167,7 @@ class AccountLookups
                     'amount' => Money::format($position->stake_cents),
                     'opened_at' => self::moment($position->opened_at, $context),
                     'expires_at' => self::moment($position->expires_at, $context),
+                    'duration' => KnowledgeBase::duration($position->order->duration_seconds),
                     'entry_price' => self::price($position->entry_price),
                     'closing_price' => self::price($position->close_price),
                     'result' => $position->result?->value ?? 'open',

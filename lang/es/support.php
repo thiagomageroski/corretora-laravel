@@ -130,6 +130,46 @@ return [
             'keywords' => 'seguridad hackeado verificación dos pasos 2fa dispositivos sesiones acceso indebido estafa',
             'answer' => 'Usa una contraseña exclusiva y activa la verificación en dos pasos en Mi cuenta. Allí también ves los dispositivos conectados y puedes cerrar sesiones. Si sospechas de un acceso indebido, cambia la contraseña de inmediato y escribe a atención al cliente. Nivora nunca pide tu contraseña por correo, teléfono o mensaje.',
         ],
+        'chart_tools' => [
+            'question' => '¿Qué indicadores y herramientas tiene el gráfico?',
+            'keywords' => 'indicador indicadores rsi macd bollinger media móvil estocástico volumen fibonacci tendencia soporte resistencia dibujar línea velas barras timeframe período escala zoom análisis técnico',
+            'answer' => 'En la pantalla Operar, las herramientas del gráfico ofrecen: tipo de gráfico (velas, barras, línea y área); período de las velas de 1 segundo a 1 día; escala normal, porcentual y logarítmica; los indicadores Volumen (cuando el proveedor lo informa), Media móvil 20, Media exponencial 50, Bandas de Bollinger, RSI 14, MACD y Estocástico; y dibujos de soporte o resistencia, línea de tendencia y retroceso de Fibonacci.',
+        ],
+        'calendar' => [
+            'question' => '¿Qué es el calendario económico?',
+            'keywords' => 'calendario económico análisis noticias eventos agenda impacto tasas inflación payroll',
+            'answer' => 'En el panel Análisis, en el menú lateral, están los eventos económicos de la semana, con el horario en tu zona, importancia, previsión, valor anterior y activos afectados. Puedes filtrar por impacto.',
+        ],
+        'leaderboard' => [
+            'question' => '¿Cómo funciona la tabla de líderes?',
+            'keywords' => 'líderes ranking clasificación mejores traders anónimo aparecer nombre ganancia',
+            'answer' => 'El panel Líderes muestra a los clientes con mayor resultado neto en la cuenta real hoy, esta semana y este mes. Apareces con tu nombre y la inicial de tu apellido, o como “Trader anónimo” si desactivas Aparecer en la tabla de líderes en Mi cuenta.',
+        ],
+        'preferences' => [
+            'question' => '¿Cómo personalizo la plataforma?',
+            'keywords' => 'personalizar configurar preferencias atajos teclado confirmación monto predeterminado plazo ocultar saldo escala tamaño apariencia restaurar animaciones lento zona horaria',
+            'answer' => 'En Mi cuenta, en la sección Operación y apariencia, defines el período, el tipo y los indicadores con los que se abre el gráfico, el monto y el plazo predeterminados, la confirmación antes de operar, los atajos de teclado, la escala de la interfaz y si el saldo queda oculto. Si la pantalla va lenta, desactiva allí las animaciones en tiempo real. La zona horaria está en Datos personales.',
+        ],
+        'notifications' => [
+            'question' => '¿Cómo activo o desactivo notificaciones y sonidos?',
+            'keywords' => 'notificación notificaciones aviso sonido correo comprobante promociones desactivar activar',
+            'answer' => 'En Mi cuenta, en la sección Notificaciones. Hay correos de depósitos y retiros, novedades y ofertas y, en la plataforma, el aviso y el sonido al cerrar una operación. Los avisos de seguridad por correo siempre se envían.',
+        ],
+        'pix_keys' => [
+            'question' => '¿Cómo añado o quito una clave PIX?',
+            'keywords' => 'clave pix añadir guardar quitar cambiar métodos pago banco',
+            'answer' => 'En Mi cuenta, en la sección Métodos de pago, guardas hasta 5 claves registradas a tu CPF y eliges una de ellas al retirar.',
+        ],
+        'statement' => [
+            'question' => '¿Cómo descargo el extracto de mi cuenta?',
+            'keywords' => 'extracto descargar hoja cálculo csv mensual comprobante impuestos informe exportar',
+            'answer' => 'En Mi cuenta, descargas el extracto mensual en una hoja de cálculo (CSV), de la cuenta real o de la demo, con fecha, tipo, montos y saldo después de cada asiento.',
+        ],
+        'app' => [
+            'question' => '¿Hay aplicación para el celular?',
+            'keywords' => 'aplicación app celular móvil descargar instalar android iphone ios play store computadora programa navegador',
+            'answer' => 'No hay aplicación para descargar. Nivora funciona directamente en el navegador, en la computadora y en el celular, con la misma cuenta.',
+        ],
         'close_account' => [
             'question' => '¿Cómo cierro mi cuenta o elimino mis datos?',
             'keywords' => 'cerrar eliminar borrar cuenta datos privacidad parar pausa',

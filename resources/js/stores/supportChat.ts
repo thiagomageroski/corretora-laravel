@@ -37,7 +37,7 @@ type SupportChatState = {
 export const MAX_MESSAGE_LENGTH = 600;
 
 /** How much of the conversation goes with each message, so follow-up questions make sense. */
-const HISTORY_MESSAGES = 6;
+const HISTORY_MESSAGES = 8;
 
 let nextId = 1;
 

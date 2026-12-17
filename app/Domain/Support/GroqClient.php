@@ -86,11 +86,24 @@ class GroqClient implements SupportModel
                 'messages' => $messages,
                 'tools' => $tools,
                 'tool_choice' => $mayUseTools ? 'auto' : 'none',
-                'temperature' => 0.3,
+                'temperature' => 0.4,
                 'max_completion_tokens' => self::MAX_COMPLETION_TOKENS,
-                // Only the gpt-oss models take these; others refuse the request.
-                ...(str_starts_with($model, 'openai/gpt-oss') ? ['reasoning_effort' => 'low', 'include_reasoning' => false] : []),
+                ...$this->reasoningOptions($model),
             ]);
+    }
+
+    /**
+     * Each family hides its reasoning in its own way and refuses the options of the others.
+     *
+     * @return array<string, mixed>
+     */
+    private function reasoningOptions(string $model): array
+    {
+        return match (true) {
+            str_starts_with($model, 'openai/gpt-oss') => ['reasoning_effort' => 'low', 'include_reasoning' => false],
+            str_starts_with($model, 'qwen/') => ['reasoning_format' => 'hidden'],
+            default => [],
+        };
     }
 
     private function parse(Response $response): ModelReply

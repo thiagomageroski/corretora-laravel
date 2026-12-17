@@ -130,6 +130,46 @@ return [
             'keywords' => 'security hacked two-step verification 2fa devices sessions unauthorized access scam',
             'answer' => 'Use a unique password and turn on two-step verification in My account. There you can also see connected devices and sign out sessions. If you suspect unauthorized access, change your password right away and write to support. Nivora never asks for your password by e-mail, phone or message.',
         ],
+        'chart_tools' => [
+            'question' => 'Which indicators and tools does the chart have?',
+            'keywords' => 'indicator indicators rsi macd bollinger moving average stochastic volume fibonacci trend support resistance draw line candles bars timeframe period scale zoom technical analysis',
+            'answer' => 'On the Trade screen, the chart tools offer: chart type (candles, bars, line and area); candle period from 1 second to 1 day; normal, percentage and logarithmic scale; the indicators Volume (when the provider reports it), Moving average 20, Exponential average 50, Bollinger Bands, RSI 14, MACD and Stochastic; and drawings for support or resistance, trend line and Fibonacci retracement.',
+        ],
+        'calendar' => [
+            'question' => 'What is the economic calendar?',
+            'keywords' => 'economic calendar analysis news events schedule impact rates inflation payroll',
+            'answer' => 'The Analysis panel, in the side menu, shows the economic events of the week, with the time in your time zone, importance, forecast, previous value and affected assets. You can filter by impact.',
+        ],
+        'leaderboard' => [
+            'question' => 'How does the leaderboard work?',
+            'keywords' => 'leaders leaderboard ranking best traders anonymous appear name profit',
+            'answer' => 'The Leaders panel shows the clients with the highest net result on the real account today, this week and this month. You appear with your first name and last-name initial, or as “Anonymous trader” if you turn off Appear on the leaderboard in My account.',
+        ],
+        'preferences' => [
+            'question' => 'How do I customize the platform?',
+            'keywords' => 'customize settings preferences keyboard shortcuts confirmation default amount default duration hide balance scale size appearance restore animations slow time zone',
+            'answer' => 'In My account, under Trading and appearance, you set the period, type and indicators the chart opens with, the default amount and duration, the confirmation before trading, the keyboard shortcuts, the interface scale and whether the balance is hidden. If the screen is slow, turn off the real-time animations there. The time zone is under Personal data.',
+        ],
+        'notifications' => [
+            'question' => 'How do I turn notifications and sounds on or off?',
+            'keywords' => 'notification notifications notice alert sound email receipt offers turn off',
+            'answer' => 'In My account, under Notifications. There are emails about deposits and withdrawals, news and offers and, on the platform, the notice and the sound when a trade closes. Security notices by email are always sent.',
+        ],
+        'pix_keys' => [
+            'question' => 'How do I add or remove a PIX key?',
+            'keywords' => 'pix key add save remove change payment methods bank',
+            'answer' => 'In My account, under Payment methods, you save up to 5 keys registered under your CPF and pick one of them when withdrawing.',
+        ],
+        'statement' => [
+            'question' => 'How do I download my account statement?',
+            'keywords' => 'statement download spreadsheet csv monthly receipt tax report export',
+            'answer' => 'In My account, you download the monthly statement as a spreadsheet (CSV), for the real or the demo account, with date, type, amounts and the balance after each entry.',
+        ],
+        'app' => [
+            'question' => 'Is there a mobile app?',
+            'keywords' => 'app mobile phone download install android iphone ios play store computer program browser',
+            'answer' => 'There is no app to download. Nivora runs right in the browser, on computers and phones, with the same account.',
+        ],
         'close_account' => [
             'question' => 'How do I close my account or delete my data?',
             'keywords' => 'close delete remove erase account data privacy stop break',

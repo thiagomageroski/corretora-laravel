@@ -7,7 +7,7 @@ Situação em 07/11/2026. Todas as chaves ficam em variáveis de ambiente no bac
 | Binance, dados públicos | Em uso | Sim | Nenhuma |
 | Twelve Data | Adaptador pronto | **Não.** Só com respostas simuladas, baseadas na documentação | `TWELVEDATA_API_KEY` |
 | Finnhub, CoinGecko, Alpha Vantage, Massive | Não implementados | Não | A obter |
-| Groq (chat de suporte) | Implementado | **Não.** Só com respostas simuladas, baseadas na documentação | `GROQ_API_KEY` |
+| Groq (chat de suporte) | Implementado | **Sim, na máquina local**, com conversas reais em 16/12/2026 | `GROQ_API_KEY` |
 | AmploPay (PIX) | Implementado: depósito, saque, webhooks | **Não.** Só com respostas simuladas, baseadas na documentação | `AMPLOPAY_PUBLIC_KEY`, `AMPLOPAY_SECRET_KEY` |
 
 ## Binance
@@ -93,7 +93,7 @@ Pendências a confirmar com a conta real da AmploPay:
 
 Verificado na documentação em 16/12/2026. Modelo de linguagem por trás do botão Suporte, no plano gratuito, que nunca cobra: acima do limite, responde 429.
 
-- Os limites são da conta inteira, não por cliente, e as páginas da Groq divergem sobre os valores (a de limites mostra 10 requisições por minuto, 100 por dia e 8 mil tokens por minuto para cada modelo). O valor real aparece em console.groq.com/settings/limits. Uma pergunta sobre a conta do cliente gasta duas ou três requisições.
+- Os limites são da conta inteira, não por cliente, e valem para cada modelo. Medido em 16/12/2026: 100 requisições por dia e 8 mil tokens por minuto. O valor atual aparece em console.groq.com/settings/limits. Uma pergunta sobre a conta do cliente gasta duas ou três requisições.
 - Os modelos de `GROQ_MODELS` são tentados em ordem. Depois de um 429, o modelo descansa pelo tempo indicado e o próximo assume. Sem nenhum disponível, o chat responde com a central de ajuda.
 - A IA não acessa o banco: ela pede consultas prontas (`App\Domain\Support\AccountLookups`), e o cliente vem sempre da sessão. Nome, CPF, e-mail, telefone e chaves PIX não são enviados, e os digitados na conversa são mascarados quando reconhecidos.
 - As conversas não são gravadas no servidor. Na Groq, ative Zero Data Retention em Data Controls.

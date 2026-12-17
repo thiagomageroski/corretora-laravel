@@ -86,6 +86,14 @@ class TradingPosition extends Model
     }
 
     /**
+     * @return BelongsTo<TradingOrder, $this>
+     */
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(TradingOrder::class, 'order_id');
+    }
+
+    /**
      * @return BelongsTo<Asset, $this>
      */
     public function asset(): BelongsTo
