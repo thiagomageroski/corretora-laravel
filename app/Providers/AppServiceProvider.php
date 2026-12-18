@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Platform\PlatformSettings;
+use App\Domain\Support\Contracts\SupportModel;
+use App\Domain\Support\GroqClient;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -15,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SupportModel::class, GroqClient::class);
     }
 
     /**

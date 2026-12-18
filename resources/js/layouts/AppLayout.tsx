@@ -12,6 +12,7 @@ import { MorePanel } from '@/components/panels/MorePanel';
 import { PANEL_ITEMS } from '@/components/panels/panelItems';
 import { PromotionsPanel } from '@/components/panels/PromotionsPanel';
 import { StatusBar } from '@/components/terminal/StatusBar';
+import { SupportPanel } from '@/components/panels/SupportPanel';
 import { TournamentsPanel } from '@/components/panels/TournamentsPanel';
 import { DepositDialog } from '@/components/wallet/DepositDialog';
 import { WithdrawDialog } from '@/components/wallet/WithdrawDialog';
@@ -33,6 +34,7 @@ const PANELS: Record<PanelKey, () => ReactNode> = {
     analysis: () => <AnalysisPanel />,
     leaders: () => <LeaderboardPanel />,
     help: () => <HelpPanel />,
+    support: () => <SupportPanel />,
     more: () => <MorePanel />,
 };
 

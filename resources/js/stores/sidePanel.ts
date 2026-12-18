@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { create } from 'zustand';
 
-export type PanelKey = 'history' | 'promotions' | 'tournaments' | 'analysis' | 'leaders' | 'help' | 'more';
+export type PanelKey = 'history' | 'promotions' | 'tournaments' | 'analysis' | 'leaders' | 'help' | 'support' | 'more';
 
 type SidePanelState = {
     panel: PanelKey | null;

@@ -176,6 +176,8 @@ export type SharedProps = {
     couponsWaiting?: number;
     /** Contact address from the admin settings, shown in the status bar. */
     supportEmail?: string | null;
+    /** Whether the support chat has its AI assistant; without it, it only searches the help center. */
+    supportAssistant?: boolean;
     flash: { status: string | null; error?: string | null };
 };
 
