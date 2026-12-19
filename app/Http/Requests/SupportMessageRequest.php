@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Domain\Support\AnswerSignature;
 use App\Domain\Support\Data\SupportContext;
 use App\Support\TradingEnvironment;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -29,6 +30,7 @@ class SupportMessageRequest extends FormRequest
             'history' => ['nullable', 'array', 'max:10'],
             'history.*.role' => ['required', 'string', 'in:user,assistant'],
             'history.*.text' => ['required', 'string', 'max:4000'],
+            'history.*.signature' => ['nullable', 'string', 'max:64'],
             'timezone' => ['nullable', 'string', 'timezone:all_with_bc'],
         ];
     }
@@ -49,10 +51,16 @@ class SupportMessageRequest extends FormRequest
     }
 
     /**
+     * The earlier messages. Answers the assistant did not write are left out.
+     *
      * @return list<array{role: string, text: string}>
      */
     public function history(): array
     {
-        return array_values($this->validated('history') ?? []);
+        return collect($this->validated('history') ?? [])
+            ->filter(fn (array $entry): bool => $entry['role'] === 'user' || AnswerSignature::matches($this->user(), $entry['text'], $entry['signature'] ?? null))
+            ->map(fn (array $entry): array => ['role' => $entry['role'], 'text' => $entry['text']])
+            ->values()
+            ->all();
     }
 }

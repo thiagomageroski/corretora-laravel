@@ -15,7 +15,8 @@ use Illuminate\Support\Str;
 /**
  * Groq chat completions. The free plan never charges: over its limits it
  * answers 429, so the model rests for as long as Groq asks and the next one on
- * the list, which has limits of its own, takes over.
+ * the list, which has limits of its own, takes over. A model that is down
+ * rests too, so clients do not wait for it one after the other.
  */
 class GroqClient implements SupportModel
 {
@@ -25,44 +26,42 @@ class GroqClient implements SupportModel
 
     private const MAX_PAUSE_SECONDS = 3_600;
 
+    private const OUTAGE_PAUSE_SECONDS = 30;
+
     /** Room for the reasoning, which counts as output, and a short answer. */
     private const MAX_COMPLETION_TOKENS = 1_000;
 
     public function isAvailable(): bool
     {
-        return filled(config('services.groq.key')) && $this->restedModels() !== [];
+        return $this->readyModels() !== [];
     }
 
     public function reply(array $messages, array $tools, bool $mayUseTools): ModelReply
     {
-        if (blank(config('services.groq.key'))) {
-            throw new SupportModelUnavailable('not_configured');
-        }
+        $failure = new SupportModelUnavailable('no_model_ready');
 
-        $failure = new SupportModelUnavailable('rate_limited', 429);
-
-        foreach ($this->restedModels() as $model) {
+        foreach ($this->readyModels() as $model) {
             try {
                 $response = $this->send($model, $messages, $tools, $mayUseTools);
             } catch (ConnectionException) {
-                throw new SupportModelUnavailable('connection');
-            }
-
-            if ($response->successful()) {
-                return $this->parse($response);
-            }
-
-            if ($response->status() === 429) {
-                $this->pause($model, $response);
+                $this->pause($model, self::OUTAGE_PAUSE_SECONDS, 'connection');
+                $failure = new SupportModelUnavailable('connection');
 
                 continue;
             }
 
-            $failure = new SupportModelUnavailable('http_error', $response->status());
+            $reply = $response->successful() ? $this->parse($response) : null;
 
-            // The key itself was refused: another model would get the same answer.
-            if (in_array($response->status(), [401, 403], true)) {
-                break;
+            if ($reply !== null) {
+                return $reply;
+            }
+
+            $failure = new SupportModelUnavailable($response->successful() ? 'empty_reply' : 'http_error', $response->status());
+
+            if ($response->tooManyRequests()) {
+                $this->pause($model, (int) ceil((float) ($response->header('Retry-After') ?: self::DEFAULT_PAUSE_SECONDS)), 'rate_limit');
+            } elseif ($response->serverError() || $response->unauthorized() || $response->forbidden()) {
+                $this->pause($model, self::OUTAGE_PAUSE_SECONDS, "http_{$response->status()}");
             }
         }
 
@@ -77,6 +76,8 @@ class GroqClient implements SupportModel
     {
         return Http::baseUrl(rtrim((string) config('services.groq.base_url'), '/'))
             ->withToken((string) config('services.groq.key'))
+            // The conversation goes to the configured address and nowhere else.
+            ->withoutRedirecting()
             ->acceptJson()
             ->asJson()
             ->connectTimeout(5)
@@ -106,43 +107,45 @@ class GroqClient implements SupportModel
         };
     }
 
-    private function parse(Response $response): ModelReply
+    /**
+     * Null when there is nothing to use in the response.
+     */
+    private function parse(Response $response): ?ModelReply
     {
-        $text = trim((string) $response->json('choices.0.message.content'));
+        $text = $response->json('choices.0.message.content');
+        $text = is_string($text) ? trim($text) : '';
         $calls = collect((array) $response->json('choices.0.message.tool_calls'))
-            ->filter(fn (mixed $call): bool => is_array($call) && filled($call['id'] ?? null) && filled($call['function']['name'] ?? null))
+            ->filter(fn (mixed $call): bool => is_string($call['id'] ?? null) && is_string($call['function']['name'] ?? null))
             ->map(function (array $call): ToolCall {
-                $arguments = json_decode((string) ($call['function']['arguments'] ?? ''), true);
+                $arguments = $call['function']['arguments'] ?? null;
+                $arguments = is_string($arguments) ? json_decode($arguments, true) : null;
 
-                return new ToolCall((string) $call['id'], (string) $call['function']['name'], is_array($arguments) ? $arguments : []);
+                return new ToolCall($call['id'], $call['function']['name'], is_array($arguments) ? $arguments : []);
             })
             ->values()
             ->all();
 
-        if ($text === '' && $calls === []) {
-            throw new SupportModelUnavailable('empty_reply');
-        }
-
-        return new ModelReply($text, $calls);
+        return $text === '' && $calls === [] ? null : new ModelReply($text, $calls);
     }
 
     /**
+     * The configured models that are not resting; none without a key.
+     *
      * @return list<string>
      */
-    private function restedModels(): array
+    private function readyModels(): array
     {
-        return array_values(array_filter(
+        return blank(config('services.groq.key')) ? [] : array_values(array_filter(
             (array) config('services.groq.models'),
             fn (string $model): bool => ! Cache::has(self::PAUSE_CACHE_PREFIX.$model),
         ));
     }
 
-    private function pause(string $model, Response $response): void
+    private function pause(string $model, int $seconds, string $reason): void
     {
-        $seconds = (int) ceil((float) ($response->header('Retry-After') ?: self::DEFAULT_PAUSE_SECONDS));
         $seconds = min(max($seconds, 1), self::MAX_PAUSE_SECONDS);
 
         Cache::put(self::PAUSE_CACHE_PREFIX.$model, true, $seconds);
-        Log::notice('Groq rate limit reached', ['model' => Str::limit($model, 60), 'pause_seconds' => $seconds]);
+        Log::notice('Groq model paused', ['model' => Str::limit($model, 60), 'reason' => $reason, 'pause_seconds' => $seconds]);
     }
 }

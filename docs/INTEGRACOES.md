@@ -94,9 +94,10 @@ Pendências a confirmar com a conta real da AmploPay:
 Verificado na documentação em 16/12/2026. Modelo de linguagem por trás do botão Suporte, no plano gratuito, que nunca cobra: acima do limite, responde 429.
 
 - Os limites são da conta inteira, não por cliente, e valem para cada modelo. Medido em 16/12/2026: 100 requisições por dia e 8 mil tokens por minuto. O valor atual aparece em console.groq.com/settings/limits. Uma pergunta sobre a conta do cliente gasta duas ou três requisições.
-- Os modelos de `GROQ_MODELS` são tentados em ordem. Depois de um 429, o modelo descansa pelo tempo indicado e o próximo assume. Sem nenhum disponível, o chat responde com a central de ajuda.
-- A IA não acessa o banco: ela pede consultas prontas (`App\Domain\Support\AccountLookups`), e o cliente vem sempre da sessão. Nome, CPF, e-mail, telefone e chaves PIX não são enviados, e os digitados na conversa são mascarados quando reconhecidos.
-- As conversas não são gravadas no servidor. Na Groq, ative Zero Data Retention em Data Controls.
+- Os modelos de `GROQ_MODELS` são tentados em ordem. Depois de um 429, o modelo descansa pelo tempo indicado e o próximo assume. Um modelo fora do ar descansa 30 segundos. Sem nenhum disponível, o chat responde com a central de ajuda.
+- A IA não acessa o banco: ela pede consultas prontas (`App\Domain\Support\SupportTools`), e o cliente vem sempre da sessão. Nome, CPF, e-mail, telefone e chaves PIX não são enviados, e os digitados na conversa são mascarados quando reconhecidos.
+- E-mails, links e telefones que a IA escreve são trocados por `[***]`, exceto o e-mail de suporte e o endereço do próprio site.
+- As conversas não são gravadas no servidor: o navegador reenvia o histórico, e só entram as respostas com a assinatura do servidor. Na Groq, ative Zero Data Retention em Data Controls.
 - Para trocar de provedor, implemente `App\Domain\Support\Contracts\SupportModel` e troque o bind no `AppServiceProvider`.
 
 ## Atribuições obrigatórias

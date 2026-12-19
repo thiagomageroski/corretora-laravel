@@ -2,10 +2,12 @@ import { Link } from '@inertiajs/react';
 import { CircleHelp, MessageSquareText, Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { activeIntl, defineMessages, useMessages } from '@/lib/i18n';
+import { useSidePanel } from '@/stores/sidePanel';
 
 /** "UTC-3" style label for the visitor's own time zone. */
 const MESSAGES = defineMessages({
     currentTime: ['Hora atual:', 'Current time:', 'Hora actual:'],
+    support: ['Suporte', 'Support', 'Soporte'],
     tagline: ['Todo dia, a toda hora', 'Every day, around the clock', 'Todos los días, a toda hora'],
     allSettings: ['Todas as definições', 'All settings', 'Todos los ajustes'],
 });
@@ -44,17 +46,19 @@ function Clock() {
 }
 
 /**
- * The strip along the bottom of the desktop screen: support, the contact
+ * The strip along the bottom of the desktop screen: the support chat, the contact
  * address, a shortcut to every setting and the current time.
  */
 export function StatusBar({ supportEmail }: { supportEmail: string | null }) {
     const t = useMessages(MESSAGES);
+    const isSupportOpen = useSidePanel((state) => state.panel === 'support');
+    const toggle = useSidePanel((state) => state.toggle);
+
     return (
         <footer className="hidden h-9 shrink-0 items-center gap-4 border-t border-ink-800/80 bg-ink-950 pr-3 pl-1.5 lg:flex">
-            {/* Not wired yet: support will be connected later. */}
-            <button type="button" className="flex h-6 cursor-default items-center gap-1.5 rounded-md bg-down px-2.5 text-[11px] font-bold tracking-wide text-white uppercase">
+            <button type="button" onClick={() => toggle('support')} aria-expanded={isSupportOpen} className="flex h-6 items-center gap-1.5 rounded-md bg-down px-2.5 text-[11px] font-bold tracking-wide text-white uppercase transition-opacity hover:opacity-90">
                 <MessageSquareText size={14} aria-hidden="true" />
-                FAQ
+                {t('support')}
             </button>
 
             {supportEmail && (
