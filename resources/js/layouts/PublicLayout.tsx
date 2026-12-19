@@ -64,7 +64,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     </Link>
                     <nav className="hidden items-center justify-center gap-1 text-[14px] font-medium text-text-2 md:flex" aria-label={t('nav.sections')}>
                         {SECTIONS.map((section) => (
-                            <a key={section.href} href={section.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-white/[0.05] hover:text-text-1">
+                            <a key={section.href} href={section.href} className="rounded-xl px-3.5 py-2 transition-colors hover:bg-white/[0.05] hover:text-text-1">
                                 {t(section.labelKey)}
                             </a>
                         ))}

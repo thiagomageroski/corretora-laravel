@@ -98,7 +98,7 @@ export default function AdminLayout({ title, description, actions, children }: {
                                     key={section.href}
                                     href={section.href}
                                     aria-current={active ? 'page' : undefined}
-                                    className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap ${active ? 'border-accent bg-accent text-on-accent' : 'border-ink-700 bg-ink-850 text-text-2'}`}
+                                    className={`flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap ${active ? 'border-accent bg-accent text-on-accent' : 'border-ink-700 bg-ink-850 text-text-2'}`}
                                 >
                                     <section.icon size={14} aria-hidden="true" />
                                     {section.label}

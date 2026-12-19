@@ -47,6 +47,13 @@
     --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
 
+    /* Corners of the whole site, from small tags to large cards: softened, not round. */
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+    --radius-2xl: 6px;
+    --radius-3xl: 8px;
+
     --color-ink-950: #08080a;
     --color-ink-900: #0d0d0f;
     --color-ink-850: #121214;
@@ -323,7 +330,7 @@ button:disabled {
     .panel {
         background: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.028), transparent 55%), linear-gradient(180deg, var(--color-ink-850), var(--color-ink-900) 160px);
         border: 1px solid color-mix(in srgb, var(--color-ink-700) 70%, transparent);
-        border-radius: 16px;
+        border-radius: var(--radius-2xl);
         box-shadow: var(--shadow-panel);
         transition:
             border-color 200ms,
@@ -509,7 +516,7 @@ button:disabled {
         color: var(--color-accent);
         background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%), var(--color-ink-800);
         border: 1px solid var(--color-ink-700);
-        border-radius: 12px;
+        border-radius: var(--radius-xl);
         box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.05) inset;
     }
 
@@ -538,7 +545,7 @@ button:disabled {
         color: var(--color-text-1);
         background: linear-gradient(180deg, rgb(0 0 0 / 0.18), transparent 60%), var(--color-ink-950);
         border: 1px solid var(--color-ink-700);
-        border-radius: 10px;
+        border-radius: var(--radius-xl);
         outline: none;
         box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35) inset;
         transition:
@@ -580,7 +587,7 @@ button:disabled {
         padding: 0 20px;
         font-weight: 600;
         white-space: nowrap;
-        border-radius: 10px;
+        border-radius: var(--radius-xl);
         transition:
             background 140ms,
             border-color 140ms,
@@ -659,7 +666,7 @@ button:disabled {
         height: 36px;
         padding: 0 14px;
         font-size: 13px;
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
     }
 
     .chip {
@@ -673,7 +680,7 @@ button:disabled {
         font-size: 12px;
         font-weight: 600;
         white-space: nowrap;
-        border-radius: 7px;
+        border-radius: var(--radius-lg);
         transition:
             background 120ms,
             color 120ms;
@@ -756,7 +763,7 @@ button:disabled {
         color: #d0d0d0;
         background: color-mix(in srgb, #1d1d20 92%, transparent);
         border: 1px solid rgb(255 255 255 / 0.06);
-        border-radius: 9px;
+        border-radius: var(--radius-xl);
         box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.9);
         transition:
             background 120ms,
@@ -784,7 +791,7 @@ button:disabled {
         font-size: 12px;
         font-weight: 600;
         background: rgb(255 255 255 / 0.06);
-        border-radius: 999px;
+        border-radius: var(--radius-lg);
         transition:
             background 120ms,
             color 120ms;
@@ -802,7 +809,7 @@ button:disabled {
         width: 30px;
         height: 30px;
         color: #d0d0d0;
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
         transition: background 120ms;
     }
 
@@ -817,7 +824,7 @@ button:disabled {
         padding: 3px;
         background: var(--color-ink-950);
         border: 1px solid var(--color-ink-800);
-        border-radius: 10px;
+        border-radius: var(--radius-xl);
         box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4) inset;
     }
 
@@ -862,7 +869,7 @@ button:disabled {
     .skeleton {
         background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
         background-size: 200% 100%;
-        border-radius: 6px;
+        border-radius: var(--radius-lg);
         animation: var(--animate-shimmer);
     }
 

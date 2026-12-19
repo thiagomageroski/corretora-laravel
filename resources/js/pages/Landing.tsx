@@ -165,7 +165,7 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
             <div className="absolute -inset-x-16 -top-10 -bottom-6 -z-10 rounded-[64px] bg-[radial-gradient(55%_60%_at_50%_30%,color-mix(in_srgb,var(--color-accent)_18%,transparent),transparent)]" aria-hidden="true" />
 
             <div className="scroll-tilt">
-                <div className="panel gradient-border relative overflow-hidden !rounded-[26px] shadow-[0_60px_120px_-40px_rgb(0_0_0/0.95),var(--shadow-float)]">
+                <div className="panel gradient-border relative overflow-hidden !rounded-3xl shadow-[0_60px_120px_-40px_rgb(0_0_0/0.95),var(--shadow-float)]">
                     {/* Window bar: the asset tabs of the trading screen. */}
                     <div className="relative flex items-center justify-between gap-3 border-b border-ink-800/80 bg-ink-950/40 px-3 py-2.5 sm:px-4" aria-hidden="true">
                         <div className="flex min-w-0 items-center gap-2">
@@ -266,7 +266,7 @@ function HeroPill({ item }: { item: SnapshotItem }) {
     return (
         <a
             href="#mercados"
-            className="group inline-flex animate-rise items-center gap-2.5 rounded-full border border-ink-700/80 bg-ink-900/70 py-1.5 pr-3 pl-1.5 text-[13px] font-semibold backdrop-blur transition-colors hover:border-ink-600"
+            className="group inline-flex animate-rise items-center gap-2.5 rounded-xl border border-ink-700/80 bg-ink-900/70 py-1.5 pr-3 pl-1.5 text-[13px] font-semibold backdrop-blur transition-colors hover:border-ink-600"
         >
             <AssetIcon symbol={item.symbol} category="crypto" size={22} />
             {item.name}
@@ -403,7 +403,7 @@ function CatalogPanel({ categories, total, tradable }: { categories: LandingCate
 
                         return (
                             <li key={category.code} className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-ink-800/40">
-                                <span className="icon-tile size-9 shrink-0 !rounded-[10px]">
+                                <span className="icon-tile size-9 shrink-0">
                                     <Icon size={16} aria-hidden="true" />
                                 </span>
                                 <span className="min-w-0 flex-1">
@@ -411,9 +411,9 @@ function CatalogPanel({ categories, total, tradable }: { categories: LandingCate
                                     <span className="numeric block text-[11px] text-text-3">{t('landing.catalog.assetCount', { count: category.assets_count ?? 0 })}</span>
                                 </span>
                                 {tradableHere > 0 ? (
-                                    <span className="rounded-full bg-up/12 px-2.5 py-1 text-[11px] font-semibold text-up">{t('landing.catalog.tradable')}</span>
+                                    <span className="rounded-lg bg-up/12 px-2.5 py-1 text-[11px] font-semibold text-up">{t('landing.catalog.tradable')}</span>
                                 ) : (
-                                    <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-text-3">{t('landing.catalog.watchOnly')}</span>
+                                    <span className="rounded-lg bg-ink-800 px-2.5 py-1 text-[11px] font-medium text-text-3">{t('landing.catalog.watchOnly')}</span>
                                 )}
                             </li>
                         );
@@ -446,7 +446,7 @@ function ReturnCalculator({ figures }: { figures: Figures }) {
     const fill = ((stake - min) / (max - min)) * 100;
 
     return (
-        <div className="panel gradient-border relative overflow-hidden !rounded-[24px] p-6 shadow-[var(--shadow-float)] sm:p-8">
+        <div className="panel gradient-border relative overflow-hidden !rounded-3xl p-6 shadow-[var(--shadow-float)] sm:p-8">
             <div className="aurora -top-24 -right-24 h-56 w-56 bg-accent/15" aria-hidden="true" />
             <div className="relative">
                 <div className="flex items-center justify-between gap-3">
@@ -454,7 +454,7 @@ function ReturnCalculator({ figures }: { figures: Figures }) {
                         <div className="text-[15px] font-bold">{t('landing.calc.title')}</div>
                         <div className="text-[12px] text-text-3">{t('landing.calc.subtitle')}</div>
                     </div>
-                    <span className="numeric rounded-full border border-up/30 bg-up/10 px-3 py-1 text-[12px] font-semibold text-up">{figures.payout_percent}%</span>
+                    <span className="numeric rounded-lg border border-up/30 bg-up/10 px-3 py-1 text-[12px] font-semibold text-up">{figures.payout_percent}%</span>
                 </div>
 
                 <div className="mt-7">
@@ -667,13 +667,13 @@ function PixVisual({ figures }: { figures: Figures }) {
     return (
         <div className="relative mx-auto w-full max-w-[420px]" aria-hidden="true">
             <div className="absolute -inset-10 -z-10 rounded-[56px] bg-[radial-gradient(50%_50%_at_50%_50%,color-mix(in_srgb,var(--color-accent)_13%,transparent),transparent)]" />
-            <div className="panel gradient-border relative !rounded-[26px] p-6 shadow-[var(--shadow-float)] sm:p-7">
+            <div className="panel gradient-border relative !rounded-3xl p-6 shadow-[var(--shadow-float)] sm:p-7">
                 <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <div className="flex items-center gap-2 text-[13px] font-bold">
                         <Lock size={14} className="text-up" />
                         {t('landing.pix.card.title')}
                     </div>
-                    <span className="flex items-center gap-1.5 rounded-full bg-demo/12 px-2.5 py-1 text-[11px] font-semibold text-demo">
+                    <span className="flex items-center gap-1.5 rounded-lg bg-demo/12 px-2.5 py-1 text-[11px] font-semibold text-demo">
                         <span className="size-1.5 rounded-full bg-demo" />
                         {t('landing.pix.card.waiting')}
                     </span>
@@ -989,7 +989,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                             <BentoCard icon={Sigma} title={t('landing.platform.indicators.title')} text={t('landing.platform.indicators.text')}>
                                 <div className="flex flex-wrap gap-1.5 px-6 pb-6 sm:px-7 sm:pb-7">
                                     {indicators.map((name) => (
-                                        <span key={name} className="rounded-full border border-ink-700 bg-ink-950/60 px-3 py-1 text-[12px] font-medium text-text-2">
+                                        <span key={name} className="rounded-lg border border-ink-700 bg-ink-950/60 px-3 py-1 text-[12px] font-medium text-text-2">
                                             {name}
                                         </span>
                                     ))}
@@ -1059,7 +1059,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
             <section aria-labelledby="seguranca-titulo" className="py-24 sm:py-28">
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
                     <SectionTitle align="center" eyebrow={t('landing.security.eyebrow')} title={t('landing.security.title')} text={t('landing.security.text')} />
-                    <Reveal variant="drop" className="mt-12 grid overflow-hidden rounded-[22px] border border-ink-800 bg-ink-900/50 sm:grid-cols-2 lg:grid-cols-4">
+                    <Reveal variant="drop" className="mt-12 grid overflow-hidden rounded-3xl border border-ink-800 bg-ink-900/50 sm:grid-cols-2 lg:grid-cols-4">
                         {security.map((item) => (
                             <div key={item.title} className="group border-ink-800 p-7 transition-colors not-last:border-b hover:bg-ink-850/60 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:not-last:border-r">
                                 <span className="icon-tile size-12 !rounded-2xl transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -1109,7 +1109,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
 
             {/* Final call to action */}
             <section className="px-4 pb-24 sm:px-6">
-                <Reveal className="gradient-border relative mx-auto max-w-6xl overflow-hidden rounded-[28px] bg-ink-900 shadow-[var(--shadow-float)]">
+                <Reveal className="gradient-border relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-ink-900 shadow-[var(--shadow-float)]">
                     <div className="aurora -top-40 -right-20 h-[420px] w-[620px] bg-accent/22" aria-hidden="true" />
                     <div className="aurora -bottom-48 -left-32 h-[360px] w-[520px] bg-white/[0.03] [animation-delay:-8s]" aria-hidden="true" />
                     <div className="grid-backdrop absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_70%_90%_at_100%_0%,black,transparent)]" aria-hidden="true" />

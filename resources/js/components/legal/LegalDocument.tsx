@@ -71,7 +71,7 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
 
             <div className="border-b border-ink-800 bg-gradient-to-b from-ink-900/70 to-ink-950">
                 <div className="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6 sm:pt-16">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-text-2 uppercase">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-text-2 uppercase">
                         <Scale size={13} className="text-accent" aria-hidden="true" />
                         {m('legalCenter')}
                     </span>
@@ -97,7 +97,7 @@ export function LegalDocument({ title, summary, sections, children }: { title: s
                                     key={document.href}
                                     href={document.href}
                                     aria-current={current ? 'page' : undefined}
-                                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${current ? 'border-accent/50 bg-accent/10 text-text-1' : 'border-ink-800 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
+                                    className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${current ? 'border-accent/50 bg-accent/10 text-text-1' : 'border-ink-800 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
                                 >
                                     {t(document.labelKey)}
                                 </Link>

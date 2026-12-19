@@ -1196,7 +1196,7 @@ function SectionBar({ tab, onSelect }: { tab: AccountTab; onSelect: (tab: Accoun
                             role="tab"
                             aria-selected={active}
                             onClick={() => onSelect(item.value)}
-                            className={`flex h-9 shrink-0 snap-start items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.97] ${active ? 'border-accent bg-accent text-on-accent shadow-[0_6px_18px_-10px_var(--color-accent)]' : 'border-ink-700 bg-ink-850 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
+                            className={`flex h-9 shrink-0 snap-start items-center gap-2 rounded-xl border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.97] ${active ? 'border-accent bg-accent text-on-accent shadow-[0_6px_18px_-10px_var(--color-accent)]' : 'border-ink-700 bg-ink-850 text-text-2 hover:border-ink-600 hover:text-text-1'}`}
                         >
                             {item.icon}
                             {item.label}
