@@ -17,7 +17,8 @@ export type SupportCard =
 
 export type SupportArticle = { id: string; question: string; answer: string };
 
-type SupportAnswer = { text: string; source: 'assistant' | 'help_center'; cards: SupportCard[]; articles: SupportArticle[] };
+/** `signature` goes back with the history, so the server knows the answer is its own. */
+type SupportAnswer = { text: string; signature: string; source: 'assistant' | 'help_center'; cards: SupportCard[]; articles: SupportArticle[] };
 
 export type SupportMessage = { id: number; role: 'user'; text: string } | ({ id: number; role: 'assistant' } & SupportAnswer);
 
@@ -41,12 +42,6 @@ const HISTORY_MESSAGES = 8;
 
 let nextId = 1;
 
-function plainText(message: SupportMessage): string {
-    if (message.role === 'user') return message.text;
-
-    return [message.text, ...message.articles.map((article) => `${article.question} ${article.answer}`)].join('\n').slice(0, 4000);
-}
-
 /**
  * The support conversation. It is kept in memory only: it survives moving
  * between pages and closing the panel, and is gone on reload.
@@ -65,7 +60,7 @@ export const useSupportChat = create<SupportChatState>((set, get) => {
                 method: 'POST',
                 body: {
                     message: question.text,
-                    history: messages.slice(0, -1).slice(-HISTORY_MESSAGES).map((message) => ({ role: message.role, text: plainText(message) })),
+                    history: messages.slice(0, -1).slice(-HISTORY_MESSAGES).map((message) => ({ role: message.role, text: message.text, signature: message.role === 'assistant' ? message.signature : undefined })),
                     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 },
             });
