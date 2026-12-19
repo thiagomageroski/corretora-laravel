@@ -75,7 +75,7 @@ export function AccountSwitch({ environment, realAccount, compact = false }: { e
     };
 
     return (
-        <div className="flex items-center gap-0.5 rounded-xl border border-ink-800 bg-ink-950 p-0.5" role="group" aria-label={t('inUse')}>
+        <div data-tour="account" className="flex items-center gap-0.5 rounded-xl border border-ink-800 bg-ink-950 p-0.5" role="group" aria-label={t('inUse')}>
             {option('demo')}
             {option('real')}
         </div>

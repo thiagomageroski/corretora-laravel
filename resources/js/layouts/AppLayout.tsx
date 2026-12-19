@@ -79,7 +79,7 @@ function RailButton({ active, label, icon: Icon, onClick, href, count = 0 }: { a
     );
 }
 
-function MobileTab({ active, label, icon: Icon, onClick, href, count = 0 }: { active: boolean; label: string; icon: typeof ChartCandlestick; onClick?: () => void; href?: string; count?: number }) {
+function MobileTab({ active, label, icon: Icon, onClick, href, count = 0, tourTarget }: { active: boolean; label: string; icon: typeof ChartCandlestick; onClick?: () => void; href?: string; count?: number; tourTarget?: string }) {
     const className = `relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${active ? 'text-accent' : 'text-text-3'}`;
     const content = (
         <>
@@ -95,7 +95,7 @@ function MobileTab({ active, label, icon: Icon, onClick, href, count = 0 }: { ac
             {content}
         </Link>
     ) : (
-        <button type="button" aria-expanded={active} className={className} onClick={onClick}>
+        <button type="button" data-tour={tourTarget} aria-expanded={active} className={className} onClick={onClick}>
             {content}
         </button>
     );
@@ -229,7 +229,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                         </span>
 
                         <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-                            <button type="button" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4" aria-label={t('deposit')} onClick={() => openDeposit()}>
+                            <button type="button" data-tour="deposit" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4" aria-label={t('deposit')} onClick={() => openDeposit()}>
                                 <WalletMinimal size={17} aria-hidden="true" />
                                 <span className="hidden sm:inline">{t('deposit')}</span>
                             </button>
@@ -269,7 +269,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
 
                             return <MobileTab key={key} label={pick(item.label)} icon={item.icon} active={panel === key} onClick={() => togglePanel(key)} count={key === 'promotions' ? couponsWaiting : 0} />;
                         })}
-                        <MobileTab label={t('more')} icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} />
+                        <MobileTab tourTarget="support" label={t('more')} icon={Ellipsis} active={panel !== null && !MOBILE_PANELS.includes(panel)} onClick={() => togglePanel('more')} />
                     </nav>
                 </div>
             </div>

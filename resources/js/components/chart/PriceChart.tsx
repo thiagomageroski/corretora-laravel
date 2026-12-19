@@ -1346,7 +1346,7 @@ export default function PriceChart({
 
             {/* Asset, top left, as brokers show it. */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-2 sm:left-12">
-                <button type="button" onClick={onAssetClick} disabled={!onAssetClick} aria-expanded={assetsOpen} title={t('switchAsset')} className="group flex items-center gap-2.5 rounded-xl text-left">
+                <button type="button" data-tour="asset" onClick={onAssetClick} disabled={!onAssetClick} aria-expanded={assetsOpen} title={t('switchAsset')} className="group flex items-center gap-2.5 rounded-xl text-left">
                     <AssetIcon symbol={asset.symbol} category={asset.category} size={36} className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" />
                     <span className="min-w-0">
                         <span className="flex items-center gap-1 text-[15px] leading-tight font-bold text-text-1 group-hover:text-accent">
@@ -1414,7 +1414,7 @@ export default function PriceChart({
             <SentimentBar assetId={asset.id} />
 
             {/* Tool rail, bottom left: chart type, period, indicators and drawing. */}
-            <div className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5" role="toolbar" aria-label={t('tools')}>
+            <div data-tour="tools" className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5" role="toolbar" aria-label={t('tools')}>
                 <RailButton
                     label={t('chartType')}
                     menu={() => (

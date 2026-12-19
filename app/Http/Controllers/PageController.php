@@ -182,6 +182,7 @@ class PageController extends Controller
                 $user->positions()->inWallet($wallet)->closed()->with('asset')->orderByDesc('settled_at')->limit(30)->get(),
             ),
             'rules' => $this->tradingRules(),
+            'showTour' => $user->tour_seen_at === null,
         ]);
     }
 

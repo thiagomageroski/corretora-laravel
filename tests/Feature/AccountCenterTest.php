@@ -176,6 +176,42 @@ class AccountCenterTest extends TestCase
     }
 
     #[Test]
+    public function a_new_account_sees_the_introduction_only_once(): void
+    {
+        $this->withoutVite()->freezeSecond();
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->actingAs($user)->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('showTour', true));
+
+        $this->postJson('/api/v1/account/tour')->assertNoContent();
+        $seenAt = $user->fresh()->tour_seen_at;
+        $this->assertTrue($seenAt->equalTo(now()));
+
+        $this->travel(1)->days();
+        $this->postJson('/api/v1/account/tour')->assertNoContent();
+        $this->assertTrue($user->fresh()->tour_seen_at->equalTo($seenAt));
+        $this->actingAs($user->fresh())->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('showTour', false));
+    }
+
+    #[Test]
+    public function restoring_the_preferences_does_not_bring_the_introduction_back(): void
+    {
+        $this->withoutVite();
+        $user = User::factory()->withDemoWallet()->create();
+
+        $this->actingAs($user)->postJson('/api/v1/account/tour')->assertNoContent();
+        $this->postJson('/api/v1/account/preferences/reset')->assertOk();
+
+        $this->actingAs($user->fresh())->get('/negociar')->assertInertia(fn (AssertableInertia $page) => $page->where('showTour', false));
+    }
+
+    #[Test]
+    public function a_guest_cannot_mark_the_introduction_as_seen(): void
+    {
+        $this->postJson('/api/v1/account/tour')->assertUnauthorized();
+    }
+
+    #[Test]
     public function the_first_steps_progress_follows_what_the_user_did(): void
     {
         $this->withoutVite();

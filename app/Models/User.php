@@ -50,6 +50,7 @@ class User extends Authenticatable implements HasLocalePreference
             'real_terms_accepted_at' => 'immutable_datetime',
             'closed_at' => 'immutable_datetime',
             'deletion_requested_at' => 'immutable_datetime',
+            'tour_seen_at' => 'immutable_datetime',
             'is_admin' => 'boolean',
         ];
     }

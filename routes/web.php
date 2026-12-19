@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('account', [AccountController::class, 'show'])->name('account.show');
         Route::patch('account/preferences', [AccountController::class, 'updatePreferences'])->middleware('throttle:60,1,account.preferences:')->name('account.preferences');
         Route::post('account/preferences/reset', [AccountController::class, 'resetPreferences'])->middleware('throttle:6,1,account.preferences.reset:')->name('account.preferences.reset');
+        Route::post('account/tour', [AccountController::class, 'markTourSeen'])->middleware('throttle:10,1,account.tour:')->name('account.tour');
         Route::post('account/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1,account.avatar:')->name('account.avatar.store');
         Route::delete('account/avatar', [AvatarController::class, 'destroy'])->middleware('throttle:10,1,account.avatar.destroy:')->name('account.avatar.destroy');
         Route::post('account/close', [AccountController::class, 'close'])->middleware('throttle:5,1,account.close:')->name('account.close');

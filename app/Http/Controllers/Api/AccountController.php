@@ -16,6 +16,7 @@ use App\Models\UserPreference;
 use App\Support\UserAgentLabel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -131,6 +132,21 @@ class AccountController extends Controller
         $audit->record('account.preferences_reset', $user, $user->id);
 
         return response()->json(['preferences' => $preference->toPreferences()]);
+    }
+
+    /**
+     * The introduction is shown once: this is called as it appears, not when it
+     * ends, so leaving halfway does not bring it back.
+     */
+    public function markTourSeen(Request $request): Response
+    {
+        $user = $request->user();
+
+        if ($user->tour_seen_at === null) {
+            $user->forceFill(['tour_seen_at' => now()])->save();
+        }
+
+        return response()->noContent();
     }
 
     public function close(Request $request, AccountClosure $closure): JsonResponse

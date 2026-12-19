@@ -166,7 +166,7 @@ export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; tick
                 </div>
             </div>
             {ticket.stakeError && <p className="text-xs text-down">{ticket.stakeError}</p>}
-            <div className="flex gap-2">
+            <div className="flex gap-2" data-tour="trade">
                 <DirectionButton direction="call" ticket={ticket} compact />
                 <DirectionButton direction="put" ticket={ticket} compact />
             </div>
@@ -281,7 +281,7 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
                 <div className="numeric text-[13px] font-semibold text-up">+{formatCents(ticket.profitCents)}</div>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2" data-tour="trade">
                 <DirectionButton direction="call" ticket={ticket} />
                 <DirectionButton direction="put" ticket={ticket} />
             </div>

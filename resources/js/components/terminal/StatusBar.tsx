@@ -56,7 +56,7 @@ export function StatusBar({ supportEmail }: { supportEmail: string | null }) {
 
     return (
         <footer className="hidden h-9 shrink-0 items-center gap-4 border-t border-ink-800/80 bg-ink-950 pr-3 pl-1.5 lg:flex">
-            <button type="button" onClick={() => toggle('support')} aria-expanded={isSupportOpen} className="flex h-6 items-center gap-1.5 rounded-md bg-down px-2.5 text-[11px] font-bold tracking-wide text-white uppercase transition-opacity hover:opacity-90">
+            <button type="button" data-tour="support" onClick={() => toggle('support')} aria-expanded={isSupportOpen} className="flex h-6 items-center gap-1.5 rounded-md bg-down px-2.5 text-[11px] font-bold tracking-wide text-white uppercase transition-opacity hover:opacity-90">
                 <MessageSquareText size={14} aria-hidden="true" />
                 {t('support')}
             </button>

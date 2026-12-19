@@ -5,6 +5,7 @@ import AssetList from '@/components/terminal/AssetList';
 import PositionsPanel from '@/components/terminal/PositionsPanel';
 import TradePanel, { TradePanelCompact } from '@/components/terminal/TradePanel';
 import { useTradeTicket } from '@/components/terminal/useTradeTicket';
+import WelcomeTour, { type TourStep } from '@/components/terminal/WelcomeTour';
 import AppLayout from '@/layouts/AppLayout';
 import { api } from '@/lib/api';
 import { formatPrice, formatSignedCents, RESULT_LABELS } from '@/lib/format';
@@ -26,6 +27,8 @@ type Props = {
     openPositions: { data: Position[] };
     closedPositions: { data: Position[] };
     rules: TradingRules;
+    /** True only on a new account's first visit, which gets the introduction. */
+    showTour: boolean;
 };
 
 const MESSAGES = defineMessages({
@@ -150,7 +153,7 @@ function TicketArea({ asset, wallet, rules, hasFreshQuote, onOpened, variant }: 
     return variant === 'full' ? <TradePanel asset={asset} ticket={ticket} rules={rules} /> : <TradePanelCompact asset={asset} ticket={ticket} rules={rules} />;
 }
 
-export default function Terminal({ assets: initialAssets, categories, recentAssetIds, wallet: initialWallet, openPositions, closedPositions, rules }: Props) {
+export default function Terminal({ assets: initialAssets, categories, recentAssetIds, wallet: initialWallet, openPositions, closedPositions, rules, showTour }: Props) {
     const { props, url } = usePage<Props & SharedProps>();
     const userId = props.auth.user?.id;
     const push = useToasts((state) => state.push);
@@ -164,7 +167,10 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
     const [open, setOpen] = useState(openPositions.data);
     const [closed, setClosed] = useState(closedPositions.data);
     const [recentIds, setRecentIds] = useState(recentAssetIds);
-    const [mobileTab, setMobileTab] = useState<MobileTab>('chart');
+    const [chosenTab, setMobileTab] = useState<MobileTab>('chart');
+    const [tourStep, setTourStep] = useState<TourStep | null>(null);
+    // The introduction brings up what it is talking about, without changing what the person left open.
+    const mobileTab: MobileTab = tourStep === null ? chosenTab : tourStep === 'list' ? 'assets' : 'chart';
     const [selectedId, setSelectedId] = useState<number | null>(() => {
         const requested = Number(new URLSearchParams(url.split('?')[1] ?? '').get('asset'));
 
@@ -302,7 +308,8 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
         [push, refresh],
     );
 
-    const [assetsOpen, toggleAssets] = useStoredFlag('trade-assets-open', false);
+    const [assetsKeptOpen, toggleAssets] = useStoredFlag('trade-assets-open', false);
+    const assetsOpen = assetsKeptOpen || tourStep === 'list';
     const [positionsOpen, togglePositions] = useStoredFlag('trade-positions-open', false);
 
     // On large screens the list slides beside the chart; on phones it is its own tab.
@@ -337,6 +344,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                 <aside
                     className={`${panelVisibility('assets')} min-h-0 flex-1 flex-col border-ink-800 bg-ink-900 lg:flex lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out ${assetsOpen ? 'lg:w-[264px] lg:border-r' : 'lg:w-0'}`}
                     aria-label={t('assets')}
+                    data-tour="list"
                     inert={!assetsOpen && mobileTab !== 'assets' ? true : undefined}
                 >
                     <div className="flex min-h-0 w-full flex-1 flex-col lg:w-[264px]">
@@ -370,6 +378,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                     {selected && <TicketArea key={selected.id} asset={selected} wallet={wallet} rules={rules} hasFreshQuote={hasFreshQuote} onOpened={onOpened} variant="full" />}
                 </aside>
             </div>
+            <WelcomeTour show={showTour} onStep={setTourStep} />
         </AppLayout>
     );
 }
