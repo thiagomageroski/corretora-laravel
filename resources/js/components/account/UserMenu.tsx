@@ -78,22 +78,22 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
             align="right"
             label={t('accountMenu')}
             trigger={({ open, toggle }) => (
-                <button type="button" aria-label={t('openAccountMenu')} aria-expanded={open} className="flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-ink-800" onClick={toggle}>
+                <button type="button" aria-label={t('openAccountMenu')} aria-expanded={open} className="flex h-10 items-center gap-2 rounded-xl px-1.5 transition-colors hover:bg-ink-800 land:px-0.5" onClick={toggle}>
                     <span className="relative shrink-0">
                         <AccountAvatar name={user.name} url={user.avatar_url} size={32} />
                         {/* On a phone the name and its arrow are hidden, so a small badge says the avatar opens a menu. */}
-                        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full border-2 border-ink-950 bg-ink-700 text-text-1 md:hidden" aria-hidden="true">
+                        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full border-2 border-ink-950 bg-ink-700 text-text-1 md:hidden land:grid" aria-hidden="true">
                             <ChevronDown size={10} strokeWidth={3} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                         </span>
                     </span>
-                    <span className="hidden max-w-32 truncate text-[13px] font-semibold md:inline">{user.first_name}</span>
-                    <ChevronDown size={14} className={`hidden text-text-3 transition-transform md:inline ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    <span className="hidden max-w-32 truncate text-[13px] font-semibold md:inline land:hidden">{user.first_name}</span>
+                    <ChevronDown size={14} className={`hidden text-text-3 transition-transform md:inline land:hidden ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
             )}
         >
             {(close) => (
-                <div className="flex w-[min(92vw,340px)] flex-col sm:w-[580px] sm:flex-row">
-                    <div className="flex flex-col gap-3 border-b border-ink-700 p-3 sm:w-[260px] sm:border-r sm:border-b-0">
+                <div className="flex w-[min(92vw,340px)] flex-col sm:w-[580px] sm:flex-row land:w-[min(520px,calc(100vw-var(--phone-rail)-var(--inset-right)-1.75rem))]">
+                    <div className="flex flex-col gap-3 border-b border-ink-700 p-3 sm:w-[260px] sm:border-r sm:border-b-0 land:w-[230px]">
                         <div className="flex items-center gap-3">
                             <AccountAvatar name={user.name} url={user.avatar_url} size={44} />
                             <div className="min-w-0">

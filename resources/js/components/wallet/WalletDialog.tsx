@@ -39,10 +39,10 @@ export function WalletDialog({
     if (!open) return null;
 
     return createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 land:p-2">
             <button type="button" aria-label={pick(COMMON.close)} className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[3px]" onClick={onClose} />
-            <div role="dialog" aria-modal="true" aria-label={label} className="panel thin-scroll relative max-h-[calc(100dvh-2rem)] w-full max-w-[480px] animate-toast overflow-y-auto shadow-[var(--shadow-float)]">
-                <header className="flex items-start justify-between gap-3 border-b border-ink-800 p-5">
+            <div role="dialog" aria-modal="true" aria-label={label} className="panel thin-scroll relative max-h-[calc(100dvh-2rem)] w-full max-w-[480px] land:max-h-[calc(100dvh-1rem)] animate-toast overflow-y-auto shadow-[var(--shadow-float)]">
+                <header className="flex items-start justify-between gap-3 border-b border-ink-800 p-5 land:px-4 land:py-2.5">
                     <div className="flex items-center gap-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-real-soft text-real">{icon}</span>
                         <div>
@@ -55,7 +55,7 @@ export function WalletDialog({
                     </button>
                 </header>
 
-                <div className="p-5">{children}</div>
+                <div className="p-5 land:p-4">{children}</div>
 
                 {footer && <footer className="flex items-center gap-2 border-t border-ink-800 px-5 py-3 text-[11px] text-text-3">{footer}</footer>}
             </div>

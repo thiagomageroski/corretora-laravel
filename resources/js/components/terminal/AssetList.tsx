@@ -100,15 +100,15 @@ export default function AssetList({
 
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className="shrink-0 p-3 pb-2">
+            <div className="shrink-0 p-3 pb-2 land:p-2">
                 <div className="relative">
                     <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-3" aria-hidden="true" />
-                    <input type="search" className="field !h-10 !pl-9 text-[13px]" placeholder={t('search')} aria-label={t('search')} value={search} onChange={(event) => setSearch(event.target.value)} />
+                    <input type="search" className="field !h-10 !pl-9 text-[13px] land:!h-9" placeholder={t('search')} aria-label={t('search')} value={search} onChange={(event) => setSearch(event.target.value)} />
                 </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-0.5 border-b border-ink-800 px-3 pb-2.5" role="group" aria-label={t('filter')}>
+            <div className="flex shrink-0 flex-wrap gap-0.5 border-b border-ink-800 px-3 pb-2.5 land:flex-nowrap land:overflow-x-auto land:px-2 land:pb-2 land:[scrollbar-width:none]" role="group" aria-label={t('filter')}>
                 {filters.map((item) => (
-                    <button key={item.code} type="button" className="chip h-7 px-2 text-[11px]" aria-pressed={!search && filter === item.code} onClick={() => setFilter(item.code)}>
+                    <button key={item.code} type="button" className="chip h-7 shrink-0 px-2 text-[11px]" aria-pressed={!search && filter === item.code} onClick={() => setFilter(item.code)}>
                         {item.name}
                     </button>
                 ))}

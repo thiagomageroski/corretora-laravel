@@ -2,8 +2,11 @@ import { createInertiaApp } from '@inertiajs/react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DEFAULT_LOCALE, isLocale, localeInfo, setActiveLocale } from '@/lib/i18n';
+import { watchScreenInsets } from '@/lib/screenInsets';
 import type { SharedProps } from '@/lib/types';
 import { usePreferences } from '@/stores/preferences';
+
+watchScreenInsets();
 
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 

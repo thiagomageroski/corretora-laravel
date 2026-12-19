@@ -1,4 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
+import { ChartCandlestick, Layers, List } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PriceChart from '@/components/chart/PriceChart';
 import AssetList from '@/components/terminal/AssetList';
@@ -317,32 +318,52 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
         if (window.matchMedia('(min-width: 1024px)').matches) {
             toggleAssets();
         } else {
-            setMobileTab('assets');
+            // Held sideways the list opens beside the chart, so the same button closes it.
+            setMobileTab((current) => (current === 'assets' ? 'chart' : 'assets'));
         }
     }, [toggleAssets]);
 
     const panelVisibility = (tab: MobileTab) => (mobileTab === tab ? 'flex' : 'hidden');
 
+    const tabs = [
+        { key: 'chart', label: t('chart'), icon: ChartCandlestick, count: 0 },
+        { key: 'assets', label: t('assets'), icon: List, count: 0 },
+        { key: 'positions', label: t('positions', { count: open.length }), icon: Layers, count: open.length },
+    ] as const;
+
+    const landscapeTabs = (
+        <div className="flex items-center gap-0.5 rounded-xl border border-ink-800 bg-ink-950 p-0.5" role="group" aria-label={t('sections')}>
+            {tabs.map((tab) => (
+                <button
+                    key={tab.key}
+                    type="button"
+                    aria-label={tab.label}
+                    title={tab.label}
+                    aria-pressed={mobileTab === tab.key}
+                    onClick={() => setMobileTab(tab.key)}
+                    className={`relative grid h-7 w-9 place-items-center rounded-lg transition-colors ${mobileTab === tab.key ? 'bg-ink-700 text-accent' : 'text-text-3 hover:text-text-1'}`}
+                >
+                    <tab.icon size={16} aria-hidden="true" />
+                    {tab.count > 0 && <span className="numeric absolute top-0 right-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-accent px-0.5 text-[9px] leading-none font-bold text-on-accent">{tab.count}</span>}
+                </button>
+            ))}
+        </div>
+    );
+
     return (
-        <AppLayout fullHeight>
+        <AppLayout fullHeight landscapeTabs={landscapeTabs}>
             <Head title={t('trade')} />
-            <div className="flex h-full min-h-0 flex-col lg:flex-row">
-                <div className="flex shrink-0 gap-1 border-b border-ink-800 bg-ink-900 p-2 lg:hidden" role="group" aria-label={t('sections')}>
-                    {(
-                        [
-                            ['chart', t('chart')],
-                            ['assets', t('assets')],
-                            ['positions', t('positions', { count: open.length })],
-                        ] as const
-                    ).map(([tab, label]) => (
-                        <button key={tab} type="button" className="chip h-8 flex-1" aria-pressed={mobileTab === tab} onClick={() => setMobileTab(tab)}>
-                            {label}
+            <div className="flex h-full min-h-0 flex-col lg:flex-row land:flex-row">
+                <div className="flex shrink-0 gap-1 border-b border-ink-800 bg-ink-900 p-2 lg:hidden land:hidden" role="group" aria-label={t('sections')}>
+                    {tabs.map((tab) => (
+                        <button key={tab.key} type="button" className="chip h-8 flex-1" aria-pressed={mobileTab === tab.key} onClick={() => setMobileTab(tab.key)}>
+                            {tab.label}
                         </button>
                     ))}
                 </div>
 
                 <aside
-                    className={`${panelVisibility('assets')} min-h-0 flex-1 flex-col border-ink-800 bg-ink-900 lg:flex lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out ${assetsOpen ? 'lg:w-[264px] lg:border-r' : 'lg:w-0'}`}
+                    className={`${panelVisibility('assets')} min-h-0 flex-1 flex-col border-ink-800 bg-ink-900 land:w-[250px] land:flex-none land:border-r lg:flex lg:flex-none lg:overflow-hidden lg:transition-[width] lg:duration-300 lg:ease-out ${assetsOpen ? 'lg:w-[264px] lg:border-r' : 'lg:w-0'}`}
                     aria-label={t('assets')}
                     data-tour="list"
                     inert={!assetsOpen && mobileTab !== 'assets' ? true : undefined}
@@ -352,14 +373,14 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                     </div>
                 </aside>
 
-                <div className={`${mobileTab === 'assets' ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 flex-col lg:flex`}>
-                    <section className={`${panelVisibility('chart')} min-h-0 min-w-0 flex-1 flex-col bg-ink-900 lg:flex`} aria-label={t('chart')}>
+                <div className={`${mobileTab === 'assets' ? 'hidden land:flex' : 'flex'} min-h-0 min-w-0 flex-1 flex-col lg:flex`}>
+                    <section className={`${mobileTab === 'chart' ? 'flex' : mobileTab === 'assets' ? 'hidden land:flex' : 'hidden'} min-h-0 min-w-0 flex-1 flex-col bg-ink-900 land:flex-row lg:flex`} aria-label={t('chart')}>
                         {selected && (
                             <>
-                                <div className="min-h-0 flex-1">
+                                <div className="min-h-0 min-w-0 flex-1">
                                     <PriceChart key={selected.id} asset={selected} positions={open} onAssetClick={onAssetsClick} assetsOpen={assetsOpen} onToggleFavorite={toggleFavorite} />
                                 </div>
-                                <div className="shrink-0 border-t border-ink-800 lg:hidden">
+                                <div className={`thin-scroll shrink-0 border-t border-ink-800 lg:hidden land:w-[164px] land:overflow-y-auto land:border-t-0 land:border-l ${mobileTab === 'assets' ? 'land:hidden' : ''}`}>
                                     <TicketArea key={selected.id} asset={selected} wallet={wallet} rules={rules} hasFreshQuote={hasFreshQuote} onOpened={onOpened} variant="compact" />
                                 </div>
                             </>

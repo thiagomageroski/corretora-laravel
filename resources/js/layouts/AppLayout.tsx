@@ -80,10 +80,10 @@ function RailButton({ active, label, icon: Icon, onClick, href, count = 0 }: { a
 }
 
 function MobileTab({ active, label, icon: Icon, onClick, href, count = 0, tourTarget }: { active: boolean; label: string; icon: typeof ChartCandlestick; onClick?: () => void; href?: string; count?: number; tourTarget?: string }) {
-    const className = `relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${active ? 'text-accent' : 'text-text-3'}`;
+    const className = `relative flex min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold land:text-[9.5px] transition-colors ${active ? 'text-accent' : 'text-text-3'}`;
     const content = (
         <>
-            {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-accent shadow-[0_0_12px_2px_var(--color-accent)]" aria-hidden="true" />}
+            {active && <span className="absolute top-0 h-[2px] w-8 rounded-b-full bg-accent shadow-[0_0_12px_2px_var(--color-accent)] land:top-1/2 land:left-0 land:h-8 land:w-[2px] land:-translate-y-1/2 land:rounded-r-full land:rounded-bl-none" aria-hidden="true" />}
             <Icon size={19} aria-hidden="true" />
             {label}
             <CountDot count={count} label={pick(COMMON.couponsWaiting, { count })} />
@@ -101,7 +101,7 @@ function MobileTab({ active, label, icon: Icon, onClick, href, count = 0, tourTa
     );
 }
 
-export default function AppLayout({ children, fullHeight = false }: { children: ReactNode; fullHeight?: boolean }) {
+export default function AppLayout({ children, fullHeight = false, landscapeTabs }: { children: ReactNode; fullHeight?: boolean; /** The page's own sections, shown in the header while a phone is held sideways. */ landscapeTabs?: ReactNode }) {
     const t = useMessages(COMMON);
     const { url, props } = usePage<SharedProps>();
     const accountPanel = useAccountPanel();
@@ -190,7 +190,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
     const panelTitle = panelTitleEntry ? pick(panelTitleEntry) : t('menu');
 
     return (
-        <div className="flex h-dvh flex-col">
+        <div data-app-shell className="flex h-dvh flex-col land:bg-ink-900">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 {/* A narrow, fixed rail: each entry is its icon over its name, so the chart keeps the width. */}
                 <nav aria-label={t('main')} className="thin-scroll hidden w-[76px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-ink-800/80 bg-gradient-to-b from-ink-900 to-ink-950/95 px-1.5 py-3 lg:flex">
@@ -207,33 +207,34 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                 {/* The container beside the rail: a column on a desktop, the whole screen on a phone. */}
                 <aside
                     aria-label={panelTitle}
-                    className={`flex-col overflow-hidden bg-ink-900 max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-lg:z-40 lg:flex lg:shrink-0 lg:border-ink-800/80 lg:transition-[width] lg:duration-300 lg:ease-out ${panel ? 'flex lg:w-[340px] lg:border-r' : 'hidden lg:w-0'}`}
+                    className={`flex-col overflow-hidden bg-ink-900 max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-lg:z-40 land:right-auto land:bottom-0 land:left-[var(--phone-rail)] land:w-[min(400px,60vw)] land:border-r land:border-ink-800 land:shadow-[24px_0_48px_-16px_rgba(0,0,0,0.8)] lg:flex lg:shrink-0 lg:border-ink-800/80 lg:transition-[width] lg:duration-300 lg:ease-out ${panel ? 'flex lg:w-[340px] lg:border-r' : 'hidden lg:w-0'}`}
                     onTransitionEnd={() => panel === null && setShownPanel(null)}
                 >
                     <div className="h-full w-full lg:w-[340px]">{visiblePanel && PANELS[visiblePanel]()}</div>
                 </aside>
 
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                    <header className="glass relative z-30 flex h-14 shrink-0 items-center gap-2.5 border-b border-ink-800/80 px-3 sm:gap-3 sm:px-4">
-                        <Link href="/" className="hidden sm:block lg:hidden" aria-label={t('homePage')}>
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col land:pb-[var(--inset-bottom)] land:pl-14">
+                    <header className="glass relative z-30 flex h-14 shrink-0 items-center gap-2.5 border-b border-ink-800/80 px-3 sm:gap-3 sm:px-4 land:h-11 land:gap-2 land:px-2">
+                        <Link href="/" className="hidden sm:block lg:hidden land:hidden" aria-label={t('homePage')}>
                             <Logo compact />
                         </Link>
-                        <span className="hidden sm:inline-flex">
+                        <span className="hidden sm:inline-flex land:hidden">
                             <AccountSwitch environment={environment} realAccount={props.realAccount} />
                         </span>
-                        <span className="sm:hidden">
+                        <span className="sm:hidden land:inline-flex">
                             <AccountSwitch environment={environment} realAccount={props.realAccount} compact />
                         </span>
+                        {landscapeTabs && <div className="hidden land:flex">{landscapeTabs}</div>}
                         <span className="hidden xl:inline-flex">
                             <FeedIndicator />
                         </span>
 
-                        <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-                            <button type="button" data-tour="deposit" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4" aria-label={t('deposit')} onClick={() => openDeposit()}>
+                        <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5 land:gap-1.5">
+                            <button type="button" data-tour="deposit" className="btn btn-primary h-10 shrink-0 !px-2.5 sm:!px-4 land:h-[34px] land:!px-2.5" aria-label={t('deposit')} onClick={() => openDeposit()}>
                                 <WalletMinimal size={17} aria-hidden="true" />
-                                <span className="hidden sm:inline">{t('deposit')}</span>
+                                <span className="hidden sm:inline land:hidden land:min-[740px]:inline">{t('deposit')}</span>
                             </button>
-                            <div className={`flex h-10 items-center gap-1 rounded-xl border bg-ink-950 px-2.5 sm:pr-1 sm:pl-3 ${isReal ? 'border-real/40' : 'border-ink-800'}`}>
+                            <div className={`flex h-10 items-center gap-1 rounded-xl border bg-ink-950 px-2.5 sm:pr-1 sm:pl-3 land:h-[34px] land:px-2.5 ${isReal ? 'border-real/40' : 'border-ink-800'}`}>
                                 <div className="text-right leading-tight">
                                     <div className={`text-[9px] font-semibold tracking-wider uppercase ${isReal ? 'text-real' : 'text-text-3'}`}>{pick(BALANCE_LABELS[environment])}</div>
                                     <Money cents={wallet?.available_cents ?? 0} className="block text-[13px] font-medium" />
@@ -242,7 +243,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                                     type="button"
                                     aria-label={hideBalance ? t('showBalance') : t('hideBalance')}
                                     title={hideBalance ? t('showBalance') : t('hideBalance')}
-                                    className="hidden size-8 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1 sm:grid"
+                                    className="hidden size-8 place-items-center rounded-lg text-text-3 hover:bg-ink-800 hover:text-text-1 sm:grid land:hidden"
                                     onClick={() =>
                                         void savePreferences({
                                             hide_balance: !hideBalance,
@@ -253,7 +254,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
                                 </button>
                             </div>
 
-                            <span className="hidden sm:inline-flex">
+                            <span className="hidden sm:inline-flex land:hidden">
                                 <LanguageSwitcher />
                             </span>
                             <UserMenu onDeposit={() => openDeposit()} />
@@ -262,7 +263,7 @@ export default function AppLayout({ children, fullHeight = false }: { children: 
 
                     <main className={`min-h-0 flex-1 ${fullHeight ? 'overflow-hidden' : 'thin-scroll overflow-y-auto'}`}>{children}</main>
 
-                    <nav aria-label={t('main')} className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-4 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden">
+                    <nav aria-label={t('main')} className="glass relative z-40 grid h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 grid-cols-4 border-t border-ink-800/80 pb-[env(safe-area-inset-bottom)] lg:hidden land:fixed land:inset-y-0 land:left-0 land:h-auto land:w-[var(--phone-rail)] land:grid-cols-1 land:grid-rows-4 land:border-t-0 land:border-r land:py-1 land:pb-[max(0.25rem,var(--inset-bottom))] land:pl-[var(--inset-left)]">
                         <MobileTab href="/negociar" label={t('trade')} icon={ChartCandlestick} active={onTrading && panel === null} />
                         {MOBILE_PANELS.map((key) => {
                             const item = PANEL_ITEMS.find((candidate) => candidate.key === key)!;

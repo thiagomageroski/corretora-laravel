@@ -4,6 +4,45 @@
 @source '../views/**/*.blade.php';
 @source '../js/**/*.tsx';
 
+/*
+ * A phone held sideways: wide, but only some 280 to 400 pixels tall. The smallest
+ * width keeps out an upright phone whose keyboard makes the page shorter than wide.
+ */
+@custom-variant land (@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 1023px));
+
+:root {
+    /* The camera cutout of a phone held sideways. */
+    --inset-left: env(safe-area-inset-left);
+    --inset-right: env(safe-area-inset-right);
+    /* The home indicator is a thin line: clearing it does not take all the space the phone reserves. */
+    --inset-bottom: calc(env(safe-area-inset-bottom) * 0.4);
+    /* The trading menu's width on a phone held sideways, reaching under the camera cutout. */
+    --phone-rail: calc(3.5rem + var(--inset-left));
+}
+
+/* Set by screenInsets.ts when the browser itself already keeps the page clear of the cutout. */
+:root[data-inset-by-browser] {
+    --inset-left: 0px;
+    --inset-right: 0px;
+}
+
+/* Sideways, the camera cutout is at one side of the page instead of above it. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) and (max-width: 1023px) {
+    body {
+        padding-right: var(--inset-right);
+        padding-left: var(--inset-left);
+    }
+
+    /*
+     * The browser paints the strip beside the cutout with the page's own background:
+     * in the trading screens it takes the menu's color, so the menu reaches the edge.
+     */
+    html:has([data-app-shell]),
+    html:has([data-app-shell]) body {
+        background: #0f0f11;
+    }
+}
+
 @theme {
     --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;

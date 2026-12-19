@@ -42,7 +42,7 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
                 aria-label={title}
                 className="relative flex h-full w-full max-w-[560px] animate-slide-in flex-col border-l border-ink-700 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[var(--shadow-float)] outline-none"
             >
-                <header className="flex h-16 shrink-0 items-center justify-between border-b border-ink-800 px-5">
+                <header className="flex h-16 shrink-0 items-center justify-between border-b border-ink-800 px-5 land:h-12">
                     <h2 className="text-base font-bold">{title}</h2>
                     <button type="button" aria-label={pick(COMMON.closePanel)} className="grid size-9 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onClose}>
                         <X size={18} aria-hidden="true" />
@@ -63,7 +63,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
             <button type="button" aria-label={pick(COMMON.close)} className="absolute inset-0 animate-fade cursor-default bg-black/65 backdrop-blur-[4px]" onClick={onClose} />
-            <div role="dialog" aria-modal="true" aria-label={title} className="panel relative w-full max-w-md animate-toast !rounded-2xl p-6 shadow-[var(--shadow-float)]">
+            <div role="dialog" aria-modal="true" aria-label={title} className="panel thin-scroll relative max-h-[calc(100dvh-2rem)] w-full max-w-md animate-toast overflow-y-auto !rounded-2xl p-6 shadow-[var(--shadow-float)] land:p-4">
                 <h2 className="text-lg font-bold">{title}</h2>
                 <div className="mt-4">{children}</div>
             </div>
@@ -112,7 +112,7 @@ export function Popover({
                 <div
                     role="menu"
                     aria-label={label}
-                    className={`absolute z-40 min-w-56 animate-pop rounded-xl border border-ink-700 bg-ink-850 p-1.5 shadow-[var(--shadow-float)] ${side === 'right' ? 'bottom-0 left-full ml-2' : `top-full mt-2 ${align === 'right' ? 'right-0' : 'left-0'}`}`}
+                    className={`absolute z-40 min-w-56 animate-pop rounded-xl border border-ink-700 bg-ink-850 p-1.5 shadow-[var(--shadow-float)] thin-scroll land:overflow-y-auto ${side === 'right' ? 'bottom-0 left-full ml-2 land:max-h-[calc(100dvh-6rem-env(safe-area-inset-bottom))]' : `top-full mt-2 ${align === 'right' ? 'right-0 land:max-h-[calc(100dvh-3.5rem)]' : 'left-0 land:max-h-[calc(100dvh-6.5rem)]'}`}`}
                 >
                     {children(close)}
                 </div>

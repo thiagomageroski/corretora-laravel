@@ -66,7 +66,7 @@ export function AccountSwitch({ environment, realAccount, compact = false }: { e
                 disabled={switching || (isReal && !realAvailable)}
                 title={isReal ? (realAvailable ? t('realTitle') : t('realUnavailable')) : t('demoTitle')}
                 onClick={() => void choose(target)}
-                className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold tracking-wide whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? tone : 'border-transparent text-text-3 hover:text-text-1'}`}
+                className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 land:h-7 land:px-2 text-[11px] font-bold tracking-wide whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${active ? tone : 'border-transparent text-text-3 hover:text-text-1'}`}
             >
                 <Icon size={13} aria-hidden="true" />
                 {isReal ? (compact ? t('realShort') : t('realLong')) : compact ? t('demoShort') : t('demoLong')}

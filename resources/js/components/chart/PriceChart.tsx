@@ -335,7 +335,7 @@ function SentimentBar({ assetId }: { assetId: number }) {
 
     return (
         <div
-            className="pointer-events-auto absolute top-24 bottom-24 left-1.5 z-10 hidden w-9 flex-col items-center text-[9px] font-bold tracking-wide sm:flex"
+            className="pointer-events-auto absolute top-24 bottom-24 left-1.5 z-10 hidden w-9 flex-col items-center text-[9px] font-bold tracking-wide sm:flex land:hidden"
             title={t('sentiment')}
         >
             <span className="text-text-3">{t('buy')}</span>
@@ -1302,10 +1302,10 @@ export default function PriceChart({
             <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
                 {/* Trade window: where a trade opened now starts and where it is decided. */}
                 <div ref={tradeOpenRef} className="absolute top-0 left-0 w-0 border-l border-dashed border-white/25 opacity-0">
-                    <span className="absolute top-12 right-2 hidden text-[11px] font-medium whitespace-nowrap text-text-3 sm:block">{t('tradeOpen')}</span>
+                    <span className="absolute top-12 right-2 hidden text-[11px] font-medium whitespace-nowrap text-text-3 sm:block land:hidden">{t('tradeOpen')}</span>
                 </div>
                 <div ref={tradeCloseRef} className="absolute top-0 left-0 w-0 border-l border-white/40 opacity-0">
-                    <span className="absolute top-12 left-2 hidden text-[11px] font-medium whitespace-nowrap text-text-2 sm:block">
+                    <span className="absolute top-12 left-2 hidden text-[11px] font-medium whitespace-nowrap text-text-2 sm:block land:hidden">
                         {t('tradeClose')} · <span className="numeric">{formatDuration(tradeDuration)}</span>
                     </span>
                 </div>
@@ -1345,7 +1345,7 @@ export default function PriceChart({
             </div>
 
             {/* Asset, top left, as brokers show it. */}
-            <div className="absolute top-3 left-3 z-20 flex flex-col gap-2 sm:left-12">
+            <div className="absolute top-3 left-3 z-20 flex flex-col gap-2 sm:left-12 land:top-2 land:left-2 land:flex-row land:items-center land:gap-3">
                 <button type="button" data-tour="asset" onClick={onAssetClick} disabled={!onAssetClick} aria-expanded={assetsOpen} title={t('switchAsset')} className="group flex items-center gap-2.5 rounded-xl text-left">
                     <AssetIcon symbol={asset.symbol} category={asset.category} size={36} className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]" />
                     <span className="min-w-0">
@@ -1414,7 +1414,7 @@ export default function PriceChart({
             <SentimentBar assetId={asset.id} />
 
             {/* Tool rail, bottom left: chart type, period, indicators and drawing. */}
-            <div data-tour="tools" className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5" role="toolbar" aria-label={t('tools')}>
+            <div data-tour="tools" className="absolute bottom-10 left-2 z-20 flex flex-col gap-1.5 land:bottom-9 land:flex-row" role="toolbar" aria-label={t('tools')}>
                 <RailButton
                     label={t('chartType')}
                     menu={() => (
@@ -1574,7 +1574,7 @@ export default function PriceChart({
             </div>
 
             {/* Zoom, bottom centre. */}
-            <div className="absolute bottom-9 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/5 bg-[#161618]/90 p-1 backdrop-blur sm:flex" role="group" aria-label="Zoom">
+            <div className="absolute bottom-9 left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1 rounded-xl border border-white/5 bg-[#161618]/90 p-1 backdrop-blur sm:flex land:hidden" role="group" aria-label="Zoom">
                 <button type="button" className="chart-zoom" aria-label={t('zoomOut')} title={t('zoomOut')} onClick={() => zoom(1 / 1.35)}>
                     <Minus size={15} aria-hidden="true" />
                 </button>
@@ -1587,10 +1587,10 @@ export default function PriceChart({
             </div>
 
             {toolHint && (
-                <div className="pointer-events-none absolute top-24 left-1/2 z-20 -translate-x-1/2 animate-pop rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-text-1">{toolHint}</div>
+                <div className="pointer-events-none absolute top-24 left-1/2 z-20 -translate-x-1/2 animate-pop land:top-14 rounded-lg border border-ink-700 bg-ink-850 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-text-1">{toolHint}</div>
             )}
 
-            {state.status === 'stale' && <div className="absolute top-24 left-1/2 z-20 -translate-x-1/2 rounded-md bg-demo-soft px-2.5 py-1 text-xs font-semibold text-demo">{state.message}</div>}
+            {state.status === 'stale' && <div className="absolute top-24 left-1/2 z-20 -translate-x-1/2 rounded-md bg-demo-soft land:top-14 px-2.5 py-1 text-xs font-semibold text-demo">{state.message}</div>}
 
             {state.status === 'unavailable' && (
                 <div className="absolute inset-0 z-30 flex animate-fade items-center justify-center bg-[#0c0c0d]">

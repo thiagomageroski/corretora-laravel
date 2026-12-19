@@ -208,7 +208,7 @@ function TourCard({ index, onNext, onClose }: { index: number; onNext: () => voi
                 aria-modal="true"
                 aria-labelledby="tour-title"
                 aria-describedby="tour-text"
-                className={`absolute w-[300px] max-w-[calc(100vw-24px)] rounded-2xl bg-accent p-4 text-on-accent shadow-[var(--shadow-float)] ${slide}`}
+                className={`absolute w-[300px] max-w-[calc(100vw-24px)] land:w-[340px] rounded-2xl bg-accent p-4 text-on-accent shadow-[var(--shadow-float)] ${slide}`}
                 style={{ left: placement?.left ?? 0, top: placement?.top ?? 0, visibility: layout ? 'visible' : 'hidden' }}
             >
                 {placement?.side && (

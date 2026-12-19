@@ -62,7 +62,7 @@ function DirectionButton({ direction, ticket, compact = false }: { direction: Di
             type="button"
             disabled={ticket.disabled}
             onClick={() => ticket.open(direction)}
-            className={`btn relative overflow-hidden !gap-0 ${compact ? 'h-12 flex-1' : 'h-[58px] w-full flex-col'} ${isCall ? 'bg-up text-[#04130e] shadow-[0_10px_28px_-14px_var(--color-up)]' : 'bg-down text-[#1d070b] shadow-[0_10px_28px_-14px_var(--color-down)]'} hover:brightness-110`}
+            className={`btn relative overflow-hidden !gap-0 ${compact ? 'h-12 flex-1' : 'h-[58px] w-full flex-col'} ${isCall ? 'bg-up text-[#04130e] shadow-[0_10px_28px_-14px_var(--color-up)]' : 'bg-down text-[#1d070b] shadow-[0_10px_28px_-14px_var(--color-down)]'} hover:brightness-110 ${compact ? 'land:h-auto land:min-h-[42px] land:max-h-16 land:w-full' : ''}`}
         >
             <span className="flex items-center gap-1 text-[15px] font-bold">
                 <Icon size={18} aria-hidden="true" />
@@ -140,23 +140,23 @@ function Notices({ ticket }: { ticket: TradeTicket }) {
 
 export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; ticket: TradeTicket; rules: TradingRules }) {
     return (
-        <div className="flex flex-col gap-2 p-3">
+        <div className="flex flex-col gap-2 p-3 land:min-h-full land:gap-1.5 land:p-2">
             <Notices ticket={ticket} />
-            <div className="flex gap-2">
-                <div className="min-w-0 flex-1">
-                    <label className="label" htmlFor="stake-compact">
+            <div className="flex gap-2 land:flex-col land:gap-1.5">
+                <div className="relative min-w-0 flex-1">
+                    <label className="label land:absolute land:top-1 land:left-3 land:z-10 land:text-[9px]" htmlFor="stake-compact">
                         {t('amount')}
                     </label>
-                    <div className="relative mt-1">
-                        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-text-3">R$</span>
-                        <input id="stake-compact" className="field numeric !h-10 !pl-8" inputMode="decimal" value={ticket.amount} aria-invalid={ticket.stakeError !== null} onChange={(event) => ticket.setAmount(event.target.value)} />
+                    <div className="relative mt-1 land:mt-0">
+                        <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs text-text-3 land:mt-1.5">R$</span>
+                        <input id="stake-compact" className="field numeric !h-10 !pl-8 land:!h-[42px] land:!pt-3.5" inputMode="decimal" value={ticket.amount} aria-invalid={ticket.stakeError !== null} onChange={(event) => ticket.setAmount(event.target.value)} />
                     </div>
                 </div>
-                <div className="w-28 shrink-0">
-                    <label className="label" htmlFor="duration-compact">
+                <div className="relative w-28 shrink-0 land:w-full">
+                    <label className="label land:absolute land:top-1 land:left-3 land:z-10 land:text-[9px]" htmlFor="duration-compact">
                         {t('duration')}
                     </label>
-                    <select id="duration-compact" className="field mt-1 !h-10 !px-2.5" value={ticket.duration} onChange={(event) => ticket.setDuration(Number(event.target.value))}>
+                    <select id="duration-compact" className="field mt-1 !h-10 !px-2.5 land:mt-0 land:!h-[42px] land:!pt-3.5" value={ticket.duration} onChange={(event) => ticket.setDuration(Number(event.target.value))}>
                         {rules.durations_seconds.map((seconds) => (
                             <option key={seconds} value={seconds}>
                                 {formatDuration(seconds)}
@@ -166,11 +166,16 @@ export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; tick
                 </div>
             </div>
             {ticket.stakeError && <p className="text-xs text-down">{ticket.stakeError}</p>}
-            <div className="flex gap-2" data-tour="trade">
+            {/* Held sideways, this replaces the sentence under the buttons. */}
+            <div className="hidden items-baseline justify-between gap-2 px-1 text-[11px] text-text-3 land:flex">
+                {t('profit')}
+                <span className="numeric text-[13px] font-semibold text-up">+{formatCents(ticket.profitCents)}</span>
+            </div>
+            <div className="flex gap-2 land:flex-1 land:flex-col land:justify-end land:gap-1.5" data-tour="trade">
                 <DirectionButton direction="call" ticket={ticket} compact />
                 <DirectionButton direction="put" ticket={ticket} compact />
             </div>
-            <p className="text-center text-[11px] text-text-3">
+            <p className="text-center text-[11px] text-text-3 land:hidden">
                 {rich(t('winReceive', { total: formatCents(ticket.stakeCents + ticket.profitCents), profit: formatCents(ticket.profitCents) }), { up: (chunk) => <span className="numeric text-up">{chunk}</span> })}
             </p>
             <ConfirmationModal ticket={ticket} asset={asset} />

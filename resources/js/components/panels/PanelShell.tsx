@@ -14,7 +14,7 @@ export function PanelShell({ title, onBack, toolbar, footer, children }: { title
 
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <header className="flex h-14 shrink-0 items-center gap-1 border-b border-ink-800 pr-2 pl-4">
+            <header className="flex h-14 shrink-0 items-center gap-1 border-b border-ink-800 pr-2 pl-4 land:h-11">
                 {onBack && (
                     <button type="button" aria-label={pick(COMMON.back)} className="-ml-2 grid size-8 shrink-0 place-items-center rounded-lg text-text-2 hover:bg-ink-800 hover:text-text-1" onClick={onBack}>
                         <ChevronLeft size={18} aria-hidden="true" />
