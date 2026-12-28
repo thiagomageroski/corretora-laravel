@@ -1045,7 +1045,7 @@ function DemoTab({ account }: { account: AccountOverview }) {
                 detail: formatCents(amount),
             });
             router.reload({
-                only: ['wallet', 'entries', 'demoWallet', 'activeWallet', 'performance'],
+                only: ['wallet', 'transactions', 'demoWallet', 'activeWallet'],
             });
         } catch (error) {
             setConfirming(false);

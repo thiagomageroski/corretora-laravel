@@ -212,6 +212,11 @@ export function formatTime(iso: string): string {
     return new Date(iso).toLocaleTimeString(activeIntl(), { hour: '2-digit', minute: '2-digit', timeZone: displayTimezone });
 }
 
+/** Hour, minute and second, for the exact moment of a trade. */
+export function formatClockTime(iso: string): string {
+    return new Date(iso).toLocaleTimeString(activeIntl(), { timeStyle: 'medium', timeZone: displayTimezone });
+}
+
 /** Day and short month, as in "10 set". */
 export function formatDayMonth(iso: string): string {
     return new Date(iso).toLocaleDateString(activeIntl(), { day: '2-digit', month: 'short', timeZone: displayTimezone }).replace('.', '').replace(' de ', ' ');
@@ -220,6 +225,11 @@ export function formatDayMonth(iso: string): string {
 /** Day, short month and year, as in "21 dez 2026". */
 export function formatDate(iso: string): string {
     return new Date(iso).toLocaleDateString(activeIntl(), { day: '2-digit', month: 'short', year: 'numeric', timeZone: displayTimezone }).replace(/\./g, '').replace(/ de /g, ' ');
+}
+
+/** A calendar day such as "2026-12-21", which belongs to no time zone, as in "21 dez 2026". */
+export function formatCalendarDay(day: string): string {
+    return new Date(`${day}T12:00:00Z`).toLocaleDateString(activeIntl(), { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(/\./g, '').replace(/ de /g, ' ');
 }
 
 /** Days, hours or minutes left, for tournaments and coupons. */

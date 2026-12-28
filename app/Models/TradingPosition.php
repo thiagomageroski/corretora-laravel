@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Environment;
 use App\Enums\TradeDirection;
 use App\Enums\TradeResult;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\DateFormat;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -57,6 +58,29 @@ class TradingPosition extends Model
     protected function closed(Builder $query): void
     {
         $query->whereNotNull('result');
+    }
+
+    /**
+     * Positions opened from one moment up to, but not including, another.
+     *
+     * @param  Builder<TradingPosition>  $query
+     */
+    #[Scope]
+    protected function openedBetween(Builder $query, ?CarbonInterface $from, ?CarbonInterface $until): void
+    {
+        $query->when($from, fn (Builder $query) => $query->where('opened_at', '>=', $from))
+            ->when($until, fn (Builder $query) => $query->where('opened_at', '<', $until));
+    }
+
+    /**
+     * Positions in one kind of asset, such as "forex", or in all of them.
+     *
+     * @param  Builder<TradingPosition>  $query
+     */
+    #[Scope]
+    protected function inCategory(Builder $query, ?string $categoryCode): void
+    {
+        $query->when($categoryCode, fn (Builder $query) => $query->whereRelation('asset.category', 'code', $categoryCode));
     }
 
     /**

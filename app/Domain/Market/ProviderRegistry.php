@@ -7,6 +7,7 @@ use App\Domain\Market\Providers\BinanceProvider;
 use App\Domain\Market\Providers\ForexLabProvider;
 use App\Domain\Market\Providers\ReaforexProvider;
 use App\Domain\Market\Providers\TwelveDataProvider;
+use App\Models\Asset;
 
 class ProviderRegistry
 {
@@ -26,6 +27,23 @@ class ProviderRegistry
             'reaforex' => $this->reaforex,
             default => null,
         };
+    }
+
+    /**
+     * Providers whose assets can be traded: a live feed plus the price at the second of expiry.
+     *
+     * @return list<string>
+     */
+    public function tradableCodes(): array
+    {
+        return Asset::query()->active()->whereNotNull('provider_code')->distinct()->pluck('provider_code')
+            ->filter(function (string $code): bool {
+                $provider = $this->find($code);
+
+                return $provider !== null && $provider->isConfigured() && $provider->supportsSimulatedTrading();
+            })
+            ->values()
+            ->all();
     }
 
     /**

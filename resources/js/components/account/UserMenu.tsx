@@ -157,7 +157,7 @@ export function UserMenu({ onDeposit }: { onDeposit: () => void }) {
                         </button>
                         <Link href="/transacoes" role="menuitem" className={item} onClick={close}>
                             <ReceiptText size={15} className="text-text-3" aria-hidden="true" />
-                            {t('balanceHistory')}
+                            {t('transactionHistory')}
                         </Link>
                         <Link href="/operacoes" role="menuitem" className={item} onClick={close}>
                             <History size={15} className="text-text-3" aria-hidden="true" />

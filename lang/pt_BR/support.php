@@ -9,12 +9,12 @@
 
 return [
     'withdrawal_fee_user' => 'A tarifa do PIX é descontada do valor recebido.',
-    'withdrawal_fee_platform' => 'A tarifa do PIX é por conta da Nivora.',
+    'withdrawal_fee_platform' => 'A tarifa do PIX é por conta da FastBroker.',
 
     'topics' => [
         'what_is' => [
             'question' => 'O que é negociação de opções binárias?',
-            'keywords' => 'call put prever preço subir cair acima abaixo funciona nivora corretora plataforma',
+            'keywords' => 'call put prever preço subir cair acima abaixo funciona fastbroker fast broker corretora plataforma',
             'answer' => 'É prever se o preço de um ativo vai terminar acima (CALL) ou abaixo (PUT) do preço de entrada ao fim do prazo escolhido. Se acertar, você recebe de volta o valor da operação mais o retorno mostrado antes de confirmar. Se errar, perde o valor da operação. Se o preço terminar exatamente igual ao de entrada, o valor volta para você. Você não compra o ativo.',
         ],
         'risk' => [
@@ -30,7 +30,7 @@ return [
         'balance' => [
             'question' => 'Onde vejo meu saldo?',
             'keywords' => 'saldo dinheiro disponível reservado conta ocultar extrato movimentações',
-            'answer' => 'O saldo da conta em uso aparece no topo da tela. Troque entre CONTA DEMO e CONTA REAL para ver o de cada uma. O valor das operações abertas e dos saques em andamento fica reservado e não entra no saldo disponível. Todas as movimentações estão em Histórico do saldo, no menu da conta.',
+            'answer' => 'O saldo da conta em uso aparece no topo da tela. Troque entre CONTA DEMO e CONTA REAL para ver o de cada uma. O valor das operações abertas e dos saques em andamento fica reservado e não entra no saldo disponível. Depósitos, saques, bônus e ajustes estão em Histórico de transações, no menu da conta; as operações ficam em Histórico.',
         ],
         'how_to_trade' => [
             'question' => 'Como faço uma operação?',
@@ -70,7 +70,7 @@ return [
         'follow_trades' => [
             'question' => 'Onde vejo minhas operações?',
             'keywords' => 'histórico abertas resultado última últimas operação trades extrato estatísticas',
-            'answer' => 'As abertas e as últimas encerradas ficam na barra de operações embaixo do gráfico (Exibir operações) e no painel Histórico, no menu lateral. O histórico completo, com filtros e estatísticas, fica em Histórico de operações, no menu da conta.',
+            'answer' => 'As abertas e as últimas encerradas ficam na barra de operações embaixo do gráfico (Exibir operações) e no painel Histórico, no menu lateral. O histórico completo, com filtros por instrumento, conta, resultado e período, fica em Histórico de operações, no menu da conta.',
         ],
         'assets' => [
             'question' => 'Quais ativos posso negociar?',
@@ -90,12 +90,12 @@ return [
         'deposit_time' => [
             'question' => 'Quanto tempo leva para o depósito aparecer?',
             'keywords' => 'depósito demora não caiu confirmar crédito pendente análise pix pago expirado qr code',
-            'answer' => 'Normalmente segundos: o saldo entra assim que o banco confirma o pagamento. Cada QR Code vale por :deposit_minutes minutos. Pagamentos feitos por outro CPF, com valor diferente do cobrado ou depois da validade ficam em análise antes de qualquer crédito. Você acompanha a situação em Histórico do saldo, no menu da conta.',
+            'answer' => 'Normalmente segundos: o saldo entra assim que o banco confirma o pagamento. Cada QR Code vale por :deposit_minutes minutos. Pagamentos feitos por outro CPF, com valor diferente do cobrado ou depois da validade ficam em análise antes de qualquer crédito. Você acompanha a situação em Histórico de transações, no menu da conta.',
         ],
         'withdraw_how' => [
             'question' => 'Como faço para sacar?',
             'keywords' => 'retirar sacar saque pix chave tirar dinheiro transferir banco',
-            'answer' => 'No menu da sua conta, escolha Sacar fundos, informe o valor e uma chave PIX registrada no seu CPF. Só o dinheiro real pode ser sacado: o saldo demo e o de bônus bloqueado não. Você acompanha o pedido em Histórico do saldo.',
+            'answer' => 'No menu da sua conta, escolha Sacar fundos, informe o valor e uma chave PIX registrada no seu CPF. Só o dinheiro real pode ser sacado: o saldo demo e o de bônus bloqueado não. Você acompanha o pedido em Histórico de transações.',
         ],
         'withdraw_limits' => [
             'question' => 'Existe um valor mínimo para sacar? Há taxa?',
@@ -128,7 +128,7 @@ return [
             'answer' => 'A conta real é ligada a uma pessoa: os depósitos precisam sair de uma conta no seu CPF e os saques só vão para chaves PIX registradas nele. Isso protege o seu dinheiro. Um CPF só pode estar vinculado a uma conta.',
         ],
         'eligibility' => [
-            'question' => 'Quem pode ter conta na Nivora?',
+            'question' => 'Quem pode ter conta na FastBroker?',
             'keywords' => 'idade menor maior anos cadastro duas contas família outra conta elegível',
             'answer' => 'O cadastro é gratuito e pessoal, com uma única conta por pessoa. A conta real é exclusiva para maiores de :minimum_age anos e exige CPF válido. A conta não pode ser cedida, vendida ou usada por terceiros.',
         ],
@@ -140,7 +140,7 @@ return [
         'security' => [
             'question' => 'Como deixo minha conta mais segura?',
             'keywords' => 'segurança invadiram hackeado verificação duas etapas 2fa dispositivos sessões acesso indevido golpe',
-            'answer' => 'Use uma senha exclusiva e ative a verificação em duas etapas em Minha conta. Lá você também vê os dispositivos conectados e pode desconectar sessões. Se suspeitar de acesso indevido, troque a senha imediatamente e escreva para o atendimento. A Nivora nunca pede sua senha por e-mail, telefone ou mensagem.',
+            'answer' => 'Use uma senha exclusiva e ative a verificação em duas etapas em Minha conta. Lá você também vê os dispositivos conectados e pode desconectar sessões. Se suspeitar de acesso indevido, troque a senha imediatamente e escreva para o atendimento. A FastBroker nunca pede sua senha por e-mail, telefone ou mensagem.',
         ],
         'chart_tools' => [
             'question' => 'Quais indicadores e ferramentas o gráfico tem?',
@@ -180,7 +180,7 @@ return [
         'app' => [
             'question' => 'Tem aplicativo para celular?',
             'keywords' => 'aplicativo app celular baixar instalar android iphone ios play store computador programa navegador',
-            'answer' => 'Não há aplicativo para baixar. A Nivora funciona direto no navegador, no computador e no celular, com a mesma conta.',
+            'answer' => 'Não há aplicativo para baixar. A FastBroker funciona direto no navegador, no computador e no celular, com a mesma conta.',
         ],
         'close_account' => [
             'question' => 'Como fecho minha conta ou excluo meus dados?',

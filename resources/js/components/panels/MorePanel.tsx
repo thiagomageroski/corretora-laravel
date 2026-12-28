@@ -36,7 +36,7 @@ export function MorePanel() {
         { key: 'profile', label: t('personalData'), icon: UserRound, run: then(() => showAccount('profile')) },
         { key: 'deposit', label: t('depositFunds'), icon: ArrowDownToLine, tone: 'text-accent', run: then(() => openDeposit()) },
         { key: 'withdraw', label: t('withdrawFunds'), icon: ArrowUpFromLine, run: then(openWithdraw) },
-        { key: 'balance', label: t('balanceHistory'), icon: ReceiptText, href: '/transacoes' },
+        { key: 'balance', label: t('transactionHistory'), icon: ReceiptText, href: '/transacoes' },
         { key: 'trades', label: t('tradeHistory'), icon: History, href: '/operacoes' },
         { key: 'settings', label: t('allSettings'), icon: Settings, href: '/conta' },
         ...(props.auth.user?.is_admin ? [{ key: 'admin', label: t('adminPanel'), icon: LayoutDashboard, tone: 'text-accent', href: '/admin', external: true }] : []),

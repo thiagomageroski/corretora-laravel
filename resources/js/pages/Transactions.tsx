@@ -1,338 +1,105 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowDownLeft, ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, ChevronLeft, ChevronRight, FlaskConical, Gift, Landmark, Lock, ReceiptText, RotateCcw, SlidersHorizontal, Sparkles, Trophy, Undo2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { EmptyState, Money, Page, PageHeader, PanelHeader, Segmented, Stat } from '@/components/ui';
-import { DemoResetDialog, type DemoResetLimits } from '@/components/wallet/DemoResetDialog';
-import { PaymentHistory } from '@/components/wallet/PaymentHistory';
+import { ArrowRight } from 'lucide-react';
+import { HistoryFilters, Page, PageHeader, Pagination, PeriodFilter, SelectField } from '@/components/ui';
+import { TransactionList } from '@/components/wallet/TransactionList';
 import AppLayout from '@/layouts/AppLayout';
-import { ENTRY_LABELS, formatCents, formatDateTime, formatSignedCents } from '@/lib/format';
-import type { Deposit, Environment, WalletSummary, Withdrawal } from '@/lib/types';
-import { openDeposit, openWithdraw } from '@/stores/sidePanel';
-import { useWallet } from '@/stores/wallet';
+import { periodQuery, type Period } from '@/lib/period';
+import type { Transaction } from '@/lib/transactions';
+import type { Environment } from '@/lib/types';
 import { defineMessages, translator } from '@/lib/i18n';
 
-type Entry = { id: number; seq: number; type: string; available_delta_cents: number; reserved_delta_cents: number; available_after_cents: number; reserved_after_cents: number; reason: string | null; created_at: string | null };
-type PaginatedEntries = { data: Entry[]; prev_page_url: string | null; next_page_url: string | null; current_page: number; last_page: number; total: number };
-type Collection<T> = { data: T[] } | T[];
-type Filter = 'depositos' | 'saques' | 'operacoes' | 'promocoes' | 'ajustes';
+type PaginatedTransactions = { data: Transaction[]; prev_page_url: string | null; next_page_url: string | null; current_page: number; last_page: number; total: number };
+type Filter = 'depositos' | 'saques' | 'promocoes';
 
 type Props = {
     account: Environment;
-    hasReal: boolean;
     filter: Filter | null;
-    wallet: WalletSummary;
-    /** Limits of the demo balance reset; only on the demo account. */
-    demoReset: DemoResetLimits | null;
-    totals: { deposited_cents: number; withdrawn_cents: number } | null;
-    deposits: Collection<Deposit>;
-    withdrawals: Collection<Withdrawal>;
-    entries: PaginatedEntries;
+    /** The currency chosen; null means all of them. */
+    currency: string | null;
+    currencies: string[];
+    period: Period;
+    transactions: PaginatedTransactions;
 };
 
 const MESSAGES = defineMessages({
-    all: ['Todas', 'All', 'Todas'],
-    deposits: ['Depósitos', 'Deposits', 'Depósitos'],
-    withdrawals: ['Saques', 'Withdrawals', 'Retiros'],
-    trades: ['Operações', 'Trades', 'Operaciones'],
-    promotions: ['Bônus e torneios', 'Bonuses and tournaments', 'Bonos y torneos'],
-    adjustments: ['Ajustes', 'Adjustments', 'Ajustes'],
-    virtual: ['Saldo virtual', 'Virtual balance', 'Saldo virtual'],
-    movements: ['Movimentações do saldo', 'Balance movements', 'Movimientos del saldo'],
-    total: ['{count} no total', '{count} in total', '{count} en total'],
-    emptyType: ['Nenhuma movimentação deste tipo', 'No movements of this type', 'Ningún movimiento de este tipo'],
-    empty: ['Sem movimentações ainda', 'No movements yet', 'Sin movimientos aún'],
-    movement: ['Movimentação', 'Movement', 'Movimiento'],
-    date: ['Data', 'Date', 'Fecha'],
-    available: ['Disponível', 'Available', 'Disponible'],
-    reserved: ['Reservado', 'Reserved', 'Reservado'],
-    after: ['Saldo após', 'Balance after', 'Saldo después'],
     title: ['Histórico de transações', 'Transaction history', 'Historial de transacciones'],
-    description: [
-        'Tudo o que entrou e saiu do seu saldo, do mais recente ao mais antigo. Cada movimentação fica registrada e não pode ser alterada.',
-        'Everything that came in and went out of your balance, newest first. Each movement is recorded and cannot be changed.',
-        'Todo lo que entró y salió de tu saldo, del más reciente al más antiguo. Cada movimiento queda registrado y no puede modificarse.',
-    ],
-    withdraw: ['Sacar', 'Withdraw', 'Retirar'],
-    deposit: ['Depositar', 'Deposit', 'Depositar'],
-    reset: ['Reiniciar saldo', 'Reset balance', 'Reiniciar saldo'],
-    account: ['Conta', 'Account', 'Cuenta'],
-    realAccount: ['Conta real', 'Real account', 'Cuenta real'],
-    demoAccount: ['Conta demo', 'Demo account', 'Cuenta demo'],
-    toTrade: ['Para operar ou sacar', 'To trade or withdraw', 'Para operar o retirar'],
-    inProgress: ['Em operações e saques em andamento', 'In ongoing trades and withdrawals', 'En operaciones y retiros en curso'],
-    deposited: ['Total depositado', 'Total deposited', 'Total depositado'],
-    confirmedDeposits: ['Depósitos confirmados', 'Confirmed deposits', 'Depósitos confirmados'],
-    withdrawn: ['Total sacado', 'Total withdrawn', 'Total retirado'],
-    completedWithdrawals: ['Saques concluídos', 'Completed withdrawals', 'Retiros completados'],
-    noWithdraw: ['Saldo virtual, sem saque', 'Virtual balance, no withdrawals', 'Saldo virtual, sin retiros'],
-    inTrades: ['Em operações', 'In trades', 'En operaciones'],
-    untilExpiry: ['Reservado até o vencimento', 'Reserved until expiry', 'Reservado hasta el vencimiento'],
-    sum: ['Total', 'Total', 'Total'],
-    sumHint: ['Disponível + em operações', 'Available + in trades', 'Disponible + en operaciones'],
-    filterBy: ['Filtrar por tipo', 'Filter by type', 'Filtrar por tipo'],
-    pagination: ["Paginação", "Pagination", "Paginación"],
-    previous: ["Anterior", "Previous", "Anterior"],
-    next: ["Próxima", "Next", "Siguiente"],
-    page: ["Página {current} de {last}", "Page {current} of {last}", "Página {current} de {last}"],
+    description: ['O dinheiro que entrou e saiu do seu saldo, do mais recente ao mais antigo.', 'The money that came into and went out of your balance, newest first.', 'El dinero que entró y salió de tu saldo, del más reciente al más antiguo.'],
+    descriptionDemo: ['Créditos e reinícios do seu saldo virtual, do mais recente ao mais antigo.', 'Credits and resets of your virtual balance, newest first.', 'Créditos y reinicios de tu saldo virtual, del más reciente al más antiguo.'],
+    transactions: ['Transações', 'Transactions', 'Transacciones'],
+    type: ['Tipo de transação', 'Transaction type', 'Tipo de transacción'],
+    allTypes: ['Todos os tipos', 'All types', 'Todos los tipos'],
+    deposits: ['Depósito', 'Deposit', 'Depósito'],
+    withdrawals: ['Saque', 'Withdrawal', 'Retiro'],
+    promotions: ['Bônus e torneios', 'Bonuses and tournaments', 'Bonos y torneos'],
+    currency: ['Moeda', 'Currency', 'Moneda'],
+    allCurrencies: ['Todas as moedas', 'All currencies', 'Todas las monedas'],
+    period: ['Período', 'Period', 'Período'],
+    tradesElsewhere: ['Ganhos e perdas das operações ficam em outra página.', 'Trade gains and losses are on another page.', 'Las ganancias y pérdidas de las operaciones están en otra página.'],
+    tradeHistory: ['Ver histórico de operações', 'View trade history', 'Ver historial de operaciones'],
 });
 const t = translator(MESSAGES);
 
-const REAL_FILTERS: { value: Filter | 'todas'; label: string }[] = [
-    {
-        value: 'todas',
-        get label() {
-            return t('all');
-        },
-    },
-    {
-        value: 'depositos',
-        get label() {
-            return t('deposits');
-        },
-    },
-    {
-        value: 'saques',
-        get label() {
-            return t('withdrawals');
-        },
-    },
-    {
-        value: 'operacoes',
-        get label() {
-            return t('trades');
-        },
-    },
-    {
-        value: 'promocoes',
-        get label() {
-            return t('promotions');
-        },
-    },
-    {
-        value: 'ajustes',
-        get label() {
-            return t('adjustments');
-        },
-    },
+const filterOptions = (): { value: Filter | 'todos'; label: string }[] => [
+    { value: 'todos', label: t('allTypes') },
+    { value: 'depositos', label: t('deposits') },
+    { value: 'saques', label: t('withdrawals') },
+    { value: 'promocoes', label: t('promotions') },
 ];
-
-const DEMO_FILTERS: { value: Filter | 'todas'; label: string }[] = [
-    {
-        value: 'todas',
-        get label() {
-            return t('all');
-        },
-    },
-    {
-        value: 'operacoes',
-        get label() {
-            return t('trades');
-        },
-    },
-    {
-        value: 'ajustes',
-        get label() {
-            return t('virtual');
-        },
-    },
-];
-
-const ENTRY_ICONS: Record<string, ReactNode> = {
-    demo_grant: <Sparkles size={15} className="text-accent" aria-hidden="true" />,
-    demo_reset: <RotateCcw size={15} className="text-info" aria-hidden="true" />,
-    position_reserve: <Lock size={15} className="text-text-2" aria-hidden="true" />,
-    deposit_credit: <ArrowDownToLine size={15} className="text-up" aria-hidden="true" />,
-    deposit_reversal: <Undo2 size={15} className="text-down" aria-hidden="true" />,
-    withdrawal_reserve: <Lock size={15} className="text-text-2" aria-hidden="true" />,
-    withdrawal_payout: <ArrowUpFromLine size={15} className="text-text-2" aria-hidden="true" />,
-    withdrawal_release: <Undo2 size={15} className="text-info" aria-hidden="true" />,
-    admin_adjustment: <SlidersHorizontal size={15} className="text-text-2" aria-hidden="true" />,
-    bonus_credit: <Gift size={15} className="text-accent" aria-hidden="true" />,
-    bonus_forfeit: <Gift size={15} className="text-down" aria-hidden="true" />,
-    tournament_fee: <Trophy size={15} className="text-text-2" aria-hidden="true" />,
-    tournament_refund: <Trophy size={15} className="text-info" aria-hidden="true" />,
-    tournament_prize: <Trophy size={15} className="text-up" aria-hidden="true" />,
-};
-
-function entryIcon(entry: Entry): ReactNode {
-    return ENTRY_ICONS[entry.type] ?? (entry.available_delta_cents >= 0 ? <ArrowUpRight size={15} className="text-up" aria-hidden="true" /> : <ArrowDownLeft size={15} className="text-down" aria-hidden="true" />);
-}
-
-function list<T>(collection: Collection<T>): T[] {
-    return Array.isArray(collection) ? collection : collection.data;
-}
-
-function Ledger({ entries, filtered }: { entries: PaginatedEntries; filtered: boolean }) {
-    return (
-        <section className="panel overflow-hidden">
-            <PanelHeader title={t('movements')} action={entries.total > 0 && <span className="text-xs text-text-3">{t('total', { count: entries.total.toLocaleString('pt-BR') })}</span>} />
-            {entries.data.length === 0 ? (
-                <EmptyState icon={<ReceiptText size={18} aria-hidden="true" />} title={filtered ? t('emptyType') : t('empty')} />
-            ) : (
-                <div className="thin-scroll overflow-x-auto">
-                    <table className="data-table min-w-[680px]">
-                        <thead>
-                            <tr>
-                                <th>{t('movement')}</th>
-                                <th>{t('date')}</th>
-                                <th data-align="right">{t('available')}</th>
-                                <th data-align="right">{t('reserved')}</th>
-                                <th data-align="right">{t('after')}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {entries.data.map((entry) => (
-                                <tr key={entry.id}>
-                                    <td>
-                                        <span className="flex items-center gap-2.5 font-medium">
-                                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink-800">{entryIcon(entry)}</span>
-                                            {ENTRY_LABELS[entry.type] ?? entry.type}
-                                        </span>
-                                    </td>
-                                    <td className="numeric text-xs text-text-2">{formatDateTime(entry.created_at)}</td>
-                                    <td data-align="right" className={`numeric ${entry.available_delta_cents > 0 ? 'text-up' : ''}`}>
-                                        {entry.available_delta_cents === 0 ? '—' : formatSignedCents(entry.available_delta_cents)}
-                                    </td>
-                                    <td data-align="right" className="numeric text-text-2">
-                                        {entry.reserved_delta_cents === 0 ? '—' : formatSignedCents(entry.reserved_delta_cents)}
-                                    </td>
-                                    <td data-align="right" className="numeric">
-                                        {formatCents(entry.available_after_cents)}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-            {entries.last_page > 1 && (
-                <nav className="flex items-center justify-between gap-3 border-t border-ink-800 p-3 text-xs text-text-2" aria-label={t('pagination')}>
-                    {entries.prev_page_url ? (
-                        <Link href={entries.prev_page_url} className="btn btn-ghost btn-sm" preserveScroll>
-                            <ChevronLeft size={15} aria-hidden="true" />
-                            {t('previous')}
-                        </Link>
-                    ) : (
-                        <span />
-                    )}
-                    <span>
-                        {t('page', { current: entries.current_page, last: entries.last_page })}
-                    </span>
-                    {entries.next_page_url ? (
-                        <Link href={entries.next_page_url} className="btn btn-ghost btn-sm" preserveScroll>
-                            {t('next')}
-                            <ChevronRight size={15} aria-hidden="true" />
-                        </Link>
-                    ) : (
-                        <span />
-                    )}
-                </nav>
-            )}
-        </section>
-    );
-}
 
 /**
- * Everything that moved a balance, newest first: the PIX deposits and
- * withdrawals of the real account with their status, and every ledger entry.
+ * The money that came into and went out of a balance: deposits, withdrawals,
+ * bonuses and adjustments. Trades have their own page.
  */
-export default function Transactions({ account, hasReal, filter, wallet: initialWallet, demoReset, totals, deposits, withdrawals, entries }: Props) {
-    const shown = useWallet((state) => state.summary);
-    // The live summary only describes this page when it is the same account.
-    const wallet = shown?.environment === account ? shown : initialWallet;
-    const isReal = account === 'real';
-    const filters = isReal ? REAL_FILTERS : DEMO_FILTERS;
-    const [resetOpen, setResetOpen] = useState(false);
+export default function Transactions({ account, filter, currency, currencies, period, transactions }: Props) {
+    const isFiltered = filter !== null || currency !== null || period.from !== null || period.to !== null;
 
-    const visit = (next: { conta?: Environment; tipo?: Filter | 'todas' }) => {
-        const conta = next.conta ?? account;
-        const tipo = next.conta && next.conta !== account ? 'todas' : (next.tipo ?? filter ?? 'todas');
+    const visit = (changes: Partial<Pick<Props, 'filter' | 'currency' | 'period'>>) => {
+        const next = { filter, currency, period, ...changes };
 
-        router.get('/transacoes', { conta, ...(tipo === 'todas' ? {} : { tipo }) }, { preserveState: true, preserveScroll: true });
+        router.get(
+            '/transacoes',
+            { ...(next.filter ? { tipo: next.filter } : {}), ...(next.currency ? { moeda: next.currency } : {}), ...periodQuery(next.period) },
+            { preserveState: true, preserveScroll: true },
+        );
     };
 
     return (
         <AppLayout>
             <Head title={t('title')} />
             <Page width="max-w-5xl">
-                <PageHeader
-                    title={t('title')}
-                    description={t('description')}
-                    actions={
-                        isReal ? (
-                            <>
-                                <button type="button" className="btn btn-ghost btn-sm border border-ink-700" onClick={openWithdraw}>
-                                    <ArrowUpFromLine size={15} aria-hidden="true" />
-                                    {t('withdraw')}
-                                </button>
-                                <button type="button" className="btn btn-primary btn-sm" onClick={() => openDeposit()}>
-                                    <ArrowDownToLine size={15} aria-hidden="true" />
-                                    {t('deposit')}
-                                </button>
-                            </>
-                        ) : (
-                            demoReset && (
-                                <button type="button" className="btn btn-primary btn-sm" onClick={() => setResetOpen(true)}>
-                                    <RotateCcw size={15} aria-hidden="true" />
-                                    {t('reset')}
-                                </button>
-                            )
-                        )
-                    }
-                />
+                <PageHeader title={t('title')} description={account === 'real' ? t('description') : t('descriptionDemo')} />
 
-                {demoReset && <DemoResetDialog open={resetOpen} onClose={() => setResetOpen(false)} limits={demoReset} />}
-
-                {hasReal && (
-                    <Segmented<Environment>
-                        label={t('account')}
-                        value={account}
-                        onChange={(conta) => visit({ conta })}
-                        options={[
-                            {
-                                value: 'real',
-                                label: (
-                                    <span className="flex items-center gap-1.5">
-                                        <Landmark size={13} aria-hidden="true" />
-                                        {t('realAccount')}
-                                    </span>
-                                ),
-                            },
-                            {
-                                value: 'demo',
-                                label: (
-                                    <span className="flex items-center gap-1.5">
-                                        <FlaskConical size={13} aria-hidden="true" />
-                                        {t('demoAccount')}
-                                    </span>
-                                ),
-                            },
-                        ]}
+                <HistoryFilters>
+                    <SelectField id="transaction-type" label={t('type')} value={filter ?? 'todos'} options={filterOptions()} onChange={(value) => visit({ filter: value === 'todos' ? null : value })} />
+                    <SelectField
+                        id="transaction-currency"
+                        label={t('currency')}
+                        value={currency ?? 'todas'}
+                        options={[{ value: 'todas', label: t('allCurrencies') }, ...currencies.map((code) => ({ value: code, label: code }))]}
+                        onChange={(value) => visit({ currency: value === 'todas' ? null : value })}
                     />
-                )}
+                    <PeriodFilter label={t('period')} period={period} onChange={(days) => visit({ period: days })} />
+                </HistoryFilters>
 
-                {isReal && totals ? (
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <Stat label={t('available')} value={<Money cents={wallet.available_cents} />} hint={t('toTrade')} />
-                        <Stat label={t('reserved')} value={<Money cents={wallet.reserved_cents} />} hint={t('inProgress')} />
-                        <Stat label={t('deposited')} value={<Money cents={totals.deposited_cents} />} hint={t('confirmedDeposits')} />
-                        <Stat label={t('withdrawn')} value={<Money cents={totals.withdrawn_cents} />} hint={t('completedWithdrawals')} />
+                <section className="panel" aria-label={t('transactions')}>
+                    <div className="flex flex-wrap items-center gap-3 border-b border-ink-800/80 px-4 py-3 sm:min-h-14 sm:px-5">
+                        <h2 className="mr-auto flex items-center gap-2 font-bold tracking-tight">
+                            {t('transactions')}
+                            {transactions.total > 0 && <span className="numeric rounded-full bg-ink-800 px-2 py-0.5 text-[11px] font-semibold text-text-2">{transactions.total}</span>}
+                        </h2>
                     </div>
-                ) : (
-                    <div className="grid gap-3 sm:grid-cols-3">
-                        <Stat label={t('available')} value={<Money cents={wallet.available_cents} />} hint={t('noWithdraw')} />
-                        <Stat label={t('inTrades')} value={<Money cents={wallet.reserved_cents} />} hint={t('untilExpiry')} />
-                        <Stat label={t('sum')} value={<Money cents={wallet.available_cents + wallet.reserved_cents} />} hint={t('sumHint')} />
-                    </div>
-                )}
 
-                {isReal && <PaymentHistory deposits={list(deposits)} withdrawals={list(withdrawals)} />}
+                    <TransactionList transactions={transactions.data} filtered={isFiltered} />
+                    <Pagination current={transactions.current_page} last={transactions.last_page} previousUrl={transactions.prev_page_url} nextUrl={transactions.next_page_url} />
 
-                <div className="no-scrollbar overflow-x-auto">
-                    <Segmented label={t('filterBy')} value={filter ?? 'todas'} options={filters} onChange={(tipo) => visit({ tipo })} />
-                </div>
-
-                <Ledger entries={entries} filtered={filter !== null} />
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-xs text-text-3 sm:px-5">
+                        {t('tradesElsewhere')}
+                        <Link href="/operacoes" className="inline-flex items-center gap-1 font-semibold text-text-2 hover:text-accent">
+                            {t('tradeHistory')}
+                            <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                    </p>
+                </section>
             </Page>
         </AppLayout>
     );

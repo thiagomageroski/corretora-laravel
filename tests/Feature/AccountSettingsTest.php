@@ -375,7 +375,7 @@ class AccountSettingsTest extends TestCase
         $user = User::factory()->withDemoWallet()->create();
 
         $this->withoutVite()->actingAs($user)->get('/operacoes?result=won')->assertOk()
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('filter', 'won')->has('performance'));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('filter', 'won')->has('positions.data', 0));
         $this->actingAs($user)->get('/operacoes?result=hacked')->assertSessionHasErrors('result');
     }
 

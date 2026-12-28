@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { ArrowUpFromLine, Check, CheckCircle2, Clock3, IdCard, Info, KeyRound, Lock, Mail, ReceiptText, ShieldCheck, Shuffle, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Money } from '@/components/ui';
@@ -11,7 +11,7 @@ import type { PromotionsOverview, RealAccountState, SavedPixKey, SharedProps, Wi
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 import { PixMark } from './DepositPanel';
-import { WITHDRAWAL_STATUS } from './PaymentHistory';
+import { WITHDRAWAL_STATUS } from './paymentStatus';
 import { WalletDialog } from './WalletDialog';
 import { defineMessages, rich, translator } from '@/lib/i18n';
 
@@ -63,6 +63,7 @@ const MESSAGES = defineMessages({
     requested: ['Saque solicitado', 'Withdrawal requested', 'Retiro solicitado'],
     to: ['Para {destination}', 'To {destination}', 'Para {destination}'],
     cancelHint: ['Enquanto estiver em análise, você pode cancelar e o valor volta na hora.', 'While it is under review, you can cancel and the amount comes back right away.', 'Mientras esté en revisión, puedes cancelar y el monto vuelve al instante.'],
+    historyFailed: ['Não foi possível abrir o histórico.', 'Could not open the history.', 'No se pudo abrir el historial.'],
     history: ['Ver histórico', 'See history', 'Ver historial'],
     finish: ['Concluir', 'Done', 'Listo'],
     locked: [
@@ -88,7 +89,7 @@ const MESSAGES = defineMessages({
     destination: ['Destino', 'Destination', 'Destino'],
     fee: ['Tarifa do PIX', 'PIX fee', 'Comisión del PIX'],
     feeUser: ['Descontada do valor recebido', 'Deducted from the amount received', 'Descontada del monto recibido'],
-    feeNivora: ['Por conta da Nivora', 'Paid by Nivora', 'A cargo de Nivora'],
+    feePlatform: ['Por conta da FastBroker', 'Paid by FastBroker', 'A cargo de FastBroker'],
     submitting: ['Enviando…', 'Sending…', 'Enviando…'],
     withdrawAmount: ['Sacar {amount}', 'Withdraw {amount}', 'Retirar {amount}'],
     request: ['Solicitar saque', 'Request withdrawal', 'Solicitar retiro'],
@@ -180,6 +181,8 @@ function Notice({ tone, icon: Icon, children }: { tone: 'down' | 'demo'; icon: L
 function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; onDone: () => void }) {
     const push = useToasts((state) => state.push);
     const refreshWallet = useWallet((state) => state.refresh);
+    const accountShown = useWallet((state) => state.summary?.environment);
+    const selectAccount = useWallet((state) => state.select);
     const limits = realAccount.withdrawal_limits;
     const available = realAccount.wallet?.available_cents ?? 0;
     const blocked = withdrawBlockedReason(realAccount);
@@ -195,6 +198,19 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
     const [submitting, setSubmitting] = useState(false);
     const [canceling, setCanceling] = useState<string | null>(null);
     const [requested, setRequested] = useState<{ cents: number; destination: string } | null>(null);
+
+    /** The history follows the account in use, and a withdrawal only appears on the real one. */
+    const openHistory = async () => {
+        onDone();
+
+        if (accountShown === 'real') {
+            router.visit('/transacoes');
+
+            return;
+        }
+
+        await selectAccount('real', '/transacoes').catch(() => push({ tone: 'down', title: t('historyFailed') }));
+    };
 
     const load = () =>
         api<{ data: Withdrawal[] }>('/withdrawals')
@@ -241,7 +257,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
 
     const afterChange = async () => {
         await refreshWallet();
-        router.reload({ only: ['realAccount', 'activeWallet', 'wallet', 'withdrawals', 'entries', 'totals'] });
+        router.reload({ only: ['realAccount', 'activeWallet', 'wallet', 'transactions'] });
     };
 
     const submit = async (event: FormEvent) => {
@@ -324,10 +340,10 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                 </p>
 
                 <div className="grid grid-cols-2 gap-2">
-                    <Link href="/transacoes?conta=real" className="btn btn-ghost h-11 border border-ink-700" onClick={onDone}>
+                    <button type="button" className="btn btn-ghost h-11 border border-ink-700" onClick={() => void openHistory()}>
                         <ReceiptText size={16} aria-hidden="true" />
                         {t('history')}
-                    </Link>
+                    </button>
                     <button type="button" className="btn btn-primary h-11" onClick={onDone}>
                         {t('finish')}
                     </button>
@@ -500,7 +516,7 @@ function WithdrawForm({ realAccount, onDone }: { realAccount: RealAccountState; 
                         </div>
                         <div className="flex items-center justify-between gap-3 py-2.5">
                             <dt className="text-text-3">{t('fee')}</dt>
-                            <dd className="text-right text-text-2">{limits.fee_paid_by_user ? t('feeUser') : t('feeNivora')}</dd>
+                            <dd className="text-right text-text-2">{limits.fee_paid_by_user ? t('feeUser') : t('feePlatform')}</dd>
                         </div>
                     </dl>
 

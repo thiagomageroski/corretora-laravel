@@ -2,12 +2,12 @@
 
 return [
     'withdrawal_fee_user' => 'The PIX fee is deducted from the amount received.',
-    'withdrawal_fee_platform' => 'The PIX fee is paid by Nivora.',
+    'withdrawal_fee_platform' => 'The PIX fee is paid by FastBroker.',
 
     'topics' => [
         'what_is' => [
             'question' => 'What is binary options trading?',
-            'keywords' => 'call put predict price up down above below works nivora broker platform',
+            'keywords' => 'call put predict price up down above below works fastbroker fast broker platform',
             'answer' => 'It means predicting whether an asset’s price will end above (CALL) or below (PUT) the entry price at the end of the chosen duration. If you are right, you get back the trade amount plus the payout shown before confirming. If you are wrong, you lose the trade amount. If the price ends exactly at the entry price, the amount comes back to you. You do not buy the asset.',
         ],
         'risk' => [
@@ -23,7 +23,7 @@ return [
         'balance' => [
             'question' => 'Where do I see my balance?',
             'keywords' => 'balance money available reserved account hide statement transactions',
-            'answer' => 'The balance of the account in use is at the top of the screen. Switch between DEMO ACCOUNT and REAL ACCOUNT to see each one. The amount in open trades and pending withdrawals is reserved and is not part of the available balance. Every transaction is in Balance history, in the account menu.',
+            'answer' => 'The balance of the account in use is at the top of the screen. Switch between DEMO ACCOUNT and REAL ACCOUNT to see each one. The amount in open trades and pending withdrawals is reserved and is not part of the available balance. Deposits, withdrawals, bonuses and adjustments are in Transaction history, in the account menu; trades are in History.',
         ],
         'how_to_trade' => [
             'question' => 'How do I place a trade?',
@@ -63,7 +63,7 @@ return [
         'follow_trades' => [
             'question' => 'Where do I see my trades?',
             'keywords' => 'history open result last latest trades statement statistics',
-            'answer' => 'Open trades and the latest closed ones are in the trades bar below the chart (Show trades) and in the History panel, in the side menu. The full history, with filters and statistics, is in Trade history, in the account menu.',
+            'answer' => 'Open trades and the latest closed ones are in the trades bar below the chart (Show trades) and in the History panel, in the side menu. The full history, with filters by instrument, account, result and period, is in Trade history, in the account menu.',
         ],
         'assets' => [
             'question' => 'Which assets can I trade?',
@@ -83,12 +83,12 @@ return [
         'deposit_time' => [
             'question' => 'How long does a deposit take to show up?',
             'keywords' => 'deposit delay missing confirm credit pending review pix paid expired qr code',
-            'answer' => 'Usually seconds: the balance arrives as soon as the bank confirms the payment. Each QR Code is valid for :deposit_minutes minutes. Payments made from another CPF, for a different amount than charged, or after expiry are reviewed before any credit. You can follow the status in Balance history, in the account menu.',
+            'answer' => 'Usually seconds: the balance arrives as soon as the bank confirms the payment. Each QR Code is valid for :deposit_minutes minutes. Payments made from another CPF, for a different amount than charged, or after expiry are reviewed before any credit. You can follow the status in Transaction history, in the account menu.',
         ],
         'withdraw_how' => [
             'question' => 'How do I withdraw?',
             'keywords' => 'withdraw withdrawal cash out pix key take money transfer bank',
-            'answer' => 'In your account menu, choose Withdraw funds, enter the amount and a PIX key registered under your CPF. Only real money can be withdrawn: the demo balance and locked bonus cannot. You can follow the request in Balance history.',
+            'answer' => 'In your account menu, choose Withdraw funds, enter the amount and a PIX key registered under your CPF. Only real money can be withdrawn: the demo balance and locked bonus cannot. You can follow the request in Transaction history.',
         ],
         'withdraw_limits' => [
             'question' => 'Is there a minimum withdrawal? Is there a fee?',
@@ -121,7 +121,7 @@ return [
             'answer' => 'The real account is tied to one person: deposits must come from an account under your CPF and withdrawals only go to PIX keys registered under it. This protects your money. A CPF can only be linked to one account.',
         ],
         'eligibility' => [
-            'question' => 'Who can have a Nivora account?',
+            'question' => 'Who can have a FastBroker account?',
             'keywords' => 'age minor years register registration two accounts family another account eligible',
             'answer' => 'Registration is free and personal, with a single account per person. The real account is only for people over :minimum_age and requires a valid CPF. The account cannot be transferred, sold or used by third parties.',
         ],
@@ -133,7 +133,7 @@ return [
         'security' => [
             'question' => 'How do I make my account safer?',
             'keywords' => 'security hacked two-step verification 2fa devices sessions unauthorized access scam',
-            'answer' => 'Use a unique password and turn on two-step verification in My account. There you can also see connected devices and sign out sessions. If you suspect unauthorized access, change your password right away and write to support. Nivora never asks for your password by e-mail, phone or message.',
+            'answer' => 'Use a unique password and turn on two-step verification in My account. There you can also see connected devices and sign out sessions. If you suspect unauthorized access, change your password right away and write to support. FastBroker never asks for your password by e-mail, phone or message.',
         ],
         'chart_tools' => [
             'question' => 'Which indicators and tools does the chart have?',
@@ -173,7 +173,7 @@ return [
         'app' => [
             'question' => 'Is there a mobile app?',
             'keywords' => 'app mobile phone download install android iphone ios play store computer program browser',
-            'answer' => 'There is no app to download. Nivora runs right in the browser, on computers and phones, with the same account.',
+            'answer' => 'There is no app to download. FastBroker runs right in the browser, on computers and phones, with the same account.',
         ],
         'close_account' => [
             'question' => 'How do I close my account or delete my data?',

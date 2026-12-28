@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cleanEmailInput, emailSuggestion } from '@/lib/email';
 import { useTranslation } from '@/lib/i18n';
@@ -39,6 +40,27 @@ export function Switch({ checked, onChange, label, description, disabled = false
                 <span className={`pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full shadow transition-transform ${checked ? 'translate-x-4 bg-on-accent' : 'bg-text-1'}`} />
             </span>
         </label>
+    );
+}
+
+/** A labelled choice from a list, using the device's own menu. */
+export function SelectField<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
+    return (
+        <div className="min-w-0">
+            <label htmlFor={id} className="block text-xs font-medium text-text-2">
+                {label}
+            </label>
+            <div className="relative mt-1.5">
+                <select id={id} className="field cursor-pointer appearance-none truncate !pr-10 text-[13px] font-semibold" value={value} onChange={(event) => onChange(event.target.value as T)}>
+                    {options.map((option) => (
+                        <option key={option.value} value={option.value} className="bg-ink-850">
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+                <ChevronDown size={16} className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-text-3" aria-hidden="true" />
+            </div>
+        </div>
     );
 }
 

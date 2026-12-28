@@ -154,17 +154,6 @@ export type AccountOverview = {
     };
 };
 
-export type Performance = {
-    total: number;
-    won: number;
-    lost: number;
-    neutral: number;
-    voided: number;
-    open: number;
-    net_result_cents: number;
-    equity_curve: { time: number; value: number }[];
-};
-
 export type SharedProps = {
     appName: string;
     /** The language picked in the header, as the server's locale code ("pt_BR", "en", "es"). */

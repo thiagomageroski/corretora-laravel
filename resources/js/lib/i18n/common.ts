@@ -2,7 +2,7 @@ import { defineMessages } from './index';
 
 /** Texts shared by several screens of the platform: menus, account entries and common actions. */
 export const COMMON = defineMessages({
-    homePage: ['Nivora, página inicial', 'Nivora, home page', 'Nivora, página de inicio'],
+    homePage: ['FastBroker, página inicial', 'FastBroker, home page', 'FastBroker, página de inicio'],
     main: ['Principal', 'Main', 'Principal'],
     language: ['Idioma', 'Language', 'Idioma'],
     menu: ['Menu', 'Menu', 'Menú'],
@@ -31,7 +31,7 @@ export const COMMON = defineMessages({
     personalData: ['Dados pessoais', 'Personal data', 'Datos personales'],
     depositFunds: ['Depositar fundos', 'Deposit funds', 'Depositar fondos'],
     withdrawFunds: ['Sacar fundos', 'Withdraw funds', 'Retirar fondos'],
-    balanceHistory: ['Histórico do saldo', 'Balance history', 'Historial del saldo'],
+    transactionHistory: ['Histórico de transações', 'Transaction history', 'Historial de transacciones'],
     tradeHistory: ['Histórico de operações', 'Trade history', 'Historial de operaciones'],
     allSettings: ['Todas as definições', 'All settings', 'Todos los ajustes'],
     adminPanel: ['Painel administrativo', 'Admin panel', 'Panel administrativo'],

@@ -55,7 +55,7 @@ export function DemoResetDialog({ open, onClose, limits }: { open: boolean; onCl
             await api('/wallet/demo/reset', { method: 'POST', body: { amount_cents: amountCents } });
             await refreshWallet();
             push({ tone: 'up', title: t('resetDone'), detail: t('newBalanceIs', { amount: formatCents(amountCents) }) });
-            router.reload({ only: ['wallet', 'entries', 'demoWallet', 'activeWallet'] });
+            router.reload({ only: ['wallet', 'transactions', 'demoWallet', 'activeWallet'] });
             close();
         } catch (exception) {
             setError(exception instanceof ApiError ? (exception.firstError('amount_cents') ?? exception.message) : t('resetFailed'));

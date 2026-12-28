@@ -6,26 +6,20 @@ use App\Domain\Market\AssetCatalogQuery;
 use App\Domain\Market\AssetViews;
 use App\Domain\Market\CandleService;
 use App\Domain\Market\ProviderRegistry;
-use App\Domain\Trading\PerformanceSummary;
+use App\Domain\Wallet\TransactionHistory;
 use App\Enums\CandleInterval;
-use App\Enums\DepositStatus;
-use App\Enums\Environment;
-use App\Enums\LedgerEntryType;
-use App\Enums\WithdrawalStatus;
+use App\Http\Requests\TradeHistoryRequest;
+use App\Http\Requests\TransactionHistoryRequest;
 use App\Http\Resources\AssetResource;
-use App\Http\Resources\DepositResource;
 use App\Http\Resources\PositionResource;
-use App\Http\Resources\WithdrawalResource;
 use App\Models\Asset;
 use App\Models\AssetCategory;
-use App\Models\WalletTransaction;
 use App\Support\TradingEnvironment;
 use App\Support\WalletSummary;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -33,15 +27,7 @@ class PageController extends Controller
 {
     public function landing(CandleService $candles, ProviderRegistry $providers): Response
     {
-        // Providers whose assets can really be traded: a live feed plus the price at the second of expiry.
-        $tradableProviders = Asset::query()->active()->whereNotNull('provider_code')->distinct()->pluck('provider_code')
-            ->filter(function (string $code) use ($providers): bool {
-                $provider = $providers->find($code);
-
-                return $provider !== null && $provider->isConfigured() && $provider->supportsSimulatedTrading();
-            })
-            ->values()
-            ->all();
+        $tradableProviders = $providers->tradableCodes();
 
         // Assets that only take demo trades are left out, so the public page does not advertise them.
         $tradableByCategory = Asset::query()->active()->whereIn('provider_code', $tradableProviders)
@@ -191,94 +177,54 @@ class PageController extends Controller
     }
 
     /**
-     * Ledger entry types shown together under one filter of the transaction history.
-     *
-     * @var array<string, list<LedgerEntryType>>
+     * The money that came into and went out of the balance in use.
+     * Trades are on their own page.
      */
-    private const TRANSACTION_GROUPS = [
-        'depositos' => [LedgerEntryType::DepositCredit, LedgerEntryType::DepositReversal],
-        'saques' => [LedgerEntryType::WithdrawalReserve, LedgerEntryType::WithdrawalPayout, LedgerEntryType::WithdrawalRelease],
-        'operacoes' => [LedgerEntryType::PositionReserve, LedgerEntryType::PositionSettlement],
-        'promocoes' => [LedgerEntryType::BonusCredit, LedgerEntryType::BonusForfeit, LedgerEntryType::TournamentFee, LedgerEntryType::TournamentRefund, LedgerEntryType::TournamentPrize, LedgerEntryType::TournamentGrant],
-        'ajustes' => [LedgerEntryType::DemoGrant, LedgerEntryType::DemoReset, LedgerEntryType::AdminAdjustment],
-    ];
-
-    /**
-     * Every movement of one of the user's balances, plus the PIX deposits and
-     * withdrawals of the real account with their status.
-     */
-    public function transactions(Request $request): Response
+    public function transactions(TransactionHistoryRequest $request, TransactionHistory $history): Response
     {
-        $filters = $request->validate([
-            'conta' => ['nullable', Rule::in([Environment::Demo->value, Environment::Real->value])],
-            'tipo' => ['nullable', Rule::in(array_keys(self::TRANSACTION_GROUPS))],
-        ]);
-
         $user = $request->user();
-        $realWallet = $user->findRealWallet();
-        $environment = Environment::tryFrom($filters['conta'] ?? '') ?? TradingEnvironment::current($request);
-
-        if ($environment === Environment::Real && $realWallet === null) {
-            $environment = Environment::Demo;
-        }
-
-        $isReal = $environment === Environment::Real;
-        $wallet = $isReal ? $realWallet : $user->demoWallet();
-        $group = $filters['tipo'] ?? null;
+        $environment = TradingEnvironment::current($request);
+        $wallet = $user->findWallet($environment);
+        $filter = $request->filter();
 
         return Inertia::render('Transactions', [
             'account' => $environment->value,
-            'hasReal' => $realWallet !== null,
-            'filter' => $group,
-            'wallet' => WalletSummary::of($wallet),
-            'demoReset' => $isReal ? null : [
-                'options_cents' => config('platform.demo.reset_options_cents'),
-                'min_cents' => min(config('platform.demo.reset_options_cents')),
-                'max_cents' => max(config('platform.demo.reset_options_cents')),
-            ],
-            'totals' => $isReal ? [
-                'deposited_cents' => (int) $user->deposits()->where('status', DepositStatus::Completed)->sum('amount_cents'),
-                'withdrawn_cents' => (int) $user->withdrawals()->where('status', WithdrawalStatus::Completed)->sum('amount_cents'),
-            ] : null,
-            'deposits' => $isReal ? DepositResource::collection($user->deposits()->orderByDesc('id')->limit(50)->get()) : [],
-            'withdrawals' => $isReal ? WithdrawalResource::collection($user->withdrawals()->orderByDesc('id')->limit(50)->get()) : [],
-            'entries' => $wallet->transactions()
-                ->when($group !== null, fn ($query) => $query->whereIn('type', self::TRANSACTION_GROUPS[$group]))
-                ->orderByDesc('seq')
-                ->paginate(30)
-                ->withQueryString()
-                ->through(fn (WalletTransaction $entry): array => [
-                    'id' => $entry->id,
-                    'seq' => $entry->seq,
-                    'type' => $entry->type->value,
-                    'available_delta_cents' => $entry->available_delta_cents,
-                    'reserved_delta_cents' => $entry->reserved_delta_cents,
-                    'available_after_cents' => $entry->available_after_cents,
-                    'reserved_after_cents' => $entry->reserved_after_cents,
-                    'reason' => $entry->reason,
-                    'created_at' => $entry->created_at?->toIso8601ZuluString(),
-                ]),
+            'filter' => $filter,
+            // A balance has a single currency, so choosing it never narrows the list.
+            'currency' => $request->currency() === $wallet->currency ? $wallet->currency : null,
+            'currencies' => [$wallet->currency],
+            'period' => $request->period(),
+            'transactions' => $history->paginate($user, $wallet, $filter, $request->from(), $request->until()),
         ]);
     }
 
-    public function history(Request $request, PerformanceSummary $performance): Response
+    public function history(TradeHistoryRequest $request, ProviderRegistry $providers): Response
     {
-        $filters = $request->validate(['result' => ['nullable', 'in:open,won,lost,neutral,voided']]);
-        $result = $filters['result'] ?? null;
+        $result = $request->result();
+        $instrument = $request->instrument();
+        $environment = $request->environment();
+        $from = $request->from();
+        $until = $request->until();
         $user = $request->user();
-        $wallet = TradingEnvironment::wallet($request);
+        $wallet = $user->findWallet($environment);
 
         return Inertia::render('History', [
+            'account' => $environment->value,
+            'instrument' => $instrument,
+            'instruments' => AssetCategory::query()
+                ->whereHas('assets', fn ($query) => $query->active()->whereIn('provider_code', $providers->tradableCodes()))
+                ->orderBy('sort')
+                ->pluck('code'),
             'positions' => PositionResource::collection(
-                $user->positions()->inWallet($wallet)->with('asset')
+                $user->positions()->inWallet($wallet)->openedBetween($from, $until)->inCategory($instrument)->with('asset')
                     ->when($result === 'open', fn ($query) => $query->open())
                     ->when($result !== null && $result !== 'open', fn ($query) => $query->where('result', $result))
                     ->orderByDesc('id')
                     ->paginate(30)
                     ->withQueryString(),
             ),
-            'performance' => $performance->for($user, $wallet ?? Environment::Demo),
             'filter' => $result,
+            'period' => $request->period(),
         ]);
     }
 

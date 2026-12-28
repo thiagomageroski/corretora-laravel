@@ -2,7 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, ArrowUpRight, Bot, Headset, RotateCcw, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AssetIcon, Money } from '@/components/ui';
-import { DEPOSIT_STATUS, WITHDRAWAL_STATUS } from '@/components/wallet/PaymentHistory';
+import { DEPOSIT_STATUS, WITHDRAWAL_STATUS } from '@/components/wallet/paymentStatus';
 import { formatCents, formatDateTime, formatSignedCents, RESULT_LABELS } from '@/lib/format';
 import { defineMessages, pick, rich, translator } from '@/lib/i18n';
 import { COMMON } from '@/lib/i18n/common';
@@ -15,9 +15,9 @@ const MESSAGES = defineMessages({
     assistant: ['Assistente virtual', 'Virtual assistant', 'Asistente virtual'],
     helpCenter: ['Central de ajuda', 'Help center', 'Centro de ayuda'],
     greeting: [
-        'Olá, {name}! Sou a assistente virtual da Nivora. Posso tirar dúvidas sobre a plataforma e consultar suas operações, saldo, depósitos e saques.',
-        'Hi, {name}! I’m Nivora’s virtual assistant. I can answer questions about the platform and look up your trades, balance, deposits and withdrawals.',
-        '¡Hola, {name}! Soy la asistente virtual de Nivora. Puedo resolver dudas sobre la plataforma y consultar tus operaciones, saldo, depósitos y retiros.',
+        'Olá, {name}! Sou a assistente virtual da FastBroker. Posso tirar dúvidas sobre a plataforma e consultar suas operações, saldo, depósitos e saques.',
+        'Hi, {name}! I’m FastBroker’s virtual assistant. I can answer questions about the platform and look up your trades, balance, deposits and withdrawals.',
+        '¡Hola, {name}! Soy la asistente virtual de FastBroker. Puedo resolver dudas sobre la plataforma y consultar tus operaciones, saldo, depósitos y retiros.',
     ],
     greetingHelp: [
         'Olá, {name}! Escreva sua dúvida e eu procuro a resposta na central de ajuda.',

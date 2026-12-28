@@ -80,6 +80,7 @@ export function Popover({
     children,
     align = 'left',
     side = 'bottom',
+    block = false,
     label,
 }: {
     trigger: (props: { open: boolean; toggle: () => void }) => ReactNode;
@@ -87,6 +88,8 @@ export function Popover({
     align?: 'left' | 'right';
     /** 'right' opens beside the trigger and grows upwards, for controls at the bottom of a panel. */
     side?: 'bottom' | 'right';
+    /** Lets the trigger take the whole width, as a form field does. */
+    block?: boolean;
     label: string;
 }) {
     const [open, setOpen] = useState(false);
@@ -106,7 +109,7 @@ export function Popover({
     }, [open]);
 
     return (
-        <div ref={root} className="relative inline-flex">
+        <div ref={root} className={`relative ${block ? 'flex w-full' : 'inline-flex'}`}>
             {trigger({ open, toggle: () => setOpen((current) => !current) })}
             {open && (
                 <div

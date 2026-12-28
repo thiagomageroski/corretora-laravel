@@ -157,7 +157,7 @@ export function DepositPanel({
             if (data.status === 'completed') {
                 push({ tone: 'up', title: t('confirmed', { amount: formatCents(data.amount_cents) }), detail: t('available') });
                 await refreshWallet();
-                router.reload({ only: ['entries', 'deposits', 'wallet', 'realAccount', 'activeWallet', 'couponsWaiting'] });
+                router.reload({ only: ['transactions', 'wallet', 'realAccount', 'activeWallet', 'couponsWaiting'] });
             }
 
             return data;
@@ -190,7 +190,7 @@ export function DepositPanel({
                 body: { amount_cents: amountCents, cpf, phone: askPhone ? phone : null, accept_terms: accepted, idempotency_key: newIdempotencyKey(), coupon: coupon.applied?.code ?? null },
             });
             setDeposit(data);
-            router.reload({ only: ['deposits', 'couponsWaiting'] });
+            router.reload({ only: ['transactions', 'couponsWaiting'] });
         } catch (exception) {
             if (exception instanceof ApiError && (exception.errors?.cpf || exception.errors?.phone)) {
                 setCpfError(exception.errors.cpf?.[0] ?? null);
