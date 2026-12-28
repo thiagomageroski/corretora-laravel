@@ -9,7 +9,6 @@ import {
     LineSeries,
     LineStyle,
     PriceScaleMode,
-    type AutoscaleInfo,
     type IChartApi,
     type IPriceLine,
     type ISeriesApi,
@@ -22,12 +21,14 @@ import {
 } from 'lightweight-charts';
 import { ChartArea, ChartCandlestick, ChartLine, ChartNoAxesColumn, Check, ChevronDown, Crosshair, Info, LocateFixed, Maximize2, Minus, PencilLine, Plus, Rows3, Slash, Sigma, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChartCamera } from '@/components/chart/ChartCamera';
 import { DEFAULT_RIGHT_OFFSET_BARS, LiveMotion, type FrameInfo } from '@/components/chart/LiveMotion';
+import ResultMarker, { placeResultMarkers, resultMarkerNodes, type ResultMarkerNodes } from '@/components/chart/ResultMarker';
 import { AssetIcon, EmptyState, Logo, Popover } from '@/components/ui';
 import { api } from '@/lib/api';
 import { CATEGORY_LABELS, formatCents, formatChartTime, formatCountdown, formatDateTime, formatDuration, formatTickMark, priceDecimals, providerLabel, providerName } from '@/lib/format';
 import { bollinger, ema, fibonacciLevels, macd, rsi, sma, stochastic, type Series } from '@/lib/indicators';
-import { logicalForTime, mergeExchangeBars, widenPriceRange, type LiveBar } from '@/lib/liveChart';
+import { logicalForTime, mergeExchangeBars, visibleExtremes, widenPriceRange, type LiveBar } from '@/lib/liveChart';
 import type { Asset, Candle, CandleResponse, Position, Preferences } from '@/lib/types';
 import { useMarket } from '@/stores/market';
 import { motionAllowed, usePreferences } from '@/stores/preferences';
@@ -152,10 +153,10 @@ const SURFACE = '#0c0c0d';
 const AXIS_BORDER = '#1d1d20';
 const AXIS_TEXT = '#939393';
 const GRID = 'rgba(255,255,255,0.045)';
-const UP = '#26b98a';
-const DOWN = '#ef5a6f';
-const VOLUME_UP = 'rgba(38,185,138,0.35)';
-const VOLUME_DOWN = 'rgba(239,90,111,0.35)';
+const UP = '#14af7c';
+const DOWN = '#fc4560';
+const VOLUME_UP = 'rgba(20,175,124,0.35)';
+const VOLUME_DOWN = 'rgba(252,69,96,0.35)';
 const PRICE_LINE = '#c6f24e';
 const LIVE_TAG = '#2f80ed';
 const DRAWING = '#5aa9ff';
@@ -235,6 +236,8 @@ type Bar = LiveBar & { time: UTCTimestamp };
 type ScaleMode = 'normal' | 'log' | 'percent';
 
 const MINIMUM_PRICE_RANGE_FRACTION = 0.0002;
+/** Currency pairs move far less than crypto: a tighter axis turns noise of a fraction of a pip into huge candles. */
+const FOREX_MINIMUM_PRICE_RANGE_FRACTION = 0.001;
 const LIVE_RIGHT_OFFSET_BARS = 30;
 const REFRESH_AFTER_HIDDEN_MS = 30_000;
 const INDICATOR_REFRESH_MS = 1000;
@@ -353,12 +356,17 @@ function SentimentBar({ assetId }: { assetId: number }) {
 export default function PriceChart({
     asset,
     positions = [],
+    results = [],
+    onDismissResult,
     onAssetClick,
     assetsOpen = false,
     onToggleFavorite,
 }: {
     asset: Asset;
     positions?: Position[];
+    /** Trades that just ended, shown with their profit or loss until dismissed. */
+    results?: Position[];
+    onDismissResult?: (positionId: number) => void;
     /** Opens the asset list (beside the chart on large screens, a tab on phones). */
     onAssetClick?: () => void;
     assetsOpen?: boolean;
@@ -368,6 +376,7 @@ export default function PriceChart({
     const chartRef = useRef<IChartApi | null>(null);
     const priceSeriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
     const motionRef = useRef<LiveMotion | null>(null);
+    const cameraRef = useRef<ChartCamera | null>(null);
     const indicatorSeriesRef = useRef<ISeriesApi<SeriesType>[]>([]);
     const indicatorRenderersRef = useRef<(() => void)[]>([]);
     const lastIndicatorRefreshRef = useRef(0);
@@ -390,6 +399,8 @@ export default function PriceChart({
             }
         >(),
     );
+
+    const resultNodesRef = useRef(new Map<number, ResultMarkerNodes>());
 
     const chartSettings = usePreferences((state) => state.chart);
     const setChartSettings = usePreferences((state) => state.setChart);
@@ -429,6 +440,9 @@ export default function PriceChart({
     const openPositions = useMemo(() => positions.filter((position) => position.asset_id === asset.id && position.result === null), [positions, asset.id]);
     const openPositionsRef = useRef(openPositions);
     openPositionsRef.current = openPositions;
+    const shownResults = useMemo(() => results.filter((position) => position.asset_id === asset.id), [results, asset.id]);
+    const shownResultsRef = useRef(shownResults);
+    shownResultsRef.current = shownResults;
 
     const usesClose = () => chartTypeRef.current === 'line' || chartTypeRef.current === 'area';
 
@@ -573,6 +587,15 @@ export default function PriceChart({
                 nodes.entry.style.transform = `translate(${entryX}px, ${entryY}px)`;
             }
         }
+
+        if (shownResultsRef.current.length > 0) {
+            placeResultMarkers(shownResultsRef.current, resultNodesRef.current, {
+                paneWidth,
+                paneHeight,
+                toX,
+                toY: (price) => priceSeriesRef.current?.priceToCoordinate(price) ?? null,
+            });
+        }
     }, []);
 
     useEffect(() => {
@@ -623,14 +646,18 @@ export default function PriceChart({
             },
             // A flick keeps the chart gliding and easing out, with mouse and finger alike.
             kineticScroll: { mouse: true, touch: true },
-            handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
-            handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
+            // The wheel is handled by ChartCamera, which glides instead of stepping.
+            handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true },
+            handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } },
             localization: {
                 locale: activeIntl(),
                 timeFormatter: (time: Time) => formatChartTime(time as number),
             },
         });
         chartRef.current = chart;
+
+        const camera = new ChartCamera(chart, () => motionRef.current?.nudge());
+        cameraRef.current = camera;
 
         const motion = new LiveMotion({
             chart,
@@ -639,6 +666,7 @@ export default function PriceChart({
             intervalSeconds: () => secondsRef.current,
             usesClose,
             onNewBar: refreshIndicators,
+            beforeFrame: (now) => camera.advance(now),
             onFrame,
         });
         motionRef.current = motion;
@@ -649,18 +677,21 @@ export default function PriceChart({
          * it came to rest. Nothing snaps back.
          */
         const onPointerDown = (event: PointerEvent) => {
-            if (event.button === 0) motion.beginInteraction();
+            if (event.button !== 0) return;
+
+            camera.stopGliding();
+            motion.beginInteraction();
         };
         const onPointerUp = () => {
             motion.endInteraction();
         };
-        const onWheel = () => motion.nudge();
+        const onWheel = (event: WheelEvent) => camera.onWheel(event, container.getBoundingClientRect().left);
         const onRangeChange = () => motion.rangeChanged();
 
         container.addEventListener('pointerdown', onPointerDown);
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('pointercancel', onPointerUp);
-        container.addEventListener('wheel', onWheel, { passive: true });
+        container.addEventListener('wheel', onWheel, { passive: false });
         chart.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange);
 
         return () => {
@@ -671,6 +702,7 @@ export default function PriceChart({
             chart.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);
             motion.dispose();
             motionRef.current = null;
+            cameraRef.current = null;
             chart.remove();
             chartRef.current = null;
             priceSeriesRef.current = null;
@@ -685,6 +717,7 @@ export default function PriceChart({
     useEffect(() => {
         const motion = motionRef.current;
 
+        cameraRef.current?.setAnimated(motionAllowed());
         motion?.start(motionAllowed());
 
         return () => motion?.stop();
@@ -696,21 +729,26 @@ export default function PriceChart({
         });
     }, [scaleMode]);
 
-    const applyBarsToPriceSeries = useCallback(() => {
+    const applyBarsToPriceSeries = useCallback((isNewContent = false) => {
         const series = priceSeriesRef.current;
 
         if (!series) return;
 
+        if (isNewContent) {
+            cameraRef.current?.showNextRangeAtOnce();
+        }
+
         const bars = barsRef.current;
         series.setData(usesClose() ? bars.map((bar) => ({ time: bar.time, value: bar.close })) : bars);
-        motionRef.current?.sync();
+        motionRef.current?.sync(isNewContent);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
         const chart = chartRef.current;
+        const camera = cameraRef.current;
 
-        if (!chart) return;
+        if (!chart || !camera) return;
 
         if (priceSeriesRef.current) {
             const previous = priceSeriesRef.current;
@@ -728,16 +766,16 @@ export default function PriceChart({
             lastValueVisible: false,
             priceLineColor: 'rgba(221,221,221,0.55)',
             priceLineStyle: LineStyle.Dotted,
-            autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => {
-                const info = original();
+            autoscaleInfoProvider: camera.autoscale('price', ({ minValue, maxValue }) => {
+                const isCalmForex = asset.category === 'forex' && secondsRef.current > 1;
+                const arriving = camera.barsToFit();
+                const bars = barsRef.current;
+                const extremes = arriving && visibleExtremes(bars, arriving.from, arriving.to);
+                const low = extremes ? Math.min(minValue, usesClose() ? bars[extremes.low].close : bars[extremes.low].low) : minValue;
+                const high = extremes ? Math.max(maxValue, usesClose() ? bars[extremes.high].close : bars[extremes.high].high) : maxValue;
 
-                return info?.priceRange
-                    ? {
-                          ...info,
-                          priceRange: widenPriceRange(info.priceRange.minValue, info.priceRange.maxValue, MINIMUM_PRICE_RANGE_FRACTION),
-                      }
-                    : info;
-            },
+                return widenPriceRange(low, high, isCalmForex ? FOREX_MINIMUM_PRICE_RANGE_FRACTION : MINIMUM_PRICE_RANGE_FRACTION);
+            }),
         };
 
         priceSeriesRef.current =
@@ -772,12 +810,14 @@ export default function PriceChart({
                           crosshairMarkerRadius: 4,
                       });
 
+        priceSeriesRef.current.attachPrimitive(camera.redrawHook);
         applyBarsToPriceSeries();
         setDataRevision((revision) => revision + 1);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [chartType]);
 
     useEffect(() => {
+        cameraRef.current?.stopGliding();
         chartRef.current?.applyOptions({
             timeScale: {
                 secondsVisible: seconds === 1,
@@ -810,7 +850,7 @@ export default function PriceChart({
                     });
                 }
 
-                applyBarsToPriceSeries();
+                applyBarsToPriceSeries(true);
                 motionRef.current?.setPaused(false);
                 setState({
                     status: response.status,
@@ -954,8 +994,9 @@ export default function PriceChart({
 
     useEffect(() => {
         const chart = chartRef.current;
+        const camera = cameraRef.current;
 
-        if (!chart) return;
+        if (!chart || !camera) return;
 
         indicatorSeriesRef.current.forEach((series) => chart.removeSeries(series));
         indicatorSeriesRef.current = [];
@@ -989,7 +1030,9 @@ export default function PriceChart({
         };
 
         const line = (options: Parameters<typeof chart.addSeries<'Line'>>[1], pane: number, values: () => Series) => {
-            const series = chart.addSeries(LineSeries, options, pane);
+            // Lines over the candles share their axis, so they are part of its movement by hand too.
+            const key = `${pane === 0 ? 'price' : 'pane'}:${indicatorSeriesRef.current.length}`;
+            const series = chart.addSeries(LineSeries, { ...options, autoscaleInfoProvider: camera.autoscale(key) }, pane);
             indicatorSeriesRef.current.push(series);
             indicatorRenderersRef.current.push(() => series.setData(toLine(barsRef.current, values())));
 
@@ -1002,6 +1045,7 @@ export default function PriceChart({
                 {
                     priceLineVisible: false,
                     lastValueVisible: false,
+                    autoscaleInfoProvider: camera.autoscale(`bars:${indicatorSeriesRef.current.length}`),
                     ...options,
                 },
                 pane,
@@ -1264,13 +1308,7 @@ export default function PriceChart({
 
     /** Zoom in or out on the time axis, keeping the live edge in place. */
     const zoom = (factor: number) => {
-        const timeScale = chartRef.current?.timeScale();
-
-        if (!timeScale) return;
-
-        const next = Math.min(40, Math.max(seconds === 1 ? 1 : 0.5, timeScale.options().barSpacing * factor));
-        timeScale.applyOptions({ barSpacing: next });
-        motionRef.current?.settleInteraction();
+        cameraRef.current?.zoom(factor);
     };
 
     /** Back to the live edge with the price scale fitting the bars again. */
@@ -1340,6 +1378,24 @@ export default function PriceChart({
                         <div className="absolute top-0 left-0 opacity-0">
                             <span className={`absolute -top-1 -left-1 size-2 rounded-full ring-2 ring-[#0c0c0d] ${position.direction === 'call' ? 'bg-up' : 'bg-down'}`} />
                         </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* How the trades that just ended turned out, each at the moment it was decided. */}
+            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                {shownResults.map((position) => (
+                    <div
+                        key={position.id}
+                        ref={(node) => {
+                            if (node) {
+                                resultNodesRef.current.set(position.id, resultMarkerNodes(node));
+                            } else {
+                                resultNodesRef.current.delete(position.id);
+                            }
+                        }}
+                    >
+                        <ResultMarker position={position} showStake={showStakeLabels} animated={motionAllowed()} onDismiss={() => onDismissResult?.(position.id)} />
                     </div>
                 ))}
             </div>

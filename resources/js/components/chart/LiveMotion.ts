@@ -1,5 +1,6 @@
 import type { IChartApi, ISeriesApi, SeriesType, UTCTimestamp } from 'lightweight-charts';
 import { advanceToTime, applyTick, displayedBar, followPosition, interpolate, nextClockOffset, parseSourceAt, type LiveBar } from '@/lib/liveChart';
+import { easeInOutCubic } from '@/lib/smoothScroll';
 import type { Tick } from '@/lib/types';
 
 const DEFAULT_ANIMATION_MS = 250;
@@ -8,7 +9,7 @@ const MAX_ANIMATION_MS = 400;
 const FEED_STALE_MS = 15_000;
 const MIN_SCROLL_STEP_PX = 0.2;
 const LOW_RATE_MS = 1000;
-const GO_LIVE_ANIMATION_MS = 500;
+const GO_LIVE_ANIMATION_MS = 700;
 /** Quiet time after the last movement before a gesture counts as finished. */
 const SETTLE_AFTER_MS = 160;
 
@@ -23,6 +24,8 @@ type Options = {
     intervalSeconds: () => number;
     usesClose: () => boolean;
     onNewBar: () => void;
+    /** Runs first in every animated frame, even while live updates are paused. */
+    beforeFrame?: (now: number) => void;
     onFrame: (frame: FrameInfo) => void;
     onFollowChange?: (following: boolean) => void;
 };
@@ -54,7 +57,7 @@ export class LiveMotion {
     private defaultOffset = DEFAULT_RIGHT_OFFSET_BARS;
     private baseOffset = DEFAULT_RIGHT_OFFSET_BARS;
     private lastScroll = Number.NaN;
-    private scrollHoldUntil = 0;
+    private goingLive: { from: number; startedAt: number } | null = null;
     private paused = false;
 
     constructor(private options: Options) {}
@@ -90,13 +93,18 @@ export class LiveMotion {
     }
 
     /**
-     * Call after replacing the series data.
+     * Call after replacing the series data. With other content than before, a
+     * return to the live edge still under way ends there at once.
      */
-    sync(): void {
+    sync(isNewContent = false): void {
         const last = this.options.bars().at(-1);
 
         this.animating = false;
         this.lastScroll = Number.NaN;
+
+        if (isNewContent) {
+            this.goingLive = null;
+        }
 
         if (last) {
             this.shown = last.close;
@@ -105,7 +113,7 @@ export class LiveMotion {
         }
 
         // Mid-gesture the user owns the axis; older history arriving must not move it.
-        if (this.following && !this.pointerDown && !this.settling) {
+        if (this.following && !this.pointerDown && !this.settling && !this.goingLive) {
             this.options.chart.timeScale().scrollToPosition(this.baseOffset + this.currentFraction(), false);
         }
     }
@@ -161,6 +169,7 @@ export class LiveMotion {
         window.clearTimeout(this.settleTimer);
         this.pointerDown = true;
         this.settling = false;
+        this.goingLive = null;
     }
 
     /**
@@ -179,6 +188,7 @@ export class LiveMotion {
      */
     nudge(): void {
         if (!this.pointerDown) {
+            this.goingLive = null;
             this.scheduleSettle();
         }
     }
@@ -201,6 +211,7 @@ export class LiveMotion {
     settleInteraction(): void {
         window.clearTimeout(this.settleTimer);
         this.settling = false;
+        this.goingLive = null;
 
         const offset = this.options.chart.timeScale().scrollPosition() - this.currentFraction();
         const following = offset >= 0;
@@ -223,8 +234,16 @@ export class LiveMotion {
         this.pointerDown = false;
         this.settling = false;
         this.baseOffset = this.defaultOffset;
-        this.scrollHoldUntil = performance.now() + GO_LIVE_ANIMATION_MS;
-        this.options.chart.timeScale().scrollToPosition(this.baseOffset + this.currentFraction(), true);
+        this.lastScroll = Number.NaN;
+
+        const timeScale = this.options.chart.timeScale();
+
+        if (this.animate) {
+            this.goingLive = { from: timeScale.scrollPosition(), startedAt: performance.now() };
+        } else {
+            timeScale.scrollToPosition(this.baseOffset + this.currentFraction(), false);
+        }
+
         this.setFollowing(true);
     }
 
@@ -259,6 +278,8 @@ export class LiveMotion {
     };
 
     private step(now: number): void {
+        this.options.beforeFrame?.(now);
+
         const bars = this.options.bars();
         const series = this.options.series();
 
@@ -319,10 +340,21 @@ export class LiveMotion {
     }
 
     private followLatest(now: number, last: LiveBar): void {
-        if (!this.following || this.pointerDown || this.settling || now < this.scrollHoldUntil) return;
+        if (!this.following || this.pointerDown || this.settling) return;
 
         const timeScale = this.options.chart.timeScale();
-        const position = followPosition(this.baseOffset, this.exchangeNowMs() / 1000, last.time, this.options.intervalSeconds());
+        let position = followPosition(this.baseOffset, this.exchangeNowMs() / 1000, last.time, this.options.intervalSeconds());
+
+        if (this.goingLive) {
+            const progress = (now - this.goingLive.startedAt) / GO_LIVE_ANIMATION_MS;
+
+            position = this.goingLive.from + (position - this.goingLive.from) * easeInOutCubic(progress);
+
+            if (progress >= 1) {
+                this.goingLive = null;
+            }
+        }
+
         const barSpacing = timeScale.options().barSpacing;
 
         if (Number.isNaN(this.lastScroll) || Math.abs(position - this.lastScroll) * barSpacing >= MIN_SCROLL_STEP_PX) {

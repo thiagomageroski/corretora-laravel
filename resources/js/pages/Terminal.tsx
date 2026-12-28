@@ -9,7 +9,7 @@ import { useTradeTicket } from '@/components/terminal/useTradeTicket';
 import WelcomeTour, { type TourStep } from '@/components/terminal/WelcomeTour';
 import AppLayout from '@/layouts/AppLayout';
 import { api } from '@/lib/api';
-import { formatPrice, formatSignedCents, RESULT_LABELS } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
 import { shortcutFor } from '@/lib/shortcuts';
 import { playResultTone } from '@/lib/sound';
 import type { Asset, Category, Paginated, Position, SharedProps, TradingRules, WalletSummary } from '@/lib/types';
@@ -19,6 +19,9 @@ import { useSidePanel } from '@/stores/sidePanel';
 import { useToasts } from '@/stores/toasts';
 import { useWallet } from '@/stores/wallet';
 import { defineMessages, translator } from '@/lib/i18n';
+
+/** How long the result of a trade stays on the chart when it is not closed before. */
+const RESULT_CARD_LIFETIME_MS = 15_000;
 
 type Props = {
     assets: { data: Asset[] };
@@ -33,9 +36,6 @@ type Props = {
 };
 
 const MESSAGES = defineMessages({
-    closed: ['Encerrada', 'Closed', 'Cerrada'],
-    entryClose: ['Entrada {entry} · Encerramento {close}', 'Entry {entry} · Close {close}', 'Entrada {entry} · Cierre {close}'],
-    refunded: ['Sem preço de referência no vencimento; valor devolvido.', 'No reference price at expiry; amount refunded.', 'Sin precio de referencia al vencimiento; monto devuelto.'],
     opened: ['{direction} aberto em {symbol}', '{direction} opened on {symbol}', '{direction} abierto en {symbol}'],
     entry: ['Entrada {price}', 'Entry {price}', 'Entrada {price}'],
     trade: ['Negociar', 'Trade', 'Operar'],
@@ -167,6 +167,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
     const [assets, setAssets] = useState(initialAssets.data);
     const [open, setOpen] = useState(openPositions.data);
     const [closed, setClosed] = useState(closedPositions.data);
+    const [results, setResults] = useState<Position[]>([]);
     const [recentIds, setRecentIds] = useState(recentAssetIds);
     const [chosenTab, setMobileTab] = useState<MobileTab>('chart');
     const [tourStep, setTourStep] = useState<TourStep | null>(null);
@@ -186,6 +187,10 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
     const refreshing = useRef(false);
     const knownOpenIds = useRef(new Set(openPositions.data.map((position) => position.id)));
 
+    const dismissResult = useCallback((positionId: number) => {
+        setResults((current) => current.filter((position) => position.id !== positionId));
+    }, []);
+
     const announceSettlements = useCallback(
         (settled: Position[]) => {
             for (const position of settled) {
@@ -193,15 +198,9 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
 
                 knownOpenIds.current.delete(position.id);
 
-                const cents = position.result_cents ?? 0;
-                const tone = position.result === 'won' ? 'up' : position.result === 'lost' ? 'down' : 'neutral';
-
                 if (usePreferences.getState().preferences.notify_settlement_toast) {
-                    push({
-                        tone,
-                        title: `${position.symbol}: ${RESULT_LABELS[position.result ?? ''] ?? t('closed')} ${formatSignedCents(cents)}`,
-                        detail: position.close_price ? t('entryClose', { entry: formatPrice(position.entry_price), close: formatPrice(position.close_price) }) : t('refunded'),
-                    });
+                    setResults((current) => [...current, position]);
+                    window.setTimeout(() => dismissResult(position.id), RESULT_CARD_LIFETIME_MS);
                 }
 
                 if (usePreferences.getState().preferences.sound_on_settlement) {
@@ -209,7 +208,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                 }
             }
         },
-        [push],
+        [dismissResult],
     );
 
     const refresh = useCallback(async () => {
@@ -378,7 +377,7 @@ export default function Terminal({ assets: initialAssets, categories, recentAsse
                         {selected && (
                             <>
                                 <div className="min-h-0 min-w-0 flex-1">
-                                    <PriceChart key={selected.id} asset={selected} positions={open} onAssetClick={onAssetsClick} assetsOpen={assetsOpen} onToggleFavorite={toggleFavorite} />
+                                    <PriceChart key={selected.id} asset={selected} positions={open} results={results} onDismissResult={dismissResult} onAssetClick={onAssetsClick} assetsOpen={assetsOpen} onToggleFavorite={toggleFavorite} />
                                 </div>
                                 <div className={`thin-scroll shrink-0 border-t border-ink-800 lg:hidden land:w-[164px] land:overflow-y-auto land:border-t-0 land:border-l ${mobileTab === 'assets' ? 'land:hidden' : ''}`}>
                                     <TicketArea key={selected.id} asset={selected} wallet={wallet} rules={rules} hasFreshQuote={hasFreshQuote} onOpened={onOpened} variant="compact" />

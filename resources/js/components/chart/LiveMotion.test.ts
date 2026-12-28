@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IChartApi } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, SeriesType } from 'lightweight-charts';
 import { LiveMotion } from './LiveMotion';
 
 /** A time axis that only remembers where it was scrolled to. */
@@ -18,13 +18,13 @@ function fakeChart(initialPosition: number) {
     return { state, chart: { timeScale: () => timeScale } as unknown as IChartApi };
 }
 
-function motionFor(chart: IChartApi, onFollowChange: (following: boolean) => void = () => undefined) {
+function motionFor(chart: IChartApi, onFollowChange: (following: boolean) => void = () => undefined, series: ISeriesApi<SeriesType> | null = null) {
     // The live bar opened exactly now, so the candle's progress adds nothing to the position.
     const now = Date.now() / 1000;
 
     return new LiveMotion({
         chart,
-        series: () => null,
+        series: () => series,
         bars: () => [{ time: now, open: 1, high: 1, low: 1, close: 1, volume: null }],
         intervalSeconds: () => 60,
         usesClose: () => false,
@@ -103,5 +103,30 @@ describe('LiveMotion gestures', () => {
         vi.advanceTimersByTime(500);
 
         expect(followChanges).toEqual([false]);
+    });
+
+    it('glides back to the live edge without a jump, and lets go when the chart is grabbed', () => {
+        vi.stubGlobal('requestAnimationFrame', (callback: (now: number) => void) => setTimeout(() => callback(performance.now()), 16));
+        vi.stubGlobal('cancelAnimationFrame', (handle: number) => clearTimeout(handle));
+        const { state, chart } = fakeChart(-300);
+        const motion = motionFor(chart, undefined, { priceToCoordinate: () => 0 } as unknown as ISeriesApi<SeriesType>);
+
+        motion.goLive();
+        motion.start(true);
+        vi.advanceTimersByTime(1000);
+
+        const steps = state.scrolls.map((position, index) => position - (state.scrolls[index - 1] ?? -300));
+        expect(Math.max(...steps)).toBeLessThan(25);
+        expect(state.position).toBeCloseTo(10, 1);
+
+        state.position = -300;
+        motion.goLive();
+        vi.advanceTimersByTime(200);
+        motion.beginInteraction();
+        const held = state.position;
+        vi.advanceTimersByTime(500);
+        expect(state.position).toBe(held);
+        expect(held).toBeLessThan(0);
+        motion.dispose();
     });
 });
