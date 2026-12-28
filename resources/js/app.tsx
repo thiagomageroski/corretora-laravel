@@ -11,7 +11,7 @@ watchScreenInsets();
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
 
 createInertiaApp({
-    title: (title) => (title ? `${title} · Nivora` : 'Nivora'),
+    title: (title) => (title ? `${title} · FastBroker` : 'FastBroker'),
     resolve: async (name) => {
         const page = pages[`./pages/${name}.tsx`];
 

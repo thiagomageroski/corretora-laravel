@@ -39,7 +39,7 @@ class SupportChatTest extends TestCase
         config([
             'services.groq.key' => 'gsk_test',
             'services.groq.models' => ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
-            'platform.legal.contact_email' => 'suporte@nivora.example',
+            'platform.legal.contact_email' => 'suporte@fastbroker.example',
         ]);
     }
 
@@ -516,12 +516,12 @@ class SupportChatTest extends TestCase
     public static function madeUpContacts(): array
     {
         return [
-            'e-mail' => ['Escreva para ajuda@nivora-suporte.com.', 'Escreva para suporte@nivora.example.'],
-            'own e-mail' => ['Escreva para suporte@nivora.example.', 'Escreva para suporte@nivora.example.'],
-            'link' => ['Acesse https://nivora-login.xyz/entrar agora', 'Acesse [***] agora'],
-            'bare domain' => ['Baixe em nivora-app.com.br/download e entre', 'Baixe em [***] e entre'],
-            'look-alike domain' => ['Entre em https://nivora.test.golpe.com hoje', 'Entre em [***] hoje'],
-            'own site' => ['Veja https://nivora.test/termos', 'Veja https://nivora.test/termos'],
+            'e-mail' => ['Escreva para ajuda@fastbroker-suporte.com.', 'Escreva para suporte@fastbroker.example.'],
+            'own e-mail' => ['Escreva para suporte@fastbroker.example.', 'Escreva para suporte@fastbroker.example.'],
+            'link' => ['Acesse https://fastbroker-login.xyz/entrar agora', 'Acesse [***] agora'],
+            'bare domain' => ['Baixe em fastbroker-app.com.br/download e entre', 'Baixe em [***] e entre'],
+            'look-alike domain' => ['Entre em https://fastbroker.test.golpe.com hoje', 'Entre em [***] hoje'],
+            'own site' => ['Veja https://fastbroker.test/termos', 'Veja https://fastbroker.test/termos'],
             'WhatsApp' => ['Chame em wa.me/5511987654321', 'Chame em [***]'],
             'phone' => ['Ligue para (11) 98765-4321', 'Ligue para [***]'],
             'toll-free phone' => ['Ligue para 0800 123 4567', 'Ligue para [***]'],
@@ -533,7 +533,7 @@ class SupportChatTest extends TestCase
     #[DataProvider('madeUpContacts')]
     public function contacts_the_model_makes_up_never_reach_the_client(string $written, string $shown): void
     {
-        config(['app.url' => 'https://nivora.test']);
+        config(['app.url' => 'https://fastbroker.test']);
         Http::fake([self::CHAT_URL => Http::response($this->says($written))]);
         $user = User::factory()->withDemoWallet()->create();
 
@@ -544,7 +544,7 @@ class SupportChatTest extends TestCase
     public function without_a_support_address_a_made_up_one_is_masked(): void
     {
         config(['platform.legal.contact_email' => null]);
-        Http::fake([self::CHAT_URL => Http::response($this->says('Escreva para suporte@nivora.com.'))]);
+        Http::fake([self::CHAT_URL => Http::response($this->says('Escreva para suporte@fastbroker.com.'))]);
         $user = User::factory()->withDemoWallet()->create();
 
         $this->ask($user, 'Como falo com vocês?')->assertOk()->assertJsonPath('data.text', 'Escreva para [***].');

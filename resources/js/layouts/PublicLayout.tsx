@@ -58,7 +58,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             <header
                 className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? 'border-ink-800 bg-ink-950/95 shadow-[0_12px_32px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl' : 'border-transparent bg-transparent'}`}
             >
-                <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6">
+                <div className="mx-auto grid h-[68px] max-w-6xl grid-cols-[auto_1fr_auto] items-center px-4 sm:gap-4 sm:px-6">
                     <Link href="/" aria-label={t('nav.home', { app: appName })}>
                         <Logo />
                     </Link>
@@ -77,11 +77,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                             </Link>
                         ) : (
                             <>
-                                <Link href="/login" className="btn btn-ghost btn-sm">
+                                <Link href="/login" className="btn btn-ghost btn-sm max-sm:!px-2.5">
                                     <LogIn size={15} className="hidden sm:block" aria-hidden="true" />
                                     {t('nav.login')}
                                 </Link>
-                                <Link href="/register" className="btn btn-primary btn-sm">
+                                {/* The narrowest phones have no room for it; the sign-in page and the home page also lead there. */}
+                                <Link href="/register" className="btn btn-primary btn-sm max-[379px]:hidden max-sm:!px-2.5">
                                     {t('nav.register')}
                                 </Link>
                             </>

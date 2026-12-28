@@ -9,9 +9,9 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black">
-        <meta name="apple-mobile-web-app-title" content="Nivora">
+        <meta name="apple-mobile-web-app-title" content="FastBroker">
         <link rel="manifest" href="/manifest.json">
-        <link rel="apple-touch-icon" href="/app-icons/icon-180.png">
+        <link rel="apple-touch-icon" href="/app-icons/fast-broker-180.png">
 
         <title inertia>{{ config('app.name') }}</title>
 

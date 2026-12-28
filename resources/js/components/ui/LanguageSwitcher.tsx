@@ -41,7 +41,7 @@ export function LanguageSwitcher() {
                     onClick={toggle}
                 >
                     <LanguageFlag locale={current} size={18} />
-                    <span className="text-[12px] font-semibold tracking-wide">{current.short}</span>
+                    <span className="hidden text-[12px] font-semibold tracking-wide sm:block">{current.short}</span>
                     <ChevronDown size={13} className={`hidden text-text-3 transition-transform sm:block ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
             )}

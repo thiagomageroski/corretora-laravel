@@ -251,7 +251,7 @@ export default function SettingsPage({ settings, durationChoices, system }: { se
 
                 <Group title="Dados da empresa" description="Aparecem nos termos de uso, nas políticas de privacidade, cookies e PLD e na divulgação de riscos. Campos vazios não são exibidos.">
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <TextField name="legal_company_name" form={form} placeholder="Ex.: Nivora Tecnologia Ltda." />
+                        <TextField name="legal_company_name" form={form} placeholder="Ex.: FastBroker Tecnologia Ltda." />
                         <TextField name="legal_company_document" form={form} placeholder="00.000.000/0001-00" />
                         <div className="sm:col-span-2">
                             <TextField name="legal_address" form={form} placeholder="Rua, número, cidade, estado, CEP" />

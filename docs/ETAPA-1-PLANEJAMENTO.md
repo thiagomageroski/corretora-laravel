@@ -2,7 +2,7 @@
 
 > **Atualização de 07/11/2026:** o Mercado Pago foi substituído pela AmploPay (PIX) e a conta real foi implementada. As menções ao Mercado Pago abaixo são do planejamento original. Veja `docs/INTEGRACOES.md`.
 
-Nome de trabalho do produto: **Nivora** (provisório; configurável em `APP_NAME`; verificar disponibilidade no INPI antes de usar publicamente).
+Nome de trabalho do produto: **FastBroker** (provisório; configurável em `APP_NAME`; verificar disponibilidade no INPI antes de usar publicamente).
 
 Fatos sobre provedores e regulação verificados em 06/11/2026 nas fontes da seção 11. Planos e preços mudam: reconfirmar antes de contratar.
 

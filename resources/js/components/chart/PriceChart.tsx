@@ -1330,7 +1330,7 @@ export default function PriceChart({
         <div className="relative h-full min-h-0 overflow-hidden" style={{ background: SURFACE }}>
             {/* Watermark, behind the transparent chart canvas. */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.045] grayscale select-none" aria-hidden="true">
-                <div className="scale-[3.2] sm:scale-[4.2]">
+                <div className="scale-[2.3] sm:scale-[3] lg:scale-[4.2]">
                     <Logo />
                 </div>
             </div>

@@ -146,7 +146,7 @@ const MESSAGES = defineMessages({
         'Mientras está en revisión, puedes cancelar y el monto vuelve al instante.',
     ],
     feeUser: [' A tarifa do PIX é descontada do valor recebido.', ' The PIX fee is deducted from the amount received.', ' La comisión del PIX se descuenta del monto recibido.'],
-    feeNivora: [' A tarifa do PIX é por conta da Nivora.', ' The PIX fee is paid by Nivora.', ' La comisión del PIX corre por cuenta de Nivora.'],
+    feePlatform: [' A tarifa do PIX é por conta da FastBroker.', ' The PIX fee is paid by FastBroker.', ' La comisión del PIX corre por cuenta de FastBroker.'],
     bonusQ: ['Posso sacar o saldo de bônus?', 'Can I withdraw the bonus balance?', '¿Puedo retirar el saldo de bono?'],
     bonusKeywords: ['bônus rollover cupom bloqueado', 'bonus rollover coupon locked', 'bono rollover cupón bloqueado'],
     bonus1: [
@@ -384,7 +384,7 @@ function sections(real: RealAccountState | null, close: () => void): Section[] {
                             <p>{t('withdrawTime1')}</p>
                             <p>
                                 {t('withdrawTime2')}
-                                {withdrawal && (withdrawal.fee_paid_by_user ? t('feeUser') : t('feeNivora'))}
+                                {withdrawal && (withdrawal.fee_paid_by_user ? t('feeUser') : t('feePlatform'))}
                             </p>
                         </>
                     ),

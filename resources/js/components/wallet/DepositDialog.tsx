@@ -13,9 +13,9 @@ const MESSAGES = defineMessages({
     realAccount: ['Conta real', 'Real account', 'Cuenta real'],
     balance: [' · saldo ', ' · balance ', ' · saldo '],
     footer: [
-        'PIX processado pela AmploPay. Você paga no app do seu banco; a Nivora nunca pede sua senha bancária.',
-        'PIX processed by AmploPay. You pay in your banking app; Nivora never asks for your bank password.',
-        'PIX procesado por AmploPay. Pagas en la app de tu banco; Nivora nunca pide tu contraseña bancaria.',
+        'PIX processado pela AmploPay. Você paga no app do seu banco; a FastBroker nunca pede sua senha bancária.',
+        'PIX processed by AmploPay. You pay in your banking app; FastBroker never asks for your bank password.',
+        'PIX procesado por AmploPay. Pagas en la app de tu banco; FastBroker nunca pide tu contraseña bancaria.',
     ],
 });
 

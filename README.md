@@ -1,4 +1,4 @@
-# Nivora
+# FastBroker
 
 Corretora de opções binárias com conta real e conta demo. O cliente escolhe o ativo, o valor, a direção (CALL ou PUT) e o prazo. O servidor fixa o preço de entrada e fecha a operação pelo preço do provedor no segundo do vencimento. Depósitos e saques são feitos por PIX.
 

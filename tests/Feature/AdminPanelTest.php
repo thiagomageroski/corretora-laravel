@@ -248,14 +248,14 @@ class AdminPanelTest extends TestCase
     public function company_details_saved_in_the_panel_appear_in_the_policies(): void
     {
         $this->admin();
-        $values = [...app(PlatformSettings::class)->current(), 'legal_company_name' => '  Nivora Tecnologia Ltda. ', 'legal_privacy_email' => 'privacidade@example.com', 'legal_address' => ''];
+        $values = [...app(PlatformSettings::class)->current(), 'legal_company_name' => '  FastBroker Tecnologia Ltda. ', 'legal_privacy_email' => 'privacidade@example.com', 'legal_address' => ''];
 
         $this->put('/admin/configuracoes', $values)->assertSessionHasNoErrors();
 
-        $this->assertSame('Nivora Tecnologia Ltda.', config('platform.legal.company_name'));
+        $this->assertSame('FastBroker Tecnologia Ltda.', config('platform.legal.company_name'));
         $this->assertNull(config('platform.legal.address'));
         $this->get('/termos')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('company.name', 'Nivora Tecnologia Ltda.')
+            ->where('company.name', 'FastBroker Tecnologia Ltda.')
             ->where('company.privacy_email', 'privacidade@example.com'));
 
         $this->put('/admin/configuracoes', [...$values, 'legal_contact_email' => 'não é e-mail'])->assertSessionHasErrors('legal_contact_email');

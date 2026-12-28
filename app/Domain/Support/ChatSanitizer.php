@@ -62,7 +62,7 @@ final class ChatSanitizer
 
     /**
      * The model's answer as plain text. Models make up addresses, and a client
-     * would trust them: only Nivora's own contact and site are kept.
+     * would trust them: only FastBroker's own contact and site are kept.
      */
     public static function fromModel(string $text): string
     {

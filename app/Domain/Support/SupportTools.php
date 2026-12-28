@@ -46,7 +46,7 @@ class SupportTools
         $limit = ['type' => ['integer', 'null'], 'description' => 'How many rows, 1 to '.AccountLookups::MAX_ROWS.'.'];
 
         return [
-            $this->tool('search_help', 'Search Nivora\'s help center when the topics already given do not answer the question.', ['query' => ['type' => 'string', 'description' => 'A few words about the subject, in the interface language.']], ['query']),
+            $this->tool('search_help', 'Search FastBroker\'s help center when the topics already given do not answer the question.', ['query' => ['type' => 'string', 'description' => 'A few words about the subject, in the interface language.']], ['query']),
             $this->tool('get_trades', 'The customer\'s own trades, newest first, with totals.', [
                 'asset' => ['type' => ['string', 'null'], 'description' => 'Asset name or symbol, such as Bitcoin, BTC or EUR/USD.'],
                 'days' => $days,

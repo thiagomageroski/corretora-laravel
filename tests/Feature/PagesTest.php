@@ -60,10 +60,10 @@ class PagesTest extends TestCase
     #[Test]
     public function the_cookie_policy_lists_the_cookies_the_browser_really_receives(): void
     {
-        config(['session.cookie' => 'nivora-session', 'session.lifetime' => 120]);
+        config(['session.cookie' => 'fastbroker-session', 'session.lifetime' => 120]);
 
         $this->get('/cookies')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('cookies.session_name', 'nivora-session')
+            ->where('cookies.session_name', 'fastbroker-session')
             ->where('cookies.session_minutes', 120)
             ->where('cookies.remember_name', fn (string $name): bool => str_starts_with($name, 'remember_web_'))
             ->where('cookies.remember_days', 400));
@@ -72,10 +72,10 @@ class PagesTest extends TestCase
     #[Test]
     public function legal_pages_show_only_the_company_details_that_were_filled_in(): void
     {
-        config(['platform.legal.company_name' => 'Nivora Tecnologia Ltda.', 'platform.legal.contact_email' => 'atendimento@example.com', 'platform.legal.privacy_email' => '']);
+        config(['platform.legal.company_name' => 'FastBroker Tecnologia Ltda.', 'platform.legal.contact_email' => 'atendimento@example.com', 'platform.legal.privacy_email' => '']);
 
         $this->get('/privacidade')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('company.name', 'Nivora Tecnologia Ltda.')
+            ->where('company.name', 'FastBroker Tecnologia Ltda.')
             ->where('company.contact_email', 'atendimento@example.com')
             ->where('company.privacy_email', null)
             ->where('company.document', null));

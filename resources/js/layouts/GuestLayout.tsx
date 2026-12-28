@@ -13,7 +13,7 @@ const POINTS: { icon: typeof CandlestickChart; title: MessageKey; text: MessageK
 
 export default function GuestLayout({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
     const { t } = useTranslation();
-    const home = t('nav.home', { app: 'Nivora' });
+    const home = t('nav.home', { app: 'FastBroker' });
 
     return (
         <div className="grid min-h-dvh bg-ink-950 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

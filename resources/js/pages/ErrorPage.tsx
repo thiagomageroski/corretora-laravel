@@ -68,7 +68,7 @@ export default function ErrorPage({ status }: { status: Status }) {
                 </div>
 
                 <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-                    <a href="/" aria-label={t('nav.home', { app: 'Nivora' })}>
+                    <a href="/" aria-label={t('nav.home', { app: 'FastBroker' })}>
                         <Logo />
                     </a>
                     <LanguageSwitcher />

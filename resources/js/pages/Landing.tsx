@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CountUp, Odometer, Reveal } from '@/components/landing/motion';
-import { AssetIcon, Change, LiveDot, LivePrice } from '@/components/ui';
+import { AssetIcon, Change, LiveDot, LivePrice, LogoMark } from '@/components/ui';
 import PublicLayout from '@/layouts/PublicLayout';
 import { changePercent, formatCents, formatDuration, formatPrice, potentialProfitCents, providerName } from '@/lib/format';
 import { isMessageKey, rich, useTranslation, type MessageKey } from '@/lib/i18n';
@@ -169,7 +169,7 @@ function HeroTerminal({ snapshot, heroChart, figures }: { snapshot: SnapshotItem
                     {/* Window bar: the asset tabs of the trading screen. */}
                     <div className="relative flex items-center justify-between gap-3 border-b border-ink-800/80 bg-ink-950/40 px-3 py-2.5 sm:px-4" aria-hidden="true">
                         <div className="flex min-w-0 items-center gap-2">
-                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent text-[13px] font-black text-on-accent">N</span>
+                            <LogoMark />
                             <span className="flex min-w-0 items-center gap-2 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-1.5">
                                 <AssetIcon symbol={first?.symbol ?? 'BTC/USD'} category="crypto" size={16} />
                                 <span className="truncate text-[12px] font-semibold">{first?.symbol ?? 'BTC/USD'}</span>
@@ -684,7 +684,7 @@ function PixVisual({ figures }: { figures: Figures }) {
                 </div>
                 <div className="relative mx-auto mt-5 size-[188px] rounded-2xl bg-[#f4f6f8] p-3.5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.9)]">
                     <QrPattern />
-                    <span className="absolute top-1/2 left-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-accent text-[15px] font-black text-on-accent shadow-md">N</span>
+                    <LogoMark size={36} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-md" />
                 </div>
                 <div className="relative mt-5 flex items-center gap-2 rounded-xl border border-ink-700 bg-ink-950 py-1.5 pr-1.5 pl-3">
                     <span className="numeric min-w-0 flex-1 truncate text-[12px] text-text-3">00020126580014BR.GOV.BCB.PIX0136…</span>
