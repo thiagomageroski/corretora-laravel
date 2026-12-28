@@ -43,14 +43,18 @@ class PageController extends Controller
             ->values()
             ->all();
 
+        // Assets that only take demo trades are left out, so the public page does not advertise them.
+        $tradableByCategory = Asset::query()->active()->whereIn('provider_code', $tradableProviders)
+            ->get(['id', 'asset_category_id', 'provider_code', 'provider_symbol'])
+            ->filter(fn (Asset $asset): bool => $asset->allowsRealMoney())
+            ->countBy('asset_category_id');
+
         return Inertia::render('Landing', [
             'categories' => AssetCategory::query()
-                ->withCount([
-                    'assets' => fn ($query) => $query->active(),
-                    'assets as tradable_count' => fn ($query) => $query->active()->whereIn('provider_code', $tradableProviders),
-                ])
+                ->withCount(['assets' => fn ($query) => $query->active()])
                 ->orderBy('sort')
-                ->get(['id', 'code', 'name']),
+                ->get(['id', 'code', 'name'])
+                ->each(fn (AssetCategory $category) => $category->setAttribute('tradable_count', $tradableByCategory->get($category->id, 0))),
             'canRegister' => ! Auth::check(),
             'snapshot' => $this->quoteSnapshot(),
             'figures' => [

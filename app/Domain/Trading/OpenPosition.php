@@ -155,6 +155,7 @@ class OpenPosition
             $user->status !== 'active' => 'account_inactive',
             $wallet->account->environment === Environment::Real && ! config('platform.real_money_enabled') => 'real_money_disabled',
             $wallet->account->environment === Environment::Real && $wallet->account->status !== RealAccountManager::STATUS_ACTIVE => 'account_inactive',
+            $wallet->account->environment === Environment::Real && ! $asset->allowsRealMoney() => $this->providers->isSimulated($asset->provider_code) ? 'demo_only_asset' : 'asset_demo_only',
             ! $asset->is_active => 'asset_inactive',
             $provider === null || ! $provider->isConfigured() || ! $provider->supportsSimulatedTrading() => 'asset_not_tradable',
             ! $this->hours->isOpen($asset->session, $now) => 'market_closed',

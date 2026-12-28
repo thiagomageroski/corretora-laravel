@@ -45,6 +45,11 @@ return [
             'keywords' => 'entry price closing close expiry candle quote wrong different manipulation tie neutral binance',
             'answer' => 'The entry price is the latest quote received from the data provider. Expiry is the next whole second after that quote plus the chosen duration. The closing price is the close of the 1-second candle immediately before expiry, as reported by the provider. A price equal to the entry returns the amount. Entry, expiry and result are set by the server, and both prices appear in the trade details, under History.',
         ],
+        'otc' => [
+            'question' => 'What are OTC currency pairs?',
+            'keywords' => 'otc forex currency simulated simulation real market price manipulation reaforex pair weekend',
+            'answer' => 'Pairs with OTC in their name have the platform’s own quote, formed by a model. It may differ from the foreign exchange market quote. The model starts from the European Central Bank reference rate and uses public random draws; it receives no information about trades or customers. They run 24 hours a day, every day.',
+        ],
         'voided' => [
             'question' => 'Why was my trade voided?',
             'keywords' => 'voided canceled returned refunded trade no price error',
@@ -63,7 +68,7 @@ return [
         'assets' => [
             'question' => 'Which assets can I trade?',
             'keywords' => 'currencies crypto cryptocurrencies bitcoin forex stocks unavailable closed market hours pair pairs',
-            'answer' => 'The full list, with each asset’s payout, is in the chart’s asset picker. Today, the assets open for trading are the cryptocurrencies, which run 24 hours a day, every day. The others show as unavailable. An asset also becomes unavailable when there is no recent quote.',
+            'answer' => 'The full list, with each asset’s payout, is in the chart’s asset picker. Today, the assets open for trading are the cryptocurrencies, which run 24 hours a day, every day, and the forex pairs. On the real account, the main pairs such as EUR/USD, GBP/USD and USD/JPY are open; the other forex pairs, such as USD/BRL, trade on the demo account only. Pairs with the yen or the New Zealand dollar close at the weekend. The other assets show as unavailable. An asset also becomes unavailable when there is no recent quote.',
         ],
         'deposit_how' => [
             'question' => 'How do I deposit into my account?',

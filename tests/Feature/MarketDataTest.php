@@ -8,8 +8,10 @@ use App\Domain\Market\Providers\BinanceProvider;
 use App\Domain\Market\Providers\TwelveDataProvider;
 use App\Domain\Market\ProviderUnavailable;
 use App\Domain\Market\QuoteStore;
+use App\Domain\Trading\OpenPosition;
 use App\Enums\CandleInterval;
 use App\Enums\QuoteDelivery;
+use App\Enums\TradeDirection;
 use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\MarketCandle;
@@ -22,12 +24,10 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
-use Illuminate\Support\Str;
-use App\Enums\TradeDirection;
-use App\Domain\Trading\OpenPosition;
 
 class MarketDataTest extends TestCase
 {
@@ -387,6 +387,21 @@ class MarketDataTest extends TestCase
             ->assertJsonPath('data.0.data_status', 'unavailable')
             ->assertJsonPath('data.0.quote', null)
             ->assertJsonPath('data.0.tradable', false);
+    }
+
+    #[Test]
+    public function a_pair_is_found_without_its_slash(): void
+    {
+        $user = User::factory()->create();
+        $pair = Asset::factory()->state(['symbol' => 'EUR/USD', 'name' => 'Euro / Dólar americano'])->create();
+        $otc = Asset::factory()->state(['symbol' => 'EUR/USD (OTC)', 'name' => 'Euro / Dólar americano'])->create();
+        Asset::factory()->state(['symbol' => 'GBP/USD', 'name' => 'Libra esterlina / Dólar americano'])->create();
+
+        $found = $this->actingAs($user)->getJson('/api/v1/assets?q=eurusd')->assertOk()->json('data.*.id');
+        $otcOnly = $this->actingAs($user)->getJson('/api/v1/assets?q=eurusdotc')->assertOk()->json('data.*.id');
+
+        $this->assertEqualsCanonicalizing([$pair->id, $otc->id], $found);
+        $this->assertSame([$otc->id], $otcOnly);
     }
 
     #[Test]

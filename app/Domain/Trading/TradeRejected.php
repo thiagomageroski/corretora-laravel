@@ -10,6 +10,8 @@ final class TradeRejected extends RuntimeException
         'account_inactive' => 'Sua conta não está ativa.',
         'asset_inactive' => 'Este ativo está desativado.',
         'asset_not_tradable' => 'Este ativo está disponível só para acompanhar, sem negociação no momento.',
+        'asset_demo_only' => 'Este ativo está disponível só na conta demo.',
+        'demo_only_asset' => 'Este par OTC só pode ser operado na conta demo.',
         'market_closed' => 'O mercado deste ativo está fechado.',
         'quote_unavailable' => 'Sem cotação recente para este ativo. Tente novamente em instantes.',
         'stake_out_of_range' => 'O valor está fora dos limites permitidos.',

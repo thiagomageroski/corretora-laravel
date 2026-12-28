@@ -1,7 +1,7 @@
 import { Search, Star } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { AssetIcon, Change, DataStatus, EmptyState, LivePrice } from '@/components/ui';
-import { changePercent } from '@/lib/format';
+import { changePercent, matchesAssetSearch } from '@/lib/format';
 import type { Asset, Category } from '@/lib/types';
 import { useMarket } from '@/stores/market';
 import { categoryName, defineMessages, useMessages } from '@/lib/i18n';
@@ -86,7 +86,7 @@ export default function AssetList({
         const term = search.trim().toLowerCase();
 
         if (term) {
-            return assets.filter((asset) => asset.symbol.toLowerCase().includes(term) || asset.name.toLowerCase().includes(term));
+            return assets.filter((asset) => matchesAssetSearch(asset, term));
         }
 
         if (filter === 'favorites') return assets.filter((asset) => asset.is_favorite);

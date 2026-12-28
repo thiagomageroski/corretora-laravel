@@ -106,7 +106,7 @@ function ConfirmationModal({ ticket, asset }: { ticket: TradeTicket; asset: Asse
     );
 }
 
-function Notices({ ticket }: { ticket: TradeTicket }) {
+function Notices({ ticket, asset }: { ticket: TradeTicket; asset: Asset }) {
     return (
         <>
             {ticket.blocked && (
@@ -141,7 +141,7 @@ function Notices({ ticket }: { ticket: TradeTicket }) {
 export function TradePanelCompact({ asset, ticket, rules }: { asset: Asset; ticket: TradeTicket; rules: TradingRules }) {
     return (
         <div className="flex flex-col gap-2 p-3 land:min-h-full land:gap-1.5 land:p-2">
-            <Notices ticket={ticket} />
+            <Notices ticket={ticket} asset={asset} />
             <div className="flex gap-2 land:flex-col land:gap-1.5">
                 <div className="relative min-w-0 flex-1">
                     <label className="label land:absolute land:top-1 land:left-3 land:z-10 land:text-[9px]" htmlFor="stake-compact">
@@ -291,7 +291,7 @@ export default function TradePanel({ asset, ticket, rules }: { asset: Asset; tic
                 <DirectionButton direction="put" ticket={ticket} />
             </div>
 
-            <Notices ticket={ticket} />
+            <Notices ticket={ticket} asset={asset} />
 
             <p className="mt-auto pt-1 text-center text-[10px] leading-relaxed text-text-3">
                 <a href="/riscos" className="underline hover:text-text-1">

@@ -20,6 +20,10 @@ export type Asset = {
     market_open: boolean;
     payout_rate_bps: number;
     tradable: boolean;
+    /** The price comes from the platform's own model, not from a market. */
+    simulated: boolean;
+    /** Whether real-money trades are taken; some assets are demo only. */
+    real_money_allowed: boolean;
     provider: string | null;
     provider_configured: boolean;
     data_status: 'live' | 'delayed' | 'unavailable';

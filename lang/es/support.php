@@ -45,6 +45,11 @@ return [
             'keywords' => 'precio entrada cierre vencimiento vela cotización equivocado diferente manipulación empate neutro binance',
             'answer' => 'El precio de entrada es la última cotización recibida del proveedor de datos. El vencimiento es el siguiente segundo completo después de esa cotización más el plazo elegido. El precio de cierre es el cierre de la vela de 1 segundo inmediatamente anterior al vencimiento, consultado en el proveedor. Un precio igual al de entrada devuelve el monto. La entrada, el vencimiento y el resultado los define el servidor, y los dos precios aparecen en los detalles de la operación, en Historial.',
         ],
+        'otc' => [
+            'question' => '¿Qué son los pares de divisas OTC?',
+            'keywords' => 'otc forex divisa moneda simulado simulación precio real mercado manipulación reaforex par fin de semana',
+            'answer' => 'Los pares con OTC en el nombre tienen una cotización propia de la plataforma, formada por un modelo. Puede diferir de la cotización del mercado de divisas. El modelo parte de la tasa de referencia del Banco Central Europeo y usa sorteos públicos; no recibe ninguna información sobre operaciones o clientes. Funcionan las 24 horas, todos los días.',
+        ],
         'voided' => [
             'question' => '¿Por qué se anuló mi operación?',
             'keywords' => 'anulada anuló cancelada devuelta devolvió operación sin precio error',
@@ -63,7 +68,7 @@ return [
         'assets' => [
             'question' => '¿Qué activos puedo operar?',
             'keywords' => 'monedas cripto criptomonedas bitcoin forex acciones no disponible cerrado mercado horario par pares',
-            'answer' => 'La lista completa, con el retorno de cada activo, está en el selector de activos del gráfico. Hoy, los activos habilitados para operar son los de criptomonedas, que funcionan las 24 horas, todos los días. Los demás aparecen como no disponibles. Un activo también queda no disponible cuando no hay cotización reciente.',
+            'answer' => 'La lista completa, con el retorno de cada activo, está en el selector de activos del gráfico. Hoy, los activos habilitados para operar son las criptomonedas, que funcionan las 24 horas, todos los días, y los pares de forex. En la cuenta real, están habilitados los pares principales, como EUR/USD, GBP/USD y USD/JPY; los demás pares de forex, como USD/BRL, operan solo en la cuenta demo. Los pares con el yen o el dólar neozelandés cierran el fin de semana. Los demás activos aparecen como no disponibles. Un activo también queda no disponible cuando no hay cotización reciente.',
         ],
         'deposit_how' => [
             'question' => '¿Cómo deposito en mi cuenta?',

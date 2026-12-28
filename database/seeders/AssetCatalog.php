@@ -9,6 +9,46 @@ namespace Database\Seeders;
  */
 final class AssetCatalog
 {
+    private const CURRENCY_NAMES = [
+        'EUR' => 'Euro', 'USD' => 'Dólar americano', 'GBP' => 'Libra esterlina', 'JPY' => 'Iene japonês',
+        'CHF' => 'Franco suíço', 'AUD' => 'Dólar australiano', 'CAD' => 'Dólar canadense', 'NZD' => 'Dólar neozelandês',
+        'BRL' => 'Real brasileiro', 'MXN' => 'Peso mexicano', 'ZAR' => 'Rand sul-africano', 'TRY' => 'Lira turca',
+        'SEK' => 'Coroa sueca', 'NOK' => 'Coroa norueguesa', 'DKK' => 'Coroa dinamarquesa', 'PLN' => 'Zlóti polonês',
+        'SGD' => 'Dólar de Singapura', 'HKD' => 'Dólar de Hong Kong', 'CZK' => 'Coroa tcheca', 'HUF' => 'Florim húngaro',
+        'INR' => 'Rupia indiana', 'CNH' => 'Yuan offshore', 'KRW' => 'Won sul-coreano',
+    ];
+
+    /**
+     * Pairs shown at the top of the forex list, in this order.
+     */
+    public const FOREX_FIRST = ['EUR/USD', 'GBP/USD', 'AUD/USD', 'USD/JPY', 'USD/BRL', 'EUR/GBP', 'EUR/BRL'];
+
+    private const OTC_PAIRS = [
+        'EUR/USD', 'GBP/USD', 'USD/JPY', 'USD/CHF', 'USD/CAD', 'AUD/USD', 'NZD/USD', 'EUR/GBP', 'EUR/JPY', 'EUR/CHF',
+        'EUR/CAD', 'EUR/AUD', 'EUR/NZD', 'GBP/JPY', 'GBP/CHF', 'GBP/CAD', 'GBP/AUD', 'GBP/NZD', 'AUD/JPY', 'AUD/CHF',
+        'AUD/CAD', 'AUD/NZD', 'NZD/JPY', 'NZD/CHF', 'NZD/CAD', 'CAD/JPY', 'CAD/CHF', 'CHF/JPY', 'USD/SGD',
+        'USD/MXN', 'USD/ZAR', 'USD/BRL', 'EUR/PLN', 'EUR/SEK', 'EUR/NOK', 'GBP/SGD', 'AUD/SGD',
+        'NZD/SGD', 'SGD/JPY', 'EUR/TRY', 'GBP/TRY', 'USD/CNH', 'EUR/CNH', 'AUD/CNH', 'USD/INR', 'USD/KRW',
+        'EUR/BRL', 'GBP/BRL', 'EUR/MXN', 'EUR/ZAR', 'GBP/ZAR', 'USD/SEK', 'USD/NOK', 'USD/DKK', 'USD/PLN', 'GBP/PLN',
+        'EUR/SGD', 'EUR/HKD', 'USD/CZK', 'EUR/CZK', 'USD/HUF', 'EUR/HUF',
+    ];
+
+    /**
+     * Pairs priced by the Forex Lab API, with the session its sources follow: some
+     * quote around the clock, others close for the weekend.
+     */
+    private const FOREX_LAB_SESSIONS = [
+        'always' => [
+            'EUR/USD', 'GBP/USD', 'USD/CHF', 'AUD/USD', 'USD/CAD', 'EUR/GBP', 'EUR/CHF', 'EUR/AUD', 'GBP/AUD', 'EUR/CAD',
+            'GBP/CAD', 'AUD/CAD', 'EUR/BRL', 'GBP/BRL', 'GBP/CHF', 'AUD/CHF', 'CAD/CHF', 'EUR/TRY',
+        ],
+        'fx' => [
+            'USD/JPY', 'NZD/USD', 'EUR/JPY', 'GBP/JPY', 'AUD/JPY', 'CAD/JPY', 'CHF/JPY', 'NZD/JPY', 'AUD/NZD', 'GBP/NZD',
+            'EUR/NZD', 'NZD/CHF', 'NZD/CAD', 'USD/MXN', 'EUR/MXN', 'USD/ZAR', 'EUR/ZAR', 'GBP/ZAR', 'USD/SEK', 'EUR/SEK',
+            'USD/NOK', 'EUR/NOK',
+        ],
+    ];
+
     /**
      * @return array<string, string>
      */
@@ -25,18 +65,54 @@ final class AssetCatalog
     }
 
     /**
-     * @return list<array{category: string, symbol: string, name: string, provider_code: ?string, provider_symbol: ?string, price_basis: ?string, session: string}>
+     * @return list<array{category: string, symbol: string, name: string, provider_code: ?string, provider_symbol: ?string, price_basis: ?string, session: string, sort: int}>
      */
     public static function assets(): array
     {
-        return [
-            ...self::forex(),
+        $rows = [
+            ...self::forexWithOtc(),
             ...self::crypto(),
             ...self::stocks(),
             ...self::indices(),
             ...self::commodities(),
             ...self::etfs(),
         ];
+        $positions = [];
+
+        return array_map(function (array $row) use (&$positions): array {
+            $positions[$row['category']] = ($positions[$row['category']] ?? 0) + 1;
+
+            return [...$row, 'sort' => $positions[$row['category']]];
+        }, $rows);
+    }
+
+    /**
+     * The symbol of a pair's OTC version.
+     */
+    public static function otcSymbol(string $pair): string
+    {
+        return "{$pair} (OTC)";
+    }
+
+    /**
+     * The forex list as traders see it: the pairs of FOREX_FIRST on top, then the
+     * other market pairs, then the OTC pairs without one. A pair's OTC version
+     * sits right below it, or in its place when the pair has no market version.
+     *
+     * @return list<array<string, ?string>>
+     */
+    private static function forexWithOtc(): array
+    {
+        $market = array_column(self::forex(), null, 'symbol');
+        $otc = array_column(self::otcForex(), null, 'symbol');
+        $pairs = array_unique([...self::FOREX_FIRST, ...array_keys($market), ...self::OTC_PAIRS]);
+        $rows = [];
+
+        foreach ($pairs as $pair) {
+            array_push($rows, ...array_filter([$market[$pair] ?? null, $otc[self::otcSymbol($pair)] ?? null]));
+        }
+
+        return $rows;
     }
 
     /**
@@ -44,30 +120,38 @@ final class AssetCatalog
      */
     private static function forex(): array
     {
-        $names = [
-            'EUR' => 'Euro', 'USD' => 'Dólar americano', 'GBP' => 'Libra esterlina', 'JPY' => 'Iene japonês',
-            'CHF' => 'Franco suíço', 'AUD' => 'Dólar australiano', 'CAD' => 'Dólar canadense', 'NZD' => 'Dólar neozelandês',
-            'BRL' => 'Real brasileiro', 'MXN' => 'Peso mexicano', 'ZAR' => 'Rand sul-africano', 'TRY' => 'Lira turca',
-            'SEK' => 'Coroa sueca', 'NOK' => 'Coroa norueguesa', 'DKK' => 'Coroa dinamarquesa', 'PLN' => 'Zlóti polonês',
-            'SGD' => 'Dólar de Singapura', 'HKD' => 'Dólar de Hong Kong', 'CZK' => 'Coroa tcheca', 'HUF' => 'Florim húngaro',
-            'INR' => 'Rupia indiana', 'CNH' => 'Yuan offshore', 'THB' => 'Baht tailandês',
-        ];
-
         $pairs = [
             'EUR/USD', 'GBP/USD', 'USD/JPY', 'USD/CHF', 'AUD/USD', 'USD/CAD', 'NZD/USD', 'EUR/GBP', 'EUR/JPY', 'GBP/JPY',
             'EUR/CHF', 'AUD/JPY', 'CAD/JPY', 'CHF/JPY', 'NZD/JPY', 'EUR/AUD', 'GBP/AUD', 'EUR/CAD', 'GBP/CAD', 'AUD/CAD',
-            'AUD/NZD', 'GBP/NZD', 'USD/BRL', 'EUR/BRL', 'GBP/BRL', 'EUR/NZD', 'GBP/CHF', 'AUD/CHF', 'CAD/CHF', 'NZD/CHF',
-            'NZD/CAD', 'USD/MXN', 'EUR/MXN', 'USD/ZAR', 'EUR/ZAR', 'GBP/ZAR', 'USD/TRY', 'EUR/TRY', 'USD/SEK', 'EUR/SEK',
-            'USD/NOK', 'EUR/NOK', 'USD/DKK', 'EUR/DKK', 'USD/PLN', 'EUR/PLN', 'GBP/PLN', 'USD/SGD', 'EUR/SGD', 'GBP/SGD',
-            'AUD/SGD', 'USD/HKD', 'EUR/HKD', 'USD/CZK', 'EUR/CZK', 'USD/HUF', 'EUR/HUF', 'USD/INR', 'USD/CNH', 'EUR/CNH',
-            'USD/THB', 'SGD/JPY',
+            'AUD/NZD', 'GBP/NZD', 'EUR/BRL', 'GBP/BRL', 'EUR/NZD', 'GBP/CHF', 'AUD/CHF', 'CAD/CHF', 'NZD/CHF',
+            'NZD/CAD', 'USD/MXN', 'EUR/MXN', 'USD/ZAR', 'EUR/ZAR', 'GBP/ZAR', 'EUR/TRY', 'USD/SEK', 'EUR/SEK',
+            'USD/NOK', 'EUR/NOK',
         ];
 
-        return array_map(function (string $pair) use ($names): array {
-            [$base, $quote] = explode('/', $pair);
+        return array_map(function (string $pair): array {
+            $session = array_find_key(self::FOREX_LAB_SESSIONS, fn (array $covered): bool => in_array($pair, $covered, true));
 
-            return self::row('forex', $pair, "{$names[$base]} / {$names[$quote]}", 'twelvedata', $pair, null, 'fx');
+            return self::row('forex', $pair, self::pairName($pair), 'forexlab', $pair, null, $session);
         }, $pairs);
+    }
+
+    /**
+     * Currency pairs priced by the platform's own OTC model, marked (OTC) in the symbol.
+     *
+     * @return list<array<string, ?string>>
+     */
+    private static function otcForex(): array
+    {
+        return array_map(fn (string $pair): array => self::row(
+            'forex', self::otcSymbol($pair), self::pairName($pair), 'reaforex', str_replace('/', '', $pair).'-OTC', substr($pair, 4), 'always',
+        ), self::OTC_PAIRS);
+    }
+
+    private static function pairName(string $pair): string
+    {
+        [$base, $quote] = explode('/', $pair);
+
+        return self::CURRENCY_NAMES[$base].' / '.self::CURRENCY_NAMES[$quote];
     }
 
     /**

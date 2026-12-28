@@ -5,6 +5,8 @@ Situação em 07/11/2026. Todas as chaves ficam em variáveis de ambiente no bac
 | Provedor | Estado | Testado contra a API real? | Credencial |
 |---|---|---|---|
 | Binance, dados públicos | Em uso | Sim | Nenhuma |
+| Forex Lab, API própria | Implementado; 13 pares com saldo real (ou os 40, com `FOREXLAB_REAL_MONEY_ALL_PAIRS`) | **Sim**, em 26/12/2026 | `FOREXLAB_API_KEY` |
+| Reaforex OTC, API própria | Implementado; preços simulados, só conta demo | **Sim**, na máquina local, em 28/12/2026 | `REAFOREX_API_KEY` |
 | Twelve Data | Adaptador pronto | **Não.** Só com respostas simuladas, baseadas na documentação | `TWELVEDATA_API_KEY` |
 | Finnhub, CoinGecko, Alpha Vantage, Massive | Não implementados | Não | A obter |
 | Groq (chat de suporte) | Implementado | **Sim, na máquina local**, com conversas reais em 16/12/2026 | `GROQ_API_KEY` |
@@ -37,12 +39,41 @@ Comportamento verificado:
 
 **Quote em USDT:** os ativos mantêm o símbolo `BTC/USD`, mas o preço é em USDT. A interface mostra isso em "Cotado em".
 
+## Forex Lab
+
+Adaptador: `app/Domain/Market/Providers/ForexLabProvider.php`. API própria, que roda à parte e reúne preços públicos da Kraken, da GMO e da Binance.
+
+| Uso | Rota |
+|---|---|
+| Cotação | `GET /quote?symbol=EUR/USD,GBP/USD` |
+| Velas, inclusive de 1 s | `GET /time_series` |
+| Preço no vencimento | `GET /price_at?symbol=EUR/USD&at=<milissegundos>` |
+| Tempo real | `ws://.../v1/quotes/price`, com a chave em `X-API-Key` |
+
+- Cobre os 40 pares de forex do catálogo que não são OTC. Em 28/12/2026 saíram USD/BRL (fica só o OTC), USD/TRY e USD/THB.
+- **Saldo real:** só os 13 pares com cotação direta sempre que estão abertos (`real_money_symbols` em `config/market.php`): a GMO nos dias úteis e, para EUR/USD, GBP/USD e AUD/USD, a Kraken no fim de semana. Os pares calculados (USD/CHF, por exemplo, sai de USD/JPY e CHF/JPY) ou cotados pelo USDT da Binance, como EUR/BRL, ficam só na demo: `OpenPosition` recusa a conta real com `asset_demo_only`. `FOREXLAB_REAL_MONEY_ALL_PAIRS=true` libera os 40 pares; nos calculados, o preço de vencimento também é calculado, e a operação é anulada se a fonte mudar entre a entrada e o vencimento.
+- **Chave de desligar:** "Forex na conta real" no painel admin, em Configurações (`REAL_FOREX_ENABLED`). Desligada, os 40 pares ficam só na demo; operações reais abertas terminam normalmente.
+- **Servidor:** a API exige Node.js 24 ou mais novo e precisa ficar na mesma máquina da corretora.
+- `market:stream-forex` grava só preços negociáveis. Preço parado é reenviado a cada 2 s; com a fonte fora do ar ou o mercado fechado, o envio para e as operações são recusadas por falta de cotação recente.
+- `/price_at` responde o último preço antes do vencimento, com precisão de 1 segundo, e só depois que a fonte confirma o instante. Sem preço confiável, a operação é anulada e o valor devolvido após `settlement_grace_seconds`.
+- A API guarda 6 horas de preços por segundo.
+- **Licença:** não há autorização das fontes para exibição a terceiros nem para uso comercial.
+
+## Reaforex OTC
+
+Adaptador: `app/Domain/Market/Providers/ReaforexProvider.php`. API própria que **gera** os preços de 62 pares "OTC" (por exemplo `EUR/USD (OTC)`; a API tem 66, mas USD/TRY, USD/THB, USD/HKD e EUR/DKK saíram do catálogo) a partir da taxa do BCE, 24 horas por dia. Não são cotações do mercado.
+
+- Tempo real: `php artisan market:stream reaforex`, o mesmo comando da Binance com outro provedor.
+- Vencimento: `price-before`, com o último preço antes do instante.
+- **Só conta demo:** `simulated` em `config/market.php`; `REAFOREX_ALLOW_REAL_MONEY` libera a conta real e deve continuar `false`. A página de riscos e o suporte explicam que a cotação OTC é própria da plataforma e pode diferir do mercado de câmbio; a boleta não mostra aviso.
+- O histórico começa quando a API é ligada pela primeira vez.
+
 ## Twelve Data
 
 Adaptador: `app/Domain/Market/Providers/TwelveDataProvider.php`. Usa `/quote` (1 crédito por símbolo) e `/time_series`.
 
-- Cobre forex, ações e ETFs do catálogo. O limite de créditos é respeitado localmente (`TWELVEDATA_CREDITS_PER_MINUTE`).
-- `market:poll` percorre o catálogo em rodízio. No plano grátis, são 8 símbolos por minuto: uma volta completa pelos 186 ativos leva cerca de 23 minutos e consome o limite de 800 por dia em menos de 2 horas.
+- Cobre ações e ETFs do catálogo. O limite de créditos é respeitado localmente (`TWELVEDATA_CREDITS_PER_MINUTE`).
+- `market:poll` percorre o catálogo em rodízio. No plano grátis, são 8 símbolos por minuto: uma volta completa pelos 124 ativos leva cerca de 16 minutos e consome o limite de 800 por dia em menos de 2 horas.
 - Ativos deste provedor **só podem ser visualizados**, sem simulação, porque o REST não oferece preço por segundo no vencimento. Para operar seria preciso um feed por WebSocket e nova regra de encerramento.
 - **Licença:** plano grátis "internal, non-display". Exibição a terceiros exige Venture (US$ 149/mês) ou superior.
 

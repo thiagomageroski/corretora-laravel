@@ -8,6 +8,12 @@ return [
     */
     'real_money_enabled' => (bool) env('REAL_MONEY_ENABLED', false),
 
+    /*
+    | Real-money trades on forex pairs from the Forex Lab API. Off: those pairs
+    | take demo trades only; open real trades still settle.
+    */
+    'real_forex_enabled' => (bool) env('REAL_FOREX_ENABLED', true),
+
     'demo' => [
         'currency' => 'BRL',
         'initial_balance_cents' => (int) env('DEMO_INITIAL_BALANCE_CENTS', 1_000_000),

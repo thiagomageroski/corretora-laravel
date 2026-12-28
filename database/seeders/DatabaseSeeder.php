@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
                     'provider_symbol' => $asset['provider_symbol'],
                     'price_basis' => $asset['price_basis'],
                     'session' => $asset['session'],
+                    'sort' => $asset['sort'],
                     'payout_rate_bps' => (int) config('platform.trading.default_payout_bps'),
                 ],
             );

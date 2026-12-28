@@ -22,6 +22,7 @@ class PlatformSettings
      */
     public const FIELDS = [
         'real_money_enabled' => ['path' => 'real_money_enabled', 'type' => 'bool'],
+        'real_forex_enabled' => ['path' => 'real_forex_enabled', 'type' => 'bool'],
         'min_deposit_cents' => ['path' => 'real.min_deposit_cents', 'type' => 'cents', 'min' => 100, 'max' => 100_000_000],
         'max_deposit_cents' => ['path' => 'real.max_deposit_cents', 'type' => 'cents', 'min' => 100, 'max' => 100_000_000],
         'max_pending_deposits' => ['path' => 'real.max_pending_deposits', 'type' => 'int', 'min' => 1, 'max' => 10],

@@ -743,6 +743,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
     const { t, intl } = useTranslation();
     const total = categories.reduce((sum, category) => sum + (category.assets_count ?? 0), 0);
     const tradable = categories.reduce((sum, category) => sum + (category.tradable_count ?? 0), 0);
+    const tradableCrypto = categories.find((category) => category.code === 'crypto')?.tradable_count ?? 0;
     const primaryHref = canRegister ? '/register' : '/negociar';
     const primaryLabel = canRegister ? t('landing.cta.register') : t('landing.cta.trade');
     const platformLabel = canRegister ? t('landing.cta.experienceDemo') : t('landing.cta.goToPlatform');
@@ -877,7 +878,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
                         <Reveal className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-9">
                             <div className="numeric flex items-center text-[84px] leading-none font-semibold tracking-[-0.05em] sm:text-[124px]">
                                 <span className="text-gradient">+</span>
-                                <CountUp value={tradable} />
+                                <CountUp value={tradableCrypto} />
                             </div>
                             <div className="max-w-md">
                                 <p className="eyebrow">{t('nav.markets')}</p>
@@ -893,7 +894,7 @@ export default function Landing({ categories, canRegister, snapshot, figures, he
 
                     <div className="mt-12 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
                         <Reveal variant="drop">
-                            <MarketTable snapshot={snapshot} payout={figures.payout_percent} href={primaryHref} tradable={tradable} />
+                            <MarketTable snapshot={snapshot} payout={figures.payout_percent} href={primaryHref} tradable={tradableCrypto} />
                         </Reveal>
                         <Reveal variant="drop" delay={120}>
                             <CatalogPanel categories={categories} total={total} tradable={tradable} />

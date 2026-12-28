@@ -134,15 +134,16 @@ export default function Risks({ trading, company }: { trading: TradingRules; com
             body: l(
                 <p>
                     Cotações vêm de provedores externos e podem atrasar, oscilar ou faltar. Cada ativo mostra a fonte e a situação dos dados, e ativos sem dados recentes ficam indisponíveis para operar. Criptoativos são cotados em USDT.
+                    Os pares de moedas com OTC no nome são exceção: a cotação é própria da plataforma, formada por um modelo a partir da taxa de referência do Banco Central Europeu, funciona 24 horas por dia e pode ser diferente da cotação do mercado de câmbio.
                     Feriados das bolsas ainda não são considerados nos horários de mercado.
                 </p>,
                 <p>
-                    Quotes come from external providers and may be delayed, fluctuate or be missing. Each asset shows its source and data status, and assets without recent data cannot be traded. Crypto assets are quoted in USDT. Exchange
+                    Quotes come from external providers and may be delayed, fluctuate or be missing. Each asset shows its source and data status, and assets without recent data cannot be traded. Crypto assets are quoted in USDT. Currency pairs with OTC in their name are the exception: their quote is the platform’s own, formed by a model from the European Central Bank reference rate, runs 24 hours a day and may differ from the foreign exchange market quote. Exchange
                     holidays are not yet taken into account in market hours.
                 </p>,
                 <p>
                     Las cotizaciones vienen de proveedores externos y pueden retrasarse, oscilar o faltar. Cada activo muestra la fuente y el estado de los datos, y los activos sin datos recientes no se pueden operar. Los criptoactivos
-                    cotizan en USDT. Los feriados de las bolsas aún no se tienen en cuenta en los horarios de mercado.
+                    cotizan en USDT. Los pares de divisas con OTC en el nombre son la excepción: su cotización es propia de la plataforma, formada por un modelo a partir de la tasa de referencia del Banco Central Europeo, funciona las 24 horas y puede diferir de la cotización del mercado de divisas. Los feriados de las bolsas aún no se tienen en cuenta en los horarios de mercado.
                 </p>,
             ),
         },

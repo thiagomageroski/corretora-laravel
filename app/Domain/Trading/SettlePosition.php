@@ -3,6 +3,7 @@
 namespace App\Domain\Trading;
 
 use App\Domain\Audit\AuditLogger;
+use App\Domain\Market\Contracts\ReportsPriceSource;
 use App\Domain\Market\Data\PricePoint;
 use App\Domain\Market\ProviderRegistry;
 use App\Domain\Market\ProviderUnavailable;
@@ -24,7 +25,9 @@ use Throwable;
 /**
  * Settles an expired contract once, following rules_version 1:
  * the close is the last price before expiry, and a position with no reference
- * price after the grace period is voided and refunded.
+ * price after the grace period is voided and refunded. So is one whose price
+ * came from a different source at entry and at expiry: the small gap between
+ * two sources must not decide a contract.
  */
 class SettlePosition
 {
@@ -53,15 +56,23 @@ class SettlePosition
         }
 
         $close = $this->fetchClose($position);
+        $sourceChanged = $close === null ? false : $this->sourceChanged($position);
+
+        // Without knowing the sources, the close is not trusted yet: retry, and void after the grace period.
+        if ($sourceChanged === null) {
+            $close = null;
+        }
 
         if ($close === null && $now->lessThan($position->expires_at->addSeconds((int) config('platform.trading.settlement_grace_seconds')))) {
             return false;
         }
 
-        $settled = DB::transaction(function () use ($position, $close, $now): ?TradingPosition {
+        $voidReason = $sourceChanged === true ? 'source_changed' : 'no_reference_price';
+
+        $settled = DB::transaction(function () use ($position, $close, $now, $sourceChanged, $voidReason): ?TradingPosition {
             $locked = TradingPosition::query()->whereKey($position->id)->lockForUpdate()->firstOrFail();
 
-            return $locked->result === null ? $this->settle($locked, $close, $now) : null;
+            return $locked->result === null ? $this->settle($locked, $sourceChanged === true ? null : $close, $now, $voidReason) : null;
         });
 
         if ($settled !== null) {
@@ -71,7 +82,7 @@ class SettlePosition
         return true;
     }
 
-    private function settle(TradingPosition $position, ?PricePoint $close, CarbonImmutable $now): TradingPosition
+    private function settle(TradingPosition $position, ?PricePoint $close, CarbonImmutable $now, string $voidReason): TradingPosition
     {
         $result = $close === null ? TradeResult::Voided : $this->resultFor($position, $close->price);
         $returnedCents = $this->returnedCents($position, $result);
@@ -87,7 +98,7 @@ class SettlePosition
             'close_source_at' => $close?->at,
             'result' => $result,
             'returned_cents' => $returnedCents,
-            'void_reason' => $close === null ? 'no_reference_price' : null,
+            'void_reason' => $close === null ? $voidReason : null,
             'settled_at' => $now,
         ]);
 
@@ -112,6 +123,7 @@ class SettlePosition
                 'close_source' => $close?->source,
                 'close_source_at' => $close?->at->toIso8601ZuluString('millisecond'),
                 'returned_cents' => $returnedCents,
+                ...($close === null ? ['void_reason' => $voidReason] : []),
                 ...($returnedCents < $fullReturnCents ? ['demo_limit_cents' => (int) config('platform.demo.max_balance_cents'), 'uncapped_returned_cents' => $fullReturnCents] : []),
             ],
             'created_at' => $now,
@@ -171,6 +183,36 @@ class SettlePosition
 
             return null;
         }
+    }
+
+    /**
+     * Whether the price source switched between entry and expiry; null when the
+     * provider could not tell.
+     */
+    private function sourceChanged(TradingPosition $position): ?bool
+    {
+        $asset = $position->asset;
+        $provider = $this->providers->find($asset->provider_code);
+
+        if (! $provider instanceof ReportsPriceSource) {
+            return false;
+        }
+
+        try {
+            // One second after the entry quote, so the second asked for is the one that holds it.
+            $atEntry = $provider->sourceBefore((string) $asset->provider_symbol, $position->entry_source_at->addSecond());
+            $atExpiry = $provider->sourceBefore((string) $asset->provider_symbol, $position->expires_at);
+        } catch (ProviderUnavailable $exception) {
+            Log::warning('Price source unavailable', ['position' => $position->id, 'error' => $exception->getMessage()]);
+
+            return null;
+        }
+
+        if ($atEntry === null || $atExpiry === null) {
+            return null;
+        }
+
+        return $atEntry !== $atExpiry;
     }
 
     private function announce(TradingPosition $position): void

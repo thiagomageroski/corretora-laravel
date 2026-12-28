@@ -9,6 +9,7 @@ import { formatDuration } from '@/lib/format';
 
 type Settings = {
     real_money_enabled: boolean;
+    real_forex_enabled: boolean;
     min_deposit_cents: number;
     max_deposit_cents: number;
     max_pending_deposits: number;
@@ -158,6 +159,14 @@ export default function SettingsPage({ settings, durationChoices, system }: { se
                             onChange={(value) => form.setData('real_money_enabled', value)}
                             label={form.data.real_money_enabled ? 'Modo real ligado' : 'Modo real desligado'}
                             description={form.data.real_money_enabled ? 'Clientes podem depositar, operar e sacar com dinheiro real.' : 'Somente a conta demo está disponível para novas operações.'}
+                        />
+                    </div>
+                    <div className="mt-2">
+                        <Switch
+                            checked={form.data.real_forex_enabled}
+                            onChange={(value) => form.setData('real_forex_enabled', value)}
+                            label={SETTING_LABELS.real_forex_enabled}
+                            description="Os pares de forex da Forex Lab aceitam saldo real: os 13 com cotação direta, ou todos se FOREXLAB_REAL_MONEY_ALL_PAIRS estiver ligado no servidor. Desligado, ficam só na demo; operações reais já abertas terminam normalmente."
                         />
                     </div>
                     {realChanged && (

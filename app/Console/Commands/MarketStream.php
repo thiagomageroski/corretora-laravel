@@ -2,10 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Domain\Market\Contracts\StreamingProvider;
 use App\Domain\Market\Data\QuoteData;
 use App\Domain\Market\Data\TradeData;
 use App\Domain\Market\LiveQuoteAggregator;
-use App\Domain\Market\Providers\BinanceProvider;
+use App\Domain\Market\ProviderRegistry;
 use App\Domain\Market\ProviderUnavailable;
 use App\Domain\Market\QuoteStore;
 use App\Models\Asset;
@@ -19,8 +20,8 @@ use React\EventLoop\Loop;
 use React\Socket\Connector as TransportConnector;
 use Throwable;
 
-#[Signature('market:stream {--seconds= : Stop after this many seconds}')]
-#[Description('Consume the Binance public WebSocket feed, reconnecting automatically')]
+#[Signature('market:stream {provider=binance : Code of the provider to stream} {--seconds= : Stop after this many seconds}')]
+#[Description('Consume a provider WebSocket feed, reconnecting automatically')]
 class MarketStream extends Command
 {
     private const MAX_BACKOFF_SECONDS = 60;
@@ -34,7 +35,7 @@ class MarketStream extends Command
     private const STORE_EVERY_SECONDS = 0.5;
 
     /**
-     * Binance closes every connection at 24 hours, so rotate ahead of it.
+     * Binance closes every connection at 24 hours, so rotate ahead of it. Harmless for the others.
      */
     private const ROTATE_AFTER_SECONDS = 82_800;
 
@@ -48,14 +49,21 @@ class MarketStream extends Command
 
     private int $backoffSeconds = 1;
 
-    public function handle(BinanceProvider $provider, QuoteStore $store, LiveQuoteAggregator $aggregator): int
+    public function handle(ProviderRegistry $providers, QuoteStore $store, LiveQuoteAggregator $aggregator): int
     {
         $this->aggregator = $aggregator;
+        $provider = $providers->find((string) $this->argument('provider'));
+
+        if (! $provider instanceof StreamingProvider || ! $provider->isConfigured()) {
+            $this->error("Provider [{$this->argument('provider')}] cannot stream or has no API key configured.");
+
+            return self::FAILURE;
+        }
 
         $symbols = Asset::query()->active()->where('provider_code', $provider->code())->pluck('provider_symbol')->all();
 
         if ($symbols === []) {
-            $this->warn('No active Binance assets to stream. Run the seeders first.');
+            $this->warn("No active {$provider->code()} assets to stream. Run the seeders first.");
 
             return self::SUCCESS;
         }
@@ -82,13 +90,13 @@ class MarketStream extends Command
         return self::SUCCESS;
     }
 
-    private function connect(BinanceProvider $provider, string $url): void
+    private function connect(StreamingProvider $provider, string $url): void
     {
-        $this->line('Connecting to Binance stream...');
+        $this->line("Connecting to {$provider->code()} stream...");
 
         $transport = new TransportConnector(['dns' => (string) config('market.stream_dns_server'), 'timeout' => 10]);
 
-        (new Connector(Loop::get(), $transport))($url)->then(function (WebSocket $connection) use ($provider, $url): void {
+        (new Connector(Loop::get(), $transport))($url, [], $provider->streamHeaders())->then(function (WebSocket $connection) use ($provider, $url): void {
             $this->info('Connected.');
             $this->connection = $connection;
             $this->connectedAt = $this->lastMessageAt = microtime(true);
@@ -117,10 +125,10 @@ class MarketStream extends Command
     }
 
     /**
-     * Contract length is measured on the exchange's clock, but settlement runs on
+     * Contract length is measured on the provider's clock, but settlement runs on
      * this server's, so a drifting clock delays settlement and skews recorded times.
      */
-    private function warnAboutClockSkew(BinanceProvider $provider): void
+    private function warnAboutClockSkew(StreamingProvider $provider): void
     {
         try {
             $skewMs = $provider->clockSkewMilliseconds();
@@ -131,13 +139,13 @@ class MarketStream extends Command
         }
 
         if (abs($skewMs) > self::CLOCK_SKEW_WARNING_MS) {
-            $message = "Server clock differs from the exchange by about {$skewMs} ms. Synchronize it with NTP: settlement timing and recorded times are affected.";
+            $message = "Server clock differs from {$provider->code()} by about {$skewMs} ms. Synchronize it with NTP: settlement timing and recorded times are affected.";
             $this->warn($message);
             Log::warning($message);
         }
     }
 
-    private function scheduleReconnect(BinanceProvider $provider, string $url): void
+    private function scheduleReconnect(StreamingProvider $provider, string $url): void
     {
         $delay = $this->backoffSeconds;
         $this->backoffSeconds = min($this->backoffSeconds * 2, self::MAX_BACKOFF_SECONDS);
@@ -151,7 +159,7 @@ class MarketStream extends Command
      *
      * @param  list<string>  $symbols
      */
-    private function seedDailyFigures(BinanceProvider $provider, array $symbols): void
+    private function seedDailyFigures(StreamingProvider $provider, array $symbols): void
     {
         try {
             foreach ($provider->fetchQuotes($symbols) as $quote) {
@@ -162,7 +170,7 @@ class MarketStream extends Command
         }
     }
 
-    private function broadcast(BinanceProvider $provider, QuoteStore $store): void
+    private function broadcast(StreamingProvider $provider, QuoteStore $store): void
     {
         $changes = $this->aggregator->drainForBroadcast();
 
@@ -171,7 +179,7 @@ class MarketStream extends Command
         }
     }
 
-    private function store(BinanceProvider $provider, QuoteStore $store): void
+    private function store(StreamingProvider $provider, QuoteStore $store): void
     {
         $quotes = $this->aggregator->drainForStorage();
 

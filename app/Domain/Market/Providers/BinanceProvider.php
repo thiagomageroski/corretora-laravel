@@ -2,7 +2,7 @@
 
 namespace App\Domain\Market\Providers;
 
-use App\Domain\Market\Contracts\MarketDataProvider;
+use App\Domain\Market\Contracts\StreamingProvider;
 use App\Domain\Market\Data\CandleData;
 use App\Domain\Market\Data\PricePoint;
 use App\Domain\Market\Data\QuoteData;
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Http;
  * Public spot market data from data-api.binance.vision. Needs no API key and
  * cannot trade.
  */
-class BinanceProvider implements MarketDataProvider
+class BinanceProvider implements StreamingProvider
 {
     private const BATCH_SIZE = 100;
 
@@ -162,6 +162,11 @@ class BinanceProvider implements MarketDataProvider
         }
 
         return rtrim((string) config('market.providers.binance.stream_url'), '/').'/stream?streams='.implode('/', $streams);
+    }
+
+    public function streamHeaders(): array
+    {
+        return [];
     }
 
     /**

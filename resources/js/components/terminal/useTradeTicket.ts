@@ -16,6 +16,8 @@ const MESSAGES = defineMessages({
         'View only: this provider does not offer closing prices accurate to the second.',
         'Solo para visualización: este proveedor no ofrece precio de cierre con precisión de segundos.',
     ],
+    demoOnly: ['Este ativo está disponível só na conta demo.', 'This asset is available on the demo account only.', 'Este activo está disponible solo en la cuenta demo.'],
+    simulatedDemoOnly: ['Par OTC: disponível só na conta demo.', 'OTC pair: available on the demo account only.', 'Par OTC: disponible solo en la cuenta demo.'],
     marketClosed: ['Mercado fechado. Horário: {hours}.', 'Market closed. Hours: {hours}.', 'Mercado cerrado. Horario: {hours}.'],
     waitingQuote: ['Aguardando cotação recente do provedor.', 'Waiting for a recent quote from the provider.', 'Esperando una cotización reciente del proveedor.'],
     minimum: ['Mínimo de {amount}.', 'Minimum of {amount}.', 'Mínimo de {amount}.'],
@@ -26,10 +28,11 @@ const MESSAGES = defineMessages({
 });
 const t = translator(MESSAGES);
 
-function blockedReason(asset: Asset, hasFreshQuote: boolean): string | null {
+function blockedReason(asset: Asset, isReal: boolean, hasFreshQuote: boolean): string | null {
     if (!asset.provider) return t('noProvider');
     if (!asset.provider_configured) return t('providerKey');
     if (!asset.tradable) return t('viewOnly');
+    if (isReal && !asset.real_money_allowed) return asset.simulated ? t('simulatedDemoOnly') : t('demoOnly');
     if (!asset.market_open) return t('marketClosed', { hours: asset.session_label });
     if (!hasFreshQuote) return t('waitingQuote');
 
@@ -65,7 +68,7 @@ export function useTradeTicket({ asset, wallet, rules, hasFreshQuote, onOpened }
     const missingCents = Math.max(0, stakeCents - wallet.available_cents);
     const shortfall = triedWithoutBalance && stakeError === null && missingCents > 0 ? { title: isReal ? t('realShort') : t('demoShort'), missing: formatCents(missingCents), available: formatCents(wallet.available_cents) } : null;
 
-    const blocked = blockedReason(asset, hasFreshQuote);
+    const blocked = blockedReason(asset, isReal, hasFreshQuote);
 
     const send = async (direction: Direction) => {
         setPendingConfirmation(null);

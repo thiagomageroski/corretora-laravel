@@ -22,18 +22,19 @@ Feita em **Laravel 13**, **Inertia** e **React 19** (TypeScript, Tailwind 4).
 
 ## Ativos
 
-O catálogo tem 269 instrumentos. O que pode ser operado depende do provedor de dados de cada um:
+O catálogo tem 309 instrumentos. O que pode ser operado depende do provedor de dados de cada um:
 
 | Categoria | Quantidade | Provedor | Operável |
 |---|---|---|---|
 | Criptomoedas | 60 | Binance | Sim, 24 horas por dia, 7 dias por semana, em demo e real |
-| Forex | 62 | Twelve Data | Ainda não: com `TWELVEDATA_API_KEY`, aparecem com cotação, sem liberar operação |
+| Forex | 40 | Forex Lab | Sim, em demo; na conta real, os 13 pares com cotação direta, ou os 40 com `FOREXLAB_REAL_MONEY_ALL_PAIRS` |
+| Forex OTC | 62 | Reaforex (preço simulado) | Sim, em demo; na conta real só com `REAFOREX_ALLOW_REAL_MONEY` |
 | Ações | 114 | Twelve Data | Ainda não |
 | Índices | 10 | Sem provedor | Ainda não |
 | Commodities | 13 | Sem provedor | Ainda não |
 | ETFs | 10 | Twelve Data | Ainda não |
 
-Um ativo só fica operável quando o provedor entrega cotação ao vivo e o preço exato do segundo do vencimento. Hoje só a Binance cumpre as duas condições. Para liberar forex é preciso um provedor pago com licença de exibição, além da gravação própria de cotações. Veja [docs/INTEGRACOES.md](docs/INTEGRACOES.md).
+Um ativo só fica operável quando o provedor entrega cotação ao vivo e o preço exato do segundo do vencimento. Hoje a Binance, a Forex Lab e a Reaforex cumprem as duas condições. Veja [docs/INTEGRACOES.md](docs/INTEGRACOES.md).
 
 ## Requisitos
 
@@ -77,7 +78,9 @@ As principais variáveis do `.env`:
 | `DEMO_INITIAL_BALANCE_CENTS`, `DEMO_DEFAULT_PAYOUT_BPS` | Saldo inicial da conta demo e retorno padrão das operações. |
 | `GROQ_API_KEY` | Assistente do chat de suporte. Sem ela, o chat responde só com a central de ajuda. |
 | `GROQ_DAILY_ANSWERS_PER_USER` | Respostas da IA por cliente a cada 24 horas. Padrão: 30. |
-| `TWELVEDATA_API_KEY` | Cotações de forex, ações e ETFs. |
+| `FOREXLAB_URL`, `FOREXLAB_API_KEY` | Endereço e chave da API Forex Lab, que fornece 40 pares de forex. 13 aceitam saldo real; os outros, só a conta demo, a não ser que `FOREXLAB_REAL_MONEY_ALL_PAIRS=true` libere todos. |
+| `REAFOREX_API_KEY`, `REAFOREX_REST_URL`, `REAFOREX_STREAM_URL` | API própria de pares OTC, com preço simulado, só na conta demo. |
+| `TWELVEDATA_API_KEY` | Cotações de ações e ETFs. |
 | `REVERB_APP_KEY`, `REVERB_APP_SECRET` | WebSocket do navegador. Troque o segredo. Depois de mudar qualquer `VITE_*`, rode `npm run build`. |
 
 A AmploPay só confirma pagamentos por webhook, e as notificações precisam chegar a um domínio público com HTTPS (`POST /webhooks/amplopay`). Limites de depósito, saque, valores por operação, prazos e dados da empresa exibidos nas políticas são editados no painel admin, em Configurações. Os níveis e cupons de bônus ficam em Promoções, e os torneios em Torneios. O que for salvo no painel vale sobre o `.env`.
@@ -95,13 +98,15 @@ Abra http://localhost:8000. O comando inicia:
 | web | `php artisan serve` | Aplicação |
 | ws | `php artisan reverb:start` | WebSocket para o navegador |
 | feed | `php artisan market:stream` | Cotações da Binance |
+| forex | `php artisan market:stream-forex` | Cotações de forex da Forex Lab |
+| otc | `php artisan market:stream reaforex` | Preços simulados dos pares OTC |
 | settle | `php artisan trading:settle` | Fechamento das operações vencidas |
 | cron | `php artisan schedule:work` | Rotinas agendadas |
 | vite | `npm run dev` | Frontend com recarga automática |
 
 Sem o `feed`, nenhuma cotação nova chega e as operações são recusadas. Sem o `settle`, as operações ficam abertas depois do vencimento. Sem o `ws`, o terminal continua funcionando por polling a cada 3 segundos.
 
-Em produção, mantenha `reverb:start`, `market:stream` e `trading:settle` sempre rodando, por exemplo com Supervisor ou cron com `flock`, e agende `php artisan schedule:run` a cada minuto. As rotinas agendadas são:
+Em produção, mantenha `reverb:start`, `market:stream`, `market:stream-forex` e `trading:settle` sempre rodando, por exemplo com Supervisor ou cron com `flock`, e agende `php artisan schedule:run` a cada minuto. As rotinas agendadas são:
 
 | Rotina | Frequência |
 |---|---|

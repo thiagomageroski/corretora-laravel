@@ -33,6 +33,8 @@
     "Solicitação recusada.": "Solicitud rechazada.",
     "Sua conta não está ativa.": "Tu cuenta no está activa.",
     "Este ativo está desativado.": "Este activo está desactivado.",
+    "Este ativo está disponível só na conta demo.": "Este activo está disponible solo en la cuenta demo.",
+    "Este par OTC só pode ser operado na conta demo.": "Este par OTC solo se puede operar en la cuenta demo.",
     "Este ativo está disponível só para acompanhar, sem negociação no momento.": "Este activo solo está disponible para seguimiento, sin negociación por ahora.",
     "O mercado deste ativo está fechado.": "El mercado de este activo está cerrado.",
     "Sem cotação recente para este ativo. Tente novamente em instantes.": "No hay cotización reciente para este activo. Inténtalo de nuevo en unos instantes.",

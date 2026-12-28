@@ -144,7 +144,7 @@ const es: Record<MessageKey, string> = {
 
     'landing.catalog.label': 'Catálogo de la plataforma',
     'landing.catalog.assets': 'activos',
-    'landing.catalog.text': '<strong>{count} negociables ahora</strong>, las 24 horas del día. Los demás están disponibles para seguimiento.',
+    'landing.catalog.text': '<strong>{count} negociables ahora</strong>, entre criptomonedas y forex. Los demás están disponibles para seguimiento.',
     'landing.catalog.assetCount': '{count} activos',
     'landing.catalog.tradable': 'Negociable',
     'landing.catalog.watchOnly': 'Seguimiento',
@@ -243,7 +243,7 @@ const es: Record<MessageKey, string> = {
     'landing.faq.mobile.answer': 'Sí. La plataforma funciona en el navegador del móvil, la tableta y el ordenador, con pantallas adaptadas a cada tamaño. No hace falta instalar nada.',
     'landing.faq.assets.question': '¿Qué activos puedo negociar?',
     'landing.faq.assets.answer':
-        'Las criptomonedas se pueden negociar las 24 horas del día, con cotización en tiempo real. Las acciones, el forex y otros activos del catálogo aparecen para seguimiento y se habilitan para negociar según la cobertura de cotizaciones.',
+        'Las criptomonedas se pueden negociar las 24 horas del día, con cotización en tiempo real. Los principales pares de forex, como EUR/USD, GBP/USD y USD/JPY, también se pueden negociar; los pares con el yen o el dólar neozelandés cierran el fin de semana. Las acciones y otros activos del catálogo aparecen para seguimiento y se habilitan para negociar según la cobertura de cotizaciones.',
     'landing.faq.result.question': '¿Cómo se define el resultado de una operación?',
     'landing.faq.result.answer':
         'En la apertura, el servidor registra el precio de entrada. Al vencimiento, usa el precio de cierre del último segundo antes del plazo. En CALL ganas si el precio cierra por encima de la entrada; en PUT, si cierra por debajo. Un precio igual devuelve el valor invertido.',

@@ -7,8 +7,9 @@
         "dev": "vite",
         "test": "vitest run",
         "types": "tsc --noEmit",
-        "dev:all": "concurrently -k -n web,ws,feed,settle,cron,vite -c blue,magenta,green,yellow,gray,cyan \"php artisan serve --port=8000\" \"php artisan reverb:start\" \"php artisan market:stream\" \"php artisan trading:settle\" \"php artisan schedule:work\" \"vite\"",
-        "dev:mobile": "node -e \"require('fs').rmSync('public/hot',{force:true})\" && vite build && concurrently -k -n web,ws,feed,settle,cron -c blue,magenta,green,yellow,gray \"php artisan serve --host=0.0.0.0 --port=8000\" \"php artisan reverb:start\" \"php artisan market:stream\" \"php artisan trading:settle\" \"php artisan schedule:work\""
+        "dev:all": "concurrently -k -n web,ws,feed,forex,settle,cron,vite -c blue,magenta,green,greenBright,yellow,gray,cyan \"php artisan serve --port=8000\" \"php artisan reverb:start\" \"php artisan market:stream\" \"php artisan market:stream-forex\" \"php artisan trading:settle\" \"php artisan schedule:work\" \"vite\"",
+        "dev:otc": "concurrently -k -n app,otc -c blue,cyan \"npm run dev:all\" \"php artisan market:stream reaforex\"",
+        "dev:mobile": "node -e \"require('fs').rmSync('public/hot',{force:true})\" && vite build && concurrently -k -n web,ws,feed,forex,settle,cron -c blue,magenta,green,greenBright,yellow,gray \"php artisan serve --host=0.0.0.0 --port=8000\" \"php artisan reverb:start\" \"php artisan market:stream\" \"php artisan market:stream-forex\" \"php artisan trading:settle\" \"php artisan schedule:work\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

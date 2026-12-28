@@ -52,6 +52,11 @@ return [
             'keywords' => 'preço entrada encerramento fechamento vencimento vela cotação errado diferente manipulação empate neutro binance',
             'answer' => 'O preço de entrada é a última cotação recebida do provedor de dados. O vencimento é o próximo segundo cheio após essa cotação mais o prazo escolhido. O preço de encerramento é o fechamento da vela de 1 segundo imediatamente anterior ao vencimento, consultado no provedor. Preço igual ao de entrada devolve o valor. Entrada, vencimento e resultado são definidos pelo servidor, e os dois preços aparecem nos detalhes da operação, no Histórico.',
         ],
+        'otc' => [
+            'question' => 'O que são os pares de moedas OTC?',
+            'keywords' => 'otc forex moeda simulado simulação preço real mercado manipulação reaforex par fim de semana',
+            'answer' => 'Os pares com OTC no nome têm cotação própria da plataforma, formada por um modelo. Ela pode ser diferente da cotação do mercado de câmbio. O modelo parte da taxa de referência do Banco Central Europeu e usa sorteios públicos; ele não recebe nenhuma informação sobre operações ou clientes. Funcionam 24 horas por dia, todos os dias.',
+        ],
         'voided' => [
             'question' => 'Por que minha operação foi anulada?',
             'keywords' => 'anulada anulou cancelada devolvida devolveu operação sem preço erro',
@@ -70,7 +75,7 @@ return [
         'assets' => [
             'question' => 'Quais ativos posso negociar?',
             'keywords' => 'moedas cripto criptomoedas bitcoin forex ações indisponível fechado mercado horário par pares',
-            'answer' => 'A lista completa, com o retorno de cada ativo, fica no seletor de ativos do gráfico. Hoje, os ativos liberados para operar são os de criptomoedas, que funcionam 24 horas, todos os dias. Os demais aparecem como indisponíveis. Um ativo também fica indisponível quando não há cotação recente.',
+            'answer' => 'A lista completa, com o retorno de cada ativo, fica no seletor de ativos do gráfico. Hoje, os ativos liberados para operar são as criptomoedas, que funcionam 24 horas, todos os dias, e os pares de forex. Na conta real, valem os principais pares, como EUR/USD, GBP/USD e USD/JPY; os demais pares de forex, como USD/BRL, operam só na conta demo. Os pares com iene e dólar neozelandês fecham no fim de semana. Os outros ativos aparecem como indisponíveis. Um ativo também fica indisponível quando não há cotação recente.',
         ],
         'deposit_how' => [
             'question' => 'Como faço para depositar na minha conta?',

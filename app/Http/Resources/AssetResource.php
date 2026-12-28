@@ -23,7 +23,8 @@ class AssetResource extends JsonResource
     {
         $now = CarbonImmutable::now('UTC');
         $quote = $this->quote;
-        $provider = app(ProviderRegistry::class)->find($this->provider_code);
+        $providers = app(ProviderRegistry::class);
+        $provider = $providers->find($this->provider_code);
         $hours = app(MarketHours::class);
 
         $change = $quote?->open_24h !== null && (float) $quote->open_24h > 0
@@ -41,6 +42,8 @@ class AssetResource extends JsonResource
             'market_open' => $hours->isOpen($this->session, $now),
             'payout_rate_bps' => $this->payout_rate_bps,
             'tradable' => $this->is_active && $provider !== null && $provider->isConfigured() && $provider->supportsSimulatedTrading(),
+            'simulated' => $providers->isSimulated($this->provider_code),
+            'real_money_allowed' => $this->allowsRealMoney(),
             'provider' => $provider?->code(),
             'provider_configured' => $provider?->isConfigured() ?? false,
             'data_status' => match (true) {

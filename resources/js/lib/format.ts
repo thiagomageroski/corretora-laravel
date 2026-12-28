@@ -42,7 +42,9 @@ export function priceDecimals(price: number): number {
     const magnitude = Math.abs(price);
 
     if (magnitude >= 1000) return 2;
-    if (magnitude >= 1) return 4;
+    if (magnitude >= 100) return 4;
+    // Currency pairs move in the fifth decimal, and a contract can be won or lost by it.
+    if (magnitude >= 1) return 5;
     if (magnitude >= 0.01) return 6;
 
     return 8;
@@ -127,7 +129,25 @@ export function formatTickMark(time: unknown, tickMarkType: number): string {
     return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone });
 }
 
-const PROVIDER_NAMES: Record<string, string> = { binance: 'Binance', twelvedata: 'Twelve Data' };
+const PROVIDER_NAMES: Record<string, string> = { binance: 'Binance', twelvedata: 'Twelve Data', forexlab: 'Forex Lab', reaforex: 'Reaforex OTC' };
+
+/** Lowercase without slashes, spaces or parentheses: "EUR/USD (OTC)" gives "eurusdotc". */
+function compactSymbol(value: string): string {
+    return value.toLowerCase().replace(/[/\s()]/g, '');
+}
+
+/** Whether an asset matches a search; "eurusd" finds EUR/USD and EUR/USD (OTC). */
+export function matchesAssetSearch(asset: { symbol: string; name: string }, search: string): boolean {
+    const term = search.trim().toLowerCase();
+    const compact = compactSymbol(term);
+
+    return asset.symbol.toLowerCase().includes(term) || asset.name.toLowerCase().includes(term) || (compact !== '' && compactSymbol(asset.symbol).includes(compact));
+}
+
+/** The two currencies of a pair, without the OTC mark: "EUR/USD (OTC)" gives EUR and USD. */
+export function pairCurrencies(symbol: string): string[] {
+    return symbol.replace(/ \(OTC\)$/, '').split('/');
+}
 
 export function providerName(code: string): string {
     return PROVIDER_NAMES[code] ?? code;

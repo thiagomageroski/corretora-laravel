@@ -1,6 +1,7 @@
 import { Bean, Candy, Coffee, Droplet, Flame, Wheat, type LucideIcon } from 'lucide-react';
 import { memo } from 'react';
 import { ICON_FLAGS, ICON_LOGOS } from '@/lib/assetIconFiles';
+import { pairCurrencies } from '@/lib/format';
 
 /** Currency to the flag that stands for it. */
 const CURRENCY_FLAG: Record<string, string> = {
@@ -27,6 +28,7 @@ const CURRENCY_FLAG: Record<string, string> = {
     INR: 'in',
     CNH: 'cn',
     THB: 'th',
+    KRW: 'kr',
 };
 
 /** Stock index to the country of its exchange. */
@@ -108,7 +110,7 @@ export function CurrencyFlag({ currency, size = 22 }: { currency: string; size?:
 export const AssetIcon = memo(function AssetIcon({ symbol, category, size = 28, className = '' }: { symbol: string; category?: string | null; size?: number; className?: string }) {
     const metal = METALS[symbol];
     const commodity = COMMODITIES[symbol];
-    const [base, quote] = symbol.split('/');
+    const [base, quote] = pairCurrencies(symbol);
     const isPair = category !== 'crypto' && quote !== undefined && CURRENCY_FLAG[base] !== undefined && CURRENCY_FLAG[quote] !== undefined;
     const logo = ICON_LOGOS[iconKey(symbol)];
     const wrapper = `relative inline-flex shrink-0 ${className}`;

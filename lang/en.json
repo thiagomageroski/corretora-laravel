@@ -29,6 +29,8 @@
     "Solicitação recusada.": "Request declined.",
     "Sua conta não está ativa.": "Your account is not active.",
     "Este ativo está desativado.": "This asset is disabled.",
+    "Este ativo está disponível só na conta demo.": "This asset is available on the demo account only.",
+    "Este par OTC só pode ser operado na conta demo.": "This OTC pair can only be traded on the demo account.",
     "Este ativo está disponível só para acompanhar, sem negociação no momento.": "This asset is watch-only, with no trading at the moment.",
     "O mercado deste ativo está fechado.": "This asset's market is closed.",
     "Sem cotação recente para este ativo. Tente novamente em instantes.": "No recent quote for this asset. Try again in a moment.",

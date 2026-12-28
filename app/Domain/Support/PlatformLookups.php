@@ -48,6 +48,8 @@ class PlatformLookups
                 'name' => $asset->name,
                 'payout' => KnowledgeBase::percent($asset->payout_rate_bps),
                 'can_be_traded' => $provider !== null && $provider->isConfigured() && $provider->supportsSimulatedTrading(),
+                'otc_platform_quote' => $this->providers->isSimulated($asset->provider_code),
+                'real_money_allowed' => $asset->allowsRealMoney(),
                 'market_open_now' => $this->hours->isOpen($asset->session, CarbonImmutable::now('UTC')),
                 'trading_hours' => $this->hours->label($asset->session),
             ];

@@ -148,7 +148,7 @@ const ptBR = {
 
     'landing.catalog.label': 'Catálogo da plataforma',
     'landing.catalog.assets': 'ativos',
-    'landing.catalog.text': '<strong>{count} negociáveis agora</strong>, 24 horas por dia. Os demais ficam disponíveis para acompanhamento.',
+    'landing.catalog.text': '<strong>{count} negociáveis agora</strong>, entre criptomoedas e forex. Os demais ficam disponíveis para acompanhamento.',
     'landing.catalog.assetCount': '{count} ativos',
     'landing.catalog.tradable': 'Negociável',
     'landing.catalog.watchOnly': 'Acompanhamento',
@@ -247,7 +247,7 @@ const ptBR = {
     'landing.faq.mobile.answer': 'Sim. A plataforma funciona no navegador do celular, do tablet e do computador, com telas adaptadas a cada tamanho. Não é preciso instalar nada.',
     'landing.faq.assets.question': 'Quais ativos posso negociar?',
     'landing.faq.assets.answer':
-        'As criptomoedas podem ser negociadas 24 horas por dia, com cotação em tempo real. Ações, forex e outros ativos do catálogo aparecem para acompanhamento e são liberados para negociação conforme a cobertura de cotações.',
+        'As criptomoedas podem ser negociadas 24 horas por dia, com cotação em tempo real. Os principais pares de forex, como EUR/USD, GBP/USD e USD/JPY, também podem ser negociados; os pares com iene e dólar neozelandês fecham no fim de semana. Ações e outros ativos do catálogo aparecem para acompanhamento e são liberados para negociação conforme a cobertura de cotações.',
     'landing.faq.result.question': 'Como o resultado de uma operação é definido?',
     'landing.faq.result.answer':
         'Na abertura, o servidor registra o preço de entrada. No vencimento, usa o preço de fechamento do último segundo antes do prazo. Em CALL você ganha se o preço fechar acima da entrada; em PUT, se fechar abaixo. Preço igual devolve o valor investido.',

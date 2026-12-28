@@ -32,6 +32,36 @@ return [
             'credits_per_minute' => (int) env('TWELVEDATA_CREDITS_PER_MINUTE', 8),
             'license_note' => 'O plano gratuito não permite exibição a terceiros. Exibição pública exige plano Venture ou superior.',
         ],
+        'forexlab' => [
+            'name' => 'Forex Lab (Kraken, GMO e Binance)',
+            // Use an IP address, not "localhost": the stream client asks stream_dns_server for names.
+            'rest_url' => env('FOREXLAB_URL', 'http://127.0.0.1:8090'),
+            'api_key' => env('FOREXLAB_API_KEY'),
+            /*
+            | Pairs with a direct quote whenever they are open also take real-money
+            | trades: GMO on weekdays, and for the first three Kraken at the weekend.
+            | The others are combined from two quotes (some only at the weekend) or
+            | priced through the USDT of Binance, and stay on the demo account, unless
+            | FOREXLAB_REAL_MONEY_ALL_PAIRS opens every pair (null means all).
+            */
+            'real_money_symbols' => (bool) env('FOREXLAB_REAL_MONEY_ALL_PAIRS', false) ? null : [
+                'EUR/USD', 'GBP/USD', 'AUD/USD',
+                'NZD/USD', 'USD/JPY', 'EUR/JPY', 'GBP/JPY', 'AUD/JPY', 'NZD/JPY', 'CAD/JPY', 'CHF/JPY', 'AUD/NZD', 'NZD/CAD',
+            ],
+            // Admin setting (under config('platform')) that turns real-money trades on these pairs off at once.
+            'real_money_switch' => 'real_forex_enabled',
+            'license_note' => 'Preços públicos de terceiros. Exibição ou uso comercial exige autorização da Kraken, da GMO e da Binance.',
+        ],
+        'reaforex' => [
+            'name' => 'Reaforex OTC',
+            'rest_url' => env('REAFOREX_REST_URL', 'http://127.0.0.1:8787'),
+            'stream_url' => env('REAFOREX_STREAM_URL', 'ws://127.0.0.1:8787'),
+            'api_key' => env('REAFOREX_API_KEY'),
+            'simulated' => true,
+            // Keep off until the legal review approves real money on simulated prices.
+            'allow_real_money' => (bool) env('REAFOREX_ALLOW_REAL_MONEY', false),
+            'license_note' => 'Preços OTC gerados por modelo próprio e auditável. Não são cotações do mercado interbancário.',
+        ],
     ],
 
     /*

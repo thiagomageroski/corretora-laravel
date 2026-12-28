@@ -144,7 +144,7 @@ const en: Record<MessageKey, string> = {
 
     'landing.catalog.label': 'Platform catalog',
     'landing.catalog.assets': 'assets',
-    'landing.catalog.text': '<strong>{count} tradable now</strong>, 24 hours a day. The others are available to follow.',
+    'landing.catalog.text': '<strong>{count} tradable now</strong>, across cryptocurrencies and forex. The others are available to follow.',
     'landing.catalog.assetCount': '{count} assets',
     'landing.catalog.tradable': 'Tradable',
     'landing.catalog.watchOnly': 'Watch only',
@@ -243,7 +243,7 @@ const en: Record<MessageKey, string> = {
     'landing.faq.mobile.answer': 'Yes. The platform works in the browser on your phone, tablet and computer, with screens adapted to each size. There is nothing to install.',
     'landing.faq.assets.question': 'Which assets can I trade?',
     'landing.faq.assets.answer':
-        'Cryptocurrencies can be traded 24 hours a day, with real-time quotes. Stocks, forex and other assets in the catalog are shown to follow and are opened for trading as quote coverage allows.',
+        'Cryptocurrencies can be traded 24 hours a day, with real-time quotes. The main forex pairs, such as EUR/USD, GBP/USD and USD/JPY, can be traded too; pairs with the yen or the New Zealand dollar close at the weekend. Stocks and other assets in the catalog are shown to follow and are opened for trading as quote coverage allows.',
     'landing.faq.result.question': 'How is the result of a trade decided?',
     'landing.faq.result.answer':
         'When the trade opens, the server records the entry price. At expiry, it uses the closing price of the last second before the deadline. On CALL you win if the price closes above the entry; on PUT, if it closes below. An equal price returns the amount invested.',

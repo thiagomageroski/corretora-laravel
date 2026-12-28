@@ -31,7 +31,7 @@ class AssetController extends Controller
 
         $assets = Asset::query()
             ->with(['category:id,code,name', 'quote'])
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('symbol', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")))
+            ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->when($filters['categoria'] ?? null, fn ($query, string $code) => $query->whereHas('category', fn ($category) => $category->where('code', $code)))
             ->when($filters['situacao'] ?? null, fn ($query, string $state) => $query->where('is_active', $state === 'active'))
             ->orderBy('asset_category_id')

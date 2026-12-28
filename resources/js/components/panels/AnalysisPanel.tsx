@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AssetIcon, CurrencyFlag } from '@/components/ui/AssetIcon';
 import { api } from '@/lib/api';
 import { describeEvent, IMPACT_LABELS, translatedEventTitle } from '@/lib/economicEvents';
-import { dayKey, formatPercent, formatPrice, formatTime, formatWeekday } from '@/lib/format';
+import { dayKey, formatPercent, formatPrice, formatTime, formatWeekday, pairCurrencies } from '@/lib/format';
 import type { Asset, CalendarEvent, CalendarResponse, Paginated } from '@/lib/types';
 import { useMarket } from '@/stores/market';
 import { openAssetOnChart } from '@/stores/sidePanel';
@@ -113,7 +113,7 @@ function AffectedAssets({ currency }: { currency: string }) {
         };
     }, []);
 
-    const affected = useMemo(() => (assets ?? []).filter((asset) => asset.category === 'forex' && asset.symbol.split('/').includes(currency)).slice(0, 12), [assets, currency]);
+    const affected = useMemo(() => (assets ?? []).filter((asset) => asset.category === 'forex' && pairCurrencies(asset.symbol).includes(currency)).slice(0, 12), [assets, currency]);
 
     if (assets === null) return <div className="skeleton mx-5 h-32 rounded-xl" />;
     if (affected.length === 0) return null;

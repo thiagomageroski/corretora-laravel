@@ -197,6 +197,7 @@ export const SETTING_LABELS: Record<string, string> = {
     require_payer_match: 'Exigir PIX do próprio CPF',
     withdrawal_fee_paid_by_user: 'Tarifa do saque paga pelo cliente',
     real_money_enabled: 'Modo real',
+    real_forex_enabled: 'Forex na conta real',
     min_stake_cents: 'Valor mínimo por operação',
     max_stake_cents: 'Valor máximo por operação',
     max_open_positions: 'Operações abertas por cliente',
